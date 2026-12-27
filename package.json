@@ -1,8 +1,12 @@
 {
   "name": "rouga",
-  "version": "0.1.0",
-  "description": "A lightweight Node.js library for JavaScript and TypeScript. Switch between named databases and cloud clients via env.rouga, run queries in parallel, and reuse native connection pools.",
+  "version": "0.2.0",
+  "description": "Manage multiple databases in Node.js by name. Reuse connection pools for SQL Server, MySQL and PostgreSQL, or access native clients from JavaScript and TypeScript.",
   "license": "MIT",
+  "homepage": "https://github.com/dutsadeesuksabai/Rouga#readme",
+  "bugs": {
+    "url": "https://github.com/dutsadeesuksabai/Rouga/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dutsadeesuksabai/Rouga.git"
@@ -10,16 +14,25 @@
   "keywords": [
     "database",
     "multi-database",
+    "nodejs",
+    "connection-pool",
+    "database-connections",
+    "javascript",
     "typescript",
     "postgres",
+    "postgresql",
     "mysql",
     "mssql",
+    "sql-server",
     "sqlite",
     "mongodb",
     "redis",
     "env"
   ],
   "type": "module",
+  "bin": {
+    "rouga": "bin/rouga.mjs"
+  },
   "main": "./dist/index.cjs",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -38,6 +51,7 @@
   },
   "files": [
     "dist",
+    "bin/rouga.mjs",
     "assets/Rouga-R.svg",
     "assets/Rouga-Angular.svg",
     "env.rouga.example",

@@ -18,10 +18,10 @@ npm run demo
 npm pack
 ```
 
-ในแอปที่ต้องการใช้งาน ให้ติดตั้งจากไฟล์ที่สร้างได้ เมื่อขึ้น npm แล้วจึงใช้ `npm install rouga` ได้โดยตรง ติดตั้งเฉพาะไดรเวอร์ที่แอปใช้ ตัวอย่างนี้ใช้ SQL Server, MySQL และ PostgreSQL
+ในแอปที่ต้องการใช้งาน ให้ติดตั้งจาก npm และเพิ่มเฉพาะไดรเวอร์ที่แอปใช้ ตัวอย่างนี้ใช้ SQL Server, MySQL และ PostgreSQL
 
 ```sh
-npm install ./rouga-0.1.0.tgz
+npm install rouga
 npm install mssql mysql2 pg
 ```
 

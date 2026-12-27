@@ -1,0 +1,34 @@
+name: Share a Rouga test result
+description: Tell us what worked, what failed, or what made setup confusing.
+title: "[Test report] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Rouga! This report will be public. Remove credentials, connection strings, internal names and customer data. Never paste your env.rouga file.
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: How far did you get?
+      options:
+        - I got stuck during setup
+        - I ran the offline demo
+        - I queried my own databases
+        - I used Rouga in a project
+    validations:
+      required: true
+  - type: input
+    id: stack
+    attributes:
+      label: What did you try?
+      description: Include your Node.js and Rouga versions, database engines and driver versions if available.
+      placeholder: Node 24, Rouga 0.2.0, SQL Server + PostgreSQL
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: What happened?
+      description: Share the result and one thing you would change. For a bug, include a minimal sanitized example and the expected behavior.
+    validations:
+      required: true

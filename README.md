@@ -1,68 +1,55 @@
-<h1 align="center">
-  <img src="https://raw.githubusercontent.com/dutsadeesuksabai/Rouga/main/assets/Rouga-Angular.svg" alt="Rouga" width="300">
-</h1>
+# <img src="https://raw.githubusercontent.com/dutsadeesuksabai/Rouga/main/assets/Rouga-Angular.svg" width="245" alt="Rouga">
 
-Call a database by name from Node.js. Rouga reads `env.rouga`, opens a pool or SDK client on first use, and shares it across calls to the same name. Use SQL directly or access the driver's own API.
+**Query multiple databases by name in one Node.js app.** Keep your SQL, reuse each driver's pool, and reach the native client whenever you need it.
 
-[คู่มือภาษาไทย](README.th.md) · [Example configuration](env.rouga.example) · [Icon](assets/Rouga-R.svg) · [MIT](LICENSE)
+[![npm version](https://img.shields.io/npm/v/rouga?color=393D7E&label=npm)](https://www.npmjs.com/package/rouga)
+[![CI status](https://github.com/dutsadeesuksabai/Rouga/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dutsadeesuksabai/Rouga/actions/workflows/ci.yml)
+[![License MIT](https://img.shields.io/badge/license-MIT-16766f)](https://github.com/dutsadeesuksabai/Rouga/blob/main/LICENSE)
+
+Your orders live in SQL Server, customer profiles in PostgreSQL, and balances in MySQL. Fetch all three for one customer in parallel.
 
 ```js
 import rouga from 'rouga'
 
-const [orders, customers] = await Promise.all([
-  rouga('ERP').sql('SELECT * FROM orders WHERE id = @id', { id: 42 }),
-  rouga('CRM').sql('SELECT * FROM customers WHERE id = $1', [7]),
+const [orders, customers, balances] = await Promise.all([
+  rouga('ERP').sql('SELECT * FROM orders WHERE customer_id = @id', { id: 42 }),
+  rouga('CRM').sql('SELECT * FROM customers WHERE id = $1', [42]),
+  rouga('BILLING').sql('SELECT balance FROM accounts WHERE customer_id = ?', [42]),
 ])
-
-const mongo = await rouga('DOCS').connect
-const reports = mongo.db('reports')
 ```
 
-## Try it locally
+Define `ERP`, `CRM` and `BILLING` in `env.rouga`. Each name gets its own pool or client on first use. Concurrent calls share the same opening attempt. You choose the driver and keep its parameter syntax.
 
-Use Node.js 22.16+ on the 22.x line, or Node.js 24+. Rouga ships JavaScript and TypeScript declarations for ESM and CommonJS. The core has no required runtime packages.
-
-From a source checkout, run the self-contained two-database demo and build the installable archive.
+## Try two databases without a server
 
 ```sh
-npm ci
-npm run demo
-npm pack
+npx rouga@latest demo
 ```
 
-In a separate app, install the local archive. Once published, the registry install command is `npm install rouga`. Add only the drivers you use.
+The demo (v0.2.0+) looks up one SKU in two independent, in-memory SQLite databases. It ignores your app's settings and credentials. Requires Node.js 22.16+ on the 22.x line, or 24+. Some Node versions print an experimental SQLite warning.
+
+```text
+Stock for SKU COFFEE-01
+
+  BANGKOK     12 units
+  CHIANG_MAI   8 units
+  Total       20 units
+```
+
+[Try the demo source](https://github.com/dutsadeesuksabai/Rouga/blob/main/bin/rouga.mjs) · [Driver reference](#driver-reference) · [Benchmark results](#how-much-time-does-rouga-add) · [Thai guide](https://github.com/dutsadeesuksabai/Rouga/blob/main/README.th.md)
+
+## Install in an app
 
 ```sh
-npm install /path/to/rouga-0.1.0.tgz
-npm install mssql pg mongodb
+npm install rouga
 ```
 
-To start without a database server or additional packages, copy `node_modules/rouga/env.rouga.example` to `env.rouga` in the app's working directory. Its active entries use two independent SQLite databases in memory. Run this as `app.mjs`.
+The core has **zero required runtime dependencies**. Install only the drivers you use. For the example above, run `npm install mssql pg mysql2`.
 
-```js
-import rouga from 'rouga'
-
-try {
-  const db = rouga('DTBSQL1 ')
-  await db.sql('CREATE TABLE Test (id INTEGER, label TEXT)')
-  await db.sql('INSERT INTO Test VALUES (?, ?)', [1, 'coffee'])
-  console.log(await db.sql('SELECT * FROM Test WHERE id = ?', [1]))
-
-  const connection = await db.connect
-  console.log(connection.prepare('SELECT count(*) AS n FROM Test').get())
-} finally {
-  await rouga.closeAll()
-}
-```
-
-CommonJS uses `const rouga = require('rouga')` inside a script with an async function. Both module formats share the default registry. The `connect` property is a Promise. Its value is the native pool or client, which may itself connect lazily. For direct database selection, transactions, bulk writes or streaming, use that driver's documented methods.
-
-## Configure multiple databases
-
-The file uses Node's [environment file syntax](https://nodejs.org/api/util.html#utilparseenvcontent). Separate the connection name and field with **two underscores**. Choose a URL or the individual fields your driver needs.
+Create `env.rouga` in your app's working directory. Set the credentials in the deployment environment or use local test credentials. Add `env.rouga` to `.gitignore` before saving any secrets.
 
 ```dotenv
-# SQL Server by fields. Set ROUGA_ERP__PASSWORD in the deployment environment.
+# SQL Server. Supply ROUGA_ERP__PASSWORD through the environment.
 ROUGA_ERP__DRIVER=mssql
 ROUGA_ERP__HOST=sql.example.com
 ROUGA_ERP__PORT=1433
@@ -70,15 +57,63 @@ ROUGA_ERP__USERNAME=reader
 ROUGA_ERP__DATABASE=Warehouse
 ROUGA_ERP__OPTIONS='{"pool":{"max":5},"options":{"encrypt":true}}'
 
-# PostgreSQL and MongoDB by URL
+# PostgreSQL. Replace the example URL with your own.
 ROUGA_CRM__URL="postgresql://reader:REPLACE_ME@pg.example.com:5432/crm"
 ROUGA_CRM__OPTIONS='{"max":4,"ssl":true}'
-ROUGA_DOCS__URL="mongodb+srv://reader:REPLACE_ME@cluster.example.com/reports"
 
-# An explicit driver chooses the Neon SDK for a PostgreSQL URL
-ROUGA_EDGE__DRIVER=neon
-ROUGA_EDGE__URL="postgresql://reader:REPLACE_ME@db.example.com/app?sslmode=require"
+# MySQL
+ROUGA_BILLING__URL="mysql://reader:REPLACE_ME@mysql.example.com:3306/billing"
+ROUGA_BILLING__OPTIONS='{"connectionLimit":4}'
 ```
+
+Use `await rouga('CRM').connect` for the native `pg.Pool`. The `connect` property is a Promise. Finish raw client work before shutdown. In a script, close the registry in `finally`. In an API, reuse it across requests and close it when the process shuts down.
+
+```js
+import rouga from 'rouga'
+
+try {
+  const pool = await rouga('CRM').connect
+  const { rows } = await pool.query('SELECT $1::int AS id', [42])
+  console.log(rows)
+} finally {
+  await rouga.closeAll()
+}
+```
+
+CommonJS uses `const rouga = require('rouga')` inside an async function. TypeScript declarations ship with the package. Both module formats share the default registry.
+
+## How much time does Rouga add?
+
+We ran **90,000 verified reads** across three Docker containers. Each batch requested one indexed row from each database in parallel. Both paths used the same warmed pools, bound values and SQL. Each time below is in milliseconds. Lower is better.
+
+| Database | Driver median | Rouga median | Driver p95 | Rouga p95 |
+| --- | ---: | ---: | ---: | ---: |
+| SQL Server 2022 | 1.4776 | 1.4949 | 4.1775 | 4.7427 |
+| MySQL 8.4 | 0.4581 | 0.4637 | 1.5370 | 1.7494 |
+| PostgreSQL 17 | 0.5427 | 0.5788 | 1.7362 | 1.9731 |
+| **Wait for all three** | **1.5001** | **1.5023** | **4.2201** | **4.7811** |
+
+The median batch took 0.0022 ms longer through Rouga. At p95 the gap was 0.5610 ms. Throughput was 1,477 reads/s through Rouga and 1,530 directly. The batch median difference ranged from −4.10% to +9.15% across five runs.
+
+This was a small local workload on Rouga 0.1.0 and Node 24.9, using a Linux VM on Windows, 32 rows per database and one request in flight per engine. It excludes connection setup. Results will vary with your queries, network and concurrency.
+
+[Reproduce with Docker Compose](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/README.md#three-database-benchmark) · [Inspect all five run summaries](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/results/compose-win32.json)
+
+### What the tests cover
+
+| Check | Evidence |
+| --- | --- |
+| Core and adapters | 40 tests passed locally on Node 22.16, 24.9 and 26.15 on Windows for v0.2.0. Includes real SQLite and simulated driver APIs. |
+| Published format | The [package check](https://github.com/dutsadeesuksabai/Rouga/blob/main/scripts/check-package.mjs) installs the tarball in a clean directory, loads ESM and CommonJS, and runs the installed demo. |
+| Linux | [Live CI runs on Node 22, 24 and 26](https://github.com/dutsadeesuksabai/Rouga/actions/workflows/ci.yml) |
+
+The separate Docker benchmark exercised three live database engines. Cloud adapter tests use stand-ins for the hosted services.
+
+**Tried Rouga with your stack?** [Share a test result or setup problem](https://github.com/dutsadeesuksabai/Rouga/issues/new?template=field-report.yml). Include Node and driver versions and a small reproduction. Remove credentials, connection URLs and private data.
+
+## Configure multiple databases
+
+Use [Node's environment file syntax](https://nodejs.org/api/util.html#utilparseenvcontent). Separate the connection name and field with **two underscores**. See [env.rouga.example](https://github.com/dutsadeesuksabai/Rouga/blob/main/env.rouga.example) for MySQL, MongoDB, Redis and cloud configuration.
 
 - Names use ASCII letters, digits and single internal underscores. Lookup trims surrounding whitespace and ignores case. `sales_eu` and ` SALES_EU ` are the same connection.
 - Available fields are `DRIVER`, `URL`, `HOST`, `PORT`, `USERNAME`, `PASSWORD`, `DATABASE` and `OPTIONS`. The last accepts a JSON object of native driver settings. Use numeric ports from 1 to 65535. Quote values containing `#` or spaces and percent-encode URL credentials.
@@ -88,7 +123,7 @@ ROUGA_EDGE__URL="postgresql://reader:REPLACE_ME@db.example.com/app?sslmode=requi
 
 ## Driver reference
 
-Each row is an optional installation. Use the placeholder syntax supported by the database. Rouga sends the values to the driver separately. It does not translate SQL dialects.
+Rouga has 15 adapters. Eleven expose SQL and four provide a native client only. Use the placeholder syntax supported by the database. Rouga sends the values to the driver separately. It does not translate SQL dialects.
 
 | `DRIVER` | Package | `.sql()` parameters or client API |
 | --- | --- | --- |
@@ -176,6 +211,6 @@ Omit `sql` for client-only APIs. The adapter also receives a second argument, an
 
 ## Development
 
-Run `npm test` for type checks, SQLite integration and adapter tests with simulated services. `npm run bench` compares direct SQLite queries and routed queries. See [benchmark notes](bench/README.md) for the optional native lookup prototypes. `npm pack` builds the release archive. The MIT license covers the project source. Optional drivers have their own licenses.
+In a [source checkout](https://github.com/dutsadeesuksabai/Rouga), run `npm ci` and `npm test` for type checks, SQLite integration and adapter tests with simulated services. `npm run bench` compares direct SQLite queries and routed queries. See [benchmark notes](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/README.md) for the optional native lookup prototypes. `npm pack` builds the release archive. The MIT license covers the project source. Optional drivers have their own licenses.
 
-To benchmark SQL Server, MySQL and PostgreSQL simultaneously, use [the Docker Compose benchmark](bench/README.md#three-database-benchmark) from the source checkout. It compares parameterized reads on the same three warm pools and verifies each result.
+To benchmark SQL Server, MySQL and PostgreSQL simultaneously, use [the Docker Compose benchmark](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/README.md#three-database-benchmark) from the source checkout. It compares parameterized reads on the same three warm pools and verifies each result.
