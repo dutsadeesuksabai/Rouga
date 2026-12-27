@@ -1,6 +1,6 @@
 {
   "name": "rouga",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Manage multiple databases in Node.js by name. Reuse connection pools for SQL Server, MySQL and PostgreSQL, or access native clients from JavaScript and TypeScript.",
   "license": "MIT",
   "homepage": "https://github.com/dutsadeesuksabai/Rouga#readme",
@@ -54,8 +54,7 @@
     "bin/rouga.mjs",
     "assets/Rouga-R.svg",
     "assets/Rouga-Angular.svg",
-    "env.rouga.example",
-    "README.th.md"
+    "env.rouga.example"
   ],
   "engines": {
     "node": "^22.16.0 || >=24"

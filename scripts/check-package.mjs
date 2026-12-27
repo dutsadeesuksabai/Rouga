@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, execSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -21,6 +21,14 @@ try {
   execSync('npm install --offline --ignore-scripts --no-audit --no-fund', { cwd, stdio: 'inherit' })
   const installed = readdirSync(join(cwd, 'node_modules')).filter(name => !name.startsWith('.'))
   assert.deepEqual(installed, ['rouga'], 'The core should install without database drivers')
+
+  // npm can select a translated README over the English package page.
+  const root = join(cwd, 'node_modules', 'rouga')
+  assert.deepEqual(readdirSync(root).filter(name => /^readme(?:\.|$)/i.test(name)), ['README.md'])
+  const readme = readFileSync(join(root, 'README.md'), 'utf8')
+  assert.match(readme, /Query multiple databases by name in one Node\.js app/)
+  assert.match(readme, /npx rouga@latest demo/)
+  assert.match(readme, /90,000 verified reads/)
 
   execFileSync(process.execPath, ['--input-type=module'], {
     cwd,

@@ -36,7 +36,7 @@ Stock for SKU COFFEE-01
   Total       20 units
 ```
 
-[Try the demo source](https://github.com/dutsadeesuksabai/Rouga/blob/main/bin/rouga.mjs) · [Driver reference](#driver-reference) · [Benchmark results](#how-much-time-does-rouga-add) · [Thai guide](https://github.com/dutsadeesuksabai/Rouga/blob/main/README.th.md)
+[Demo source](https://github.com/dutsadeesuksabai/Rouga/blob/main/bin/rouga.mjs) · [Driver reference](#driver-reference) · [Benchmark results](#how-much-time-does-rouga-add) · [Thai guide](https://github.com/dutsadeesuksabai/Rouga/blob/main/GUIDE.th.md)
 
 ## Install in an app
 
