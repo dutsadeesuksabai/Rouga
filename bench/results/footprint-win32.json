@@ -1,0 +1,64 @@
+{
+  "node": "v26.15.1",
+  "platform": "win32",
+  "arch": "x64",
+  "npm": "11.6.0",
+  "pg": "8.23.1",
+  "checkoutTarballBytes": 19287,
+  "results": [
+    {
+      "name": "pg",
+      "version": "8.23.1",
+      "packageBytes": 102632,
+      "installedBytes": 469685,
+      "extraBytes": 0,
+      "packages": 14,
+      "requiredDependencies": 5
+    },
+    {
+      "name": "rouga",
+      "version": "0.2.2",
+      "packageBytes": 71759,
+      "installedBytes": 541444,
+      "extraBytes": 71759,
+      "packages": 15,
+      "requiredDependencies": 0
+    },
+    {
+      "name": "checkout",
+      "version": "0.2.2",
+      "packageBytes": 55949,
+      "installedBytes": 525634,
+      "extraBytes": 55949,
+      "packages": 15,
+      "requiredDependencies": 0
+    },
+    {
+      "name": "drizzle-orm",
+      "version": "0.45.4",
+      "packageBytes": 10517974,
+      "installedBytes": 10987659,
+      "extraBytes": 10517974,
+      "packages": 15,
+      "requiredDependencies": 0
+    },
+    {
+      "name": "sequelize",
+      "version": "6.37.8",
+      "packageBytes": 2909753,
+      "installedBytes": 16492714,
+      "extraBytes": 16023029,
+      "packages": 34,
+      "requiredDependencies": 16
+    },
+    {
+      "name": "typeorm",
+      "version": "1.1.4",
+      "packageBytes": 21776849,
+      "installedBytes": 24179989,
+      "extraBytes": 23710304,
+      "packages": 42,
+      "requiredDependencies": 10
+    }
+  ]
+}

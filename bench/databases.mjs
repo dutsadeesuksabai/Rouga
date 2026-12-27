@@ -3,11 +3,14 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { cpus } from 'node:os'
 import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
 import { createRouga } from 'rouga'
 
 const require = createRequire(import.meta.url)
+const { values: { summary: summaryPath } } = parseArgs({ options: { summary: { type: 'string' } } })
 const file = fileURLToPath(new URL('./env.rouga', import.meta.url))
-const db = createRouga({ file, env: {} })
+const env = process.env.BENCH_PG_PORT ? { ROUGA_POSTGRES__PORT: process.env.BENCH_PG_PORT } : {}
+const db = createRouga({ file, env })
 const table = 'rouga_bench_' + randomUUID().replaceAll('-', '')
 const rowCount = 32
 const engines = [
@@ -238,11 +241,11 @@ async function run() {
         'All measured samples pooled by path. Nearest-rank p95. Deltas are Rouga relative to direct.',
     },
     summary,
-    rounds,
+    rounds: summaryPath ? undefined : rounds,
   }
   await mkdir(new URL('./results/', import.meta.url), { recursive: true })
   await writeFile(
-    new URL('./results/databases.json', import.meta.url),
+    summaryPath || new URL('./results/databases.json', import.meta.url),
     JSON.stringify(report, null, 2) + '\n',
   )
   console.table(
@@ -260,7 +263,7 @@ async function run() {
       }),
     ),
   )
-  console.log('Report saved to bench/results/databases.json')
+  console.log('Report saved to', summaryPath || 'bench/results/databases.json')
 }
 
 try {

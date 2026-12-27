@@ -20,6 +20,12 @@ const [orders, customers, balances] = await Promise.all([
 
 Define `ERP`, `CRM` and `BILLING` in `env.rouga`. Each name gets its own pool or client on first use. Concurrent calls share the same opening attempt. You choose the driver and keep its parameter syntax.
 
+For these three engines, run a small query on startup if the first user request should avoid the cost of opening a connection. Awaiting `.connect` alone can return a lazy pool before it has contacted the server. This checks one connection per name. Skip it for databases you use rarely.
+
+```js
+await Promise.all(['ERP', 'CRM', 'BILLING'].map(name => rouga(name).sql('SELECT 1')))
+```
+
 ## Try two databases without a server
 
 ```sh
@@ -99,12 +105,16 @@ This was a small local workload on Rouga 0.1.0 and Node 24.9, using a Linux VM o
 
 [Reproduce with Docker Compose](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/README.md#three-database-benchmark) · [Inspect all five run summaries](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/results/compose-win32.json)
 
+### How does Rouga compare with an ORM?
+
+The [PostgreSQL comparison](https://github.com/dutsadeesuksabai/Rouga/tree/main/bench/orm) measures time from import to first result, memory after warm-up, installed size and repeated SQL calls with direct `pg`, Rouga, Drizzle, Sequelize and TypeORM. Each path binds the same value and checks the PostgreSQL backend ID to verify connection reuse. The comparison covers raw SQL. Rouga leaves models, migrations and relationship loading to your application.
+
 ### What the tests cover
 
 | Check | Evidence |
 | --- | --- |
-| Core and adapters | 40 tests passed locally on Node 22.16, 24.9 and 26.15 on Windows for v0.2.0. Includes real SQLite and simulated driver APIs. |
-| Published format | The [package check](https://github.com/dutsadeesuksabai/Rouga/blob/main/scripts/check-package.mjs) installs the tarball in a clean directory, loads ESM and CommonJS, and runs the installed demo. |
+| Core and adapters | Tests cover concurrent opening, retry, draining active queries on shutdown, SQLite and simulated driver APIs. |
+| Published format | The [package check](https://github.com/dutsadeesuksabai/Rouga/blob/main/scripts/check-package.mjs) installs the tarball in a clean directory, checks types and both module formats, and runs the installed demo. |
 | Linux | [Live CI runs on Node 22, 24 and 26](https://github.com/dutsadeesuksabai/Rouga/actions/workflows/ci.yml) |
 
 The separate Docker benchmark exercised three live database engines. Cloud adapter tests use stand-ins for the hosted services.

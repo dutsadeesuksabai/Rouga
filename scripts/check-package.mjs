@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { execFileSync, execSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 // Package resolution must start outside the checkout and its dev dependencies.
 const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'rouga-package-')))
@@ -24,11 +25,22 @@ try {
 
   // npm can select a translated README over the English package page.
   const root = join(cwd, 'node_modules', 'rouga')
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+  assert.deepEqual(Object.keys(pkg.dependencies ?? {}), [], 'The published core must have no required dependencies')
   assert.deepEqual(readdirSync(root).filter(name => /^readme(?:\.|$)/i.test(name)), ['README.md'])
   const readme = readFileSync(join(root, 'README.md'), 'utf8')
   assert.match(readme, /Query multiple databases by name in one Node\.js app/)
   assert.match(readme, /npx rouga@latest demo/)
   assert.match(readme, /90,000 verified reads/)
+
+  // The source build also contains private modules. Type-check against only the shipped files.
+  const project = fileURLToPath(new URL('../', import.meta.url))
+  const consumers = ['consumer.cts', 'consumer.mts']
+  for (const file of consumers) copyFileSync(join(project, 'test', file), join(cwd, file))
+  execFileSync(process.execPath, [
+    join(project, 'node_modules/typescript/bin/tsc'), '--noEmit', '--strict', '--target', 'ES2022',
+    '--module', 'NodeNext', '--typeRoots', join(project, 'node_modules/@types'), '--types', 'node', ...consumers,
+  ], { cwd, stdio: 'inherit' })
 
   execFileSync(process.execPath, ['--input-type=module'], {
     cwd,
@@ -53,7 +65,7 @@ try {
   const demo = process.platform === 'win32' ? 'node_modules\\.bin\\rouga.cmd demo' : './node_modules/.bin/rouga demo'
   const output = execSync(demo, { cwd, encoding: 'utf8' })
   assert.match(output, /Total\s+20 units/)
-  console.log('Packed Rouga passed ESM, CommonJS and CLI checks.')
+  console.log('Packed Rouga passed type, ESM, CommonJS and CLI checks.')
 } finally {
   assert.equal(realpathSync(cwd), cwd)
   rmSync(cwd, { recursive: true, force: true })

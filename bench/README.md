@@ -2,6 +2,9 @@
 
 ## Three-database benchmark
 
+For connection setup, warm pools and installation size across Rouga, Drizzle,
+Sequelize and TypeORM, see the [PostgreSQL comparison](orm/README.md).
+
 Use the source checkout with Node.js, Docker for Linux containers on x86-64 and a Compose version supporting `up --wait`. This development-only setup enables `ACCEPT_EULA=Y` for the [SQL Server Developer image](https://learn.microsoft.com/en-us/sql/linux/quickstart-install-connect-docker?view=sql-server-ver16). Review the applicable terms before starting it.
 
 ```sh
@@ -18,6 +21,10 @@ The setup generates random passwords in the ignored file `bench/env.rouga`. It l
 | SQL Server 2022 Developer | 11433 | `mssql` | `@id` |
 | MySQL 8.4 | 13306 | `mysql2/promise` | `?` |
 | PostgreSQL 17 | 15432 | `pg` | `$1` |
+
+Set `BENCH_PG_PORT` to point the runner at a different loopback port when forwarding PostgreSQL from a VM. This changes the benchmark client only.
+
+To save the summary without overwriting the default raw sample file, run `npm run bench:db -- --summary bench/results/local-summary.json`. The chosen summary file is overwritten.
 
 `db:up` waits for an SQL query to succeed on each service. The first run needs time to download images and initialize data files. To inspect progress, run `docker compose --env-file bench/env.rouga ps`. The `db:down` command removes this Compose project's containers and volumes. It leaves the credentials file for reuse.
 

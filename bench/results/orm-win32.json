@@ -1,0 +1,1336 @@
+{
+  "startedAt": "2026-12-27T23:31:59.888Z",
+  "platform": "win32",
+  "arch": "x64",
+  "cpu": "AMD Ryzen 5 7600 6-Core Processor              ",
+  "node": "v26.15.1",
+  "serverVersionNum": 170012,
+  "versions": {
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1",
+    "rouga": "0.2.2",
+    "sequelize": "6.37.8",
+    "typeorm": "1.1.4",
+    "checkout": "0.2.2"
+  },
+  "settings": {
+    "rounds": 12,
+    "iterations": 1000,
+    "warmup": 100,
+    "width": 4
+  },
+  "poolMax": 1,
+  "verifiedSelects": 151272,
+  "summary": [
+    {
+      "name": "pg",
+      "firstQueryMs": 64.9123,
+      "heapDeltaBytes": 2072840,
+      "rssDeltaBytes": 9637888,
+      "singleP50Ms": 0.0947,
+      "singleP95Ms": 0.15875,
+      "singleQps": 9590.320479,
+      "batchP50Ms": 0.3036,
+      "batchP95Ms": 0.45385,
+      "batchQps": 12359.154512
+    },
+    {
+      "name": "checkout",
+      "firstQueryMs": 70.91645,
+      "heapDeltaBytes": 2204920,
+      "rssDeltaBytes": 9998336,
+      "singleP50Ms": 0.09665,
+      "singleP95Ms": 0.16025,
+      "singleQps": 9314.012802,
+      "batchP50Ms": 0.3036,
+      "batchP95Ms": 0.4261,
+      "batchQps": 12662.741005
+    },
+    {
+      "name": "published",
+      "firstQueryMs": 75.7737,
+      "heapDeltaBytes": 2320056,
+      "rssDeltaBytes": 10217472,
+      "singleP50Ms": 0.099,
+      "singleP95Ms": 0.15665,
+      "singleQps": 9424.233756,
+      "batchP50Ms": 0.31645,
+      "batchP95Ms": 0.4475,
+      "batchQps": 11992.96902
+    },
+    {
+      "name": "drizzle",
+      "firstQueryMs": 121.09345,
+      "heapDeltaBytes": 3715224,
+      "rssDeltaBytes": 18073600,
+      "singleP50Ms": 0.11505,
+      "singleP95Ms": 0.1806,
+      "singleQps": 8211.005185,
+      "batchP50Ms": 0.33905,
+      "batchP95Ms": 0.47815,
+      "batchQps": 11526.650372
+    },
+    {
+      "name": "sequelize",
+      "firstQueryMs": 241.73445,
+      "heapDeltaBytes": 9568384,
+      "rssDeltaBytes": 30863360,
+      "singleP50Ms": 0.12635,
+      "singleP95Ms": 0.19015,
+      "singleQps": 7387.599754,
+      "batchP50Ms": 0.39895,
+      "batchP95Ms": 0.52725,
+      "batchQps": 9800.17654
+    },
+    {
+      "name": "typeorm",
+      "firstQueryMs": 198.0225,
+      "heapDeltaBytes": 8698428,
+      "rssDeltaBytes": 25075712,
+      "singleP50Ms": 0.11365,
+      "singleP95Ms": 0.17,
+      "singleQps": 8468.103501,
+      "batchP50Ms": 0.34625,
+      "batchP95Ms": 0.49005,
+      "batchQps": 10954.109556
+    }
+  ],
+  "runs": [
+    {
+      "name": "pg",
+      "round": 1,
+      "firstQueryMs": 138.88819999999998,
+      "heapDeltaBytes": 2071688,
+      "rssDeltaBytes": 9957376,
+      "single": {
+        "p50Ms": 0.13540000000000418,
+        "p95Ms": 0.20750000000001023,
+        "queriesPerSecond": 6599.305357118111
+      },
+      "queued": {
+        "p50Ms": 0.49579999999997426,
+        "p95Ms": 0.6607999999999947,
+        "queriesPerSecond": 7758.445455800913
+      },
+      "serverVersionNum": 170012
+    },
+    {
+      "name": "checkout",
+      "round": 1,
+      "firstQueryMs": 146.041,
+      "heapDeltaBytes": 2204920,
+      "rssDeltaBytes": 10080256,
+      "single": {
+        "p50Ms": 0.13939999999996644,
+        "p95Ms": 0.22949999999997317,
+        "queriesPerSecond": 6401.659310093177
+      },
+      "queued": {
+        "p50Ms": 0.4977000000000089,
+        "p95Ms": 0.6295000000000073,
+        "queriesPerSecond": 7790.510068065688
+      }
+    },
+    {
+      "name": "published",
+      "round": 1,
+      "firstQueryMs": 179.63870000000003,
+      "heapDeltaBytes": 2318736,
+      "rssDeltaBytes": 10641408,
+      "single": {
+        "p50Ms": 0.14220000000000255,
+        "p95Ms": 0.2115999999999758,
+        "queriesPerSecond": 6584.500875080168
+      },
+      "queued": {
+        "p50Ms": 0.49300000000005184,
+        "p95Ms": 0.6195999999999913,
+        "queriesPerSecond": 8077.877198495254
+      }
+    },
+    {
+      "name": "drizzle",
+      "round": 1,
+      "firstQueryMs": 234.76169999999996,
+      "heapDeltaBytes": 3715224,
+      "rssDeltaBytes": 18128896,
+      "single": {
+        "p50Ms": 0.12880000000001246,
+        "p95Ms": 0.2008000000000152,
+        "queriesPerSecond": 7466.163347708188
+      },
+      "queued": {
+        "p50Ms": 0.359800000000007,
+        "p95Ms": 0.5231999999999744,
+        "queriesPerSecond": 10538.873689491063
+      }
+    },
+    {
+      "name": "sequelize",
+      "round": 1,
+      "firstQueryMs": 446.613,
+      "heapDeltaBytes": 9609184,
+      "rssDeltaBytes": 31215616,
+      "single": {
+        "p50Ms": 0.14469999999994343,
+        "p95Ms": 0.20669999999995525,
+        "queriesPerSecond": 6838.303526307977
+      },
+      "queued": {
+        "p50Ms": 0.5123000000000957,
+        "p95Ms": 0.6692000000000462,
+        "queriesPerSecond": 7678.987602274516
+      }
+    },
+    {
+      "name": "typeorm",
+      "round": 1,
+      "firstQueryMs": 333.762,
+      "heapDeltaBytes": 8697888,
+      "rssDeltaBytes": 25759744,
+      "single": {
+        "p50Ms": 0.10950000000002547,
+        "p95Ms": 0.17840000000001055,
+        "queriesPerSecond": 8473.843786384567
+      },
+      "queued": {
+        "p50Ms": 0.35619999999994434,
+        "p95Ms": 0.48899999999991905,
+        "queriesPerSecond": 10684.788067228686
+      }
+    },
+    {
+      "name": "checkout",
+      "round": 2,
+      "firstQueryMs": 77.76169999999999,
+      "heapDeltaBytes": 2203304,
+      "rssDeltaBytes": 10145792,
+      "single": {
+        "p50Ms": 0.11199999999999477,
+        "p95Ms": 0.172300000000007,
+        "queriesPerSecond": 8483.33999275523
+      },
+      "queued": {
+        "p50Ms": 0.33619999999996253,
+        "p95Ms": 0.46240000000000236,
+        "queriesPerSecond": 11286.274084908895
+      }
+    },
+    {
+      "name": "published",
+      "round": 2,
+      "firstQueryMs": 176.1366,
+      "heapDeltaBytes": 2320264,
+      "rssDeltaBytes": 10235904,
+      "single": {
+        "p50Ms": 0.09180000000003474,
+        "p95Ms": 0.154200000000003,
+        "queriesPerSecond": 9815.738948459519
+      },
+      "queued": {
+        "p50Ms": 0.34319999999996753,
+        "p95Ms": 0.497600000000034,
+        "queriesPerSecond": 10761.47092089135
+      }
+    },
+    {
+      "name": "drizzle",
+      "round": 2,
+      "firstQueryMs": 127.11769999999999,
+      "heapDeltaBytes": 3715392,
+      "rssDeltaBytes": 17809408,
+      "single": {
+        "p50Ms": 0.103999999999985,
+        "p95Ms": 0.18180000000000973,
+        "queriesPerSecond": 8984.984294247455
+      },
+      "queued": {
+        "p50Ms": 0.3451000000000022,
+        "p95Ms": 0.4766999999999939,
+        "queriesPerSecond": 11289.204585223328
+      }
+    },
+    {
+      "name": "sequelize",
+      "round": 2,
+      "firstQueryMs": 238.51010000000002,
+      "heapDeltaBytes": 9565696,
+      "rssDeltaBytes": 30994432,
+      "single": {
+        "p50Ms": 0.13519999999999754,
+        "p95Ms": 0.18889999999998963,
+        "queriesPerSecond": 7165.566871577993
+      },
+      "queued": {
+        "p50Ms": 0.39430000000004384,
+        "p95Ms": 0.5284000000000333,
+        "queriesPerSecond": 10330.909357634393
+      }
+    },
+    {
+      "name": "typeorm",
+      "round": 2,
+      "firstQueryMs": 212.33100000000002,
+      "heapDeltaBytes": 8698440,
+      "rssDeltaBytes": 25423872,
+      "single": {
+        "p50Ms": 0.11320000000000618,
+        "p95Ms": 0.17329999999998336,
+        "queriesPerSecond": 8594.166279929184
+      },
+      "queued": {
+        "p50Ms": 0.34480000000002065,
+        "p95Ms": 0.4911000000000172,
+        "queriesPerSecond": 11319.708177923174
+      }
+    },
+    {
+      "name": "pg",
+      "round": 2,
+      "firstQueryMs": 57.331500000000005,
+      "heapDeltaBytes": 2072840,
+      "rssDeltaBytes": 9928704,
+      "single": {
+        "p50Ms": 0.08799999999999386,
+        "p95Ms": 0.1688000000000045,
+        "queriesPerSecond": 9638.647119490308
+      },
+      "queued": {
+        "p50Ms": 0.3032000000000039,
+        "p95Ms": 0.41039999999998145,
+        "queriesPerSecond": 12569.983382481965
+      },
+      "serverVersionNum": 170012
+    },
+    {
+      "name": "published",
+      "round": 3,
+      "firstQueryMs": 75.5778,
+      "heapDeltaBytes": 2320056,
+      "rssDeltaBytes": 10199040,
+      "single": {
+        "p50Ms": 0.10360000000000014,
+        "p95Ms": 0.17709999999999582,
+        "queriesPerSecond": 8731.108064924521
+      },
+      "queued": {
+        "p50Ms": 0.26979999999997517,
+        "p95Ms": 0.3984999999999559,
+        "queriesPerSecond": 14405.485608919875
+      }
+    },
+    {
+      "name": "drizzle",
+      "round": 3,
+      "firstQueryMs": 134.13920000000002,
+      "heapDeltaBytes": 3715224,
+      "rssDeltaBytes": 18100224,
+      "single": {
+        "p50Ms": 0.12270000000000891,
+        "p95Ms": 0.19110000000000582,
+        "queriesPerSecond": 7726.584007670954
+      },
+      "queued": {
+        "p50Ms": 0.34089999999997644,
+        "p95Ms": 0.484299999999962,
+        "queriesPerSecond": 11585.055741495698
+      }
+    },
+    {
+      "name": "sequelize",
+      "round": 3,
+      "firstQueryMs": 216.6542,
+      "heapDeltaBytes": 9561544,
+      "rssDeltaBytes": 30883840,
+      "single": {
+        "p50Ms": 0.12889999999998736,
+        "p95Ms": 0.19880000000000564,
+        "queriesPerSecond": 7266.396259840517
+      },
+      "queued": {
+        "p50Ms": 0.4115000000000464,
+        "p95Ms": 0.5230999999999995,
+        "queriesPerSecond": 9432.778717387351
+      }
+    },
+    {
+      "name": "typeorm",
+      "round": 3,
+      "firstQueryMs": 197.4712,
+      "heapDeltaBytes": 8698552,
+      "rssDeltaBytes": 25620480,
+      "single": {
+        "p50Ms": 0.11859999999995807,
+        "p95Ms": 0.17109999999996717,
+        "queriesPerSecond": 8156.766527240337
+      },
+      "queued": {
+        "p50Ms": 0.3520000000000323,
+        "p95Ms": 0.4848999999999819,
+        "queriesPerSecond": 10683.406852978162
+      }
+    },
+    {
+      "name": "pg",
+      "round": 3,
+      "firstQueryMs": 170.2987,
+      "heapDeltaBytes": 2072912,
+      "rssDeltaBytes": 9732096,
+      "single": {
+        "p50Ms": 0.08690000000001419,
+        "p95Ms": 0.14390000000003056,
+        "queriesPerSecond": 10590.146504086737
+      },
+      "queued": {
+        "p50Ms": 0.30270000000001573,
+        "p95Ms": 0.48109999999996944,
+        "queriesPerSecond": 12206.912041874593
+      },
+      "serverVersionNum": 170012
+    },
+    {
+      "name": "checkout",
+      "round": 3,
+      "firstQueryMs": 65.9259,
+      "heapDeltaBytes": 2204984,
+      "rssDeltaBytes": 10158080,
+      "single": {
+        "p50Ms": 0.10009999999999764,
+        "p95Ms": 0.15879999999999939,
+        "queriesPerSecond": 9286.4392912961
+      },
+      "queued": {
+        "p50Ms": 0.3071999999999946,
+        "p95Ms": 0.4411000000000058,
+        "queriesPerSecond": 12276.928214345346
+      }
+    },
+    {
+      "name": "drizzle",
+      "round": 4,
+      "firstQueryMs": 120.08350000000002,
+      "heapDeltaBytes": 3715224,
+      "rssDeltaBytes": 18345984,
+      "single": {
+        "p50Ms": 0.11889999999999645,
+        "p95Ms": 0.17849999999998545,
+        "queriesPerSecond": 8153.946510110893
+      },
+      "queued": {
+        "p50Ms": 0.35419999999999163,
+        "p95Ms": 0.4796000000000049,
+        "queriesPerSecond": 10770.407229097327
+      }
+    },
+    {
+      "name": "sequelize",
+      "round": 4,
+      "firstQueryMs": 217.3801,
+      "heapDeltaBytes": 9564864,
+      "rssDeltaBytes": 30818304,
+      "single": {
+        "p50Ms": 0.1251999999999498,
+        "p95Ms": 0.19180000000000064,
+        "queriesPerSecond": 7486.324356980884
+      },
+      "queued": {
+        "p50Ms": 0.39580000000000837,
+        "p95Ms": 0.5355999999999881,
+        "queriesPerSecond": 9795.64328969048
+      }
+    },
+    {
+      "name": "typeorm",
+      "round": 4,
+      "firstQueryMs": 314.616,
+      "heapDeltaBytes": 8698488,
+      "rssDeltaBytes": 25198592,
+      "single": {
+        "p50Ms": 0.11459999999999582,
+        "p95Ms": 0.16589999999996508,
+        "queriesPerSecond": 8351.100299219923
+      },
+      "queued": {
+        "p50Ms": 0.35550000000000637,
+        "p95Ms": 0.474399999999946,
+        "queriesPerSecond": 10387.635389842768
+      }
+    },
+    {
+      "name": "pg",
+      "round": 4,
+      "firstQueryMs": 62.077799999999996,
+      "heapDeltaBytes": 2071688,
+      "rssDeltaBytes": 9846784,
+      "single": {
+        "p50Ms": 0.09420000000000073,
+        "p95Ms": 0.15989999999999327,
+        "queriesPerSecond": 9798.465168416018
+      },
+      "queued": {
+        "p50Ms": 0.3032000000000039,
+        "p95Ms": 0.4555000000000007,
+        "queriesPerSecond": 12554.848996553696
+      },
+      "serverVersionNum": 170012
+    },
+    {
+      "name": "checkout",
+      "round": 4,
+      "firstQueryMs": 65.484,
+      "heapDeltaBytes": 2203184,
+      "rssDeltaBytes": 10354688,
+      "single": {
+        "p50Ms": 0.09489999999999554,
+        "p95Ms": 0.1716000000000122,
+        "queriesPerSecond": 9341.586313455062
+      },
+      "queued": {
+        "p50Ms": 0.30400000000003047,
+        "p95Ms": 0.4253999999999962,
+        "queriesPerSecond": 12751.800235398232
+      }
+    },
+    {
+      "name": "published",
+      "round": 4,
+      "firstQueryMs": 77.3751,
+      "heapDeltaBytes": 2318288,
+      "rssDeltaBytes": 10276864,
+      "single": {
+        "p50Ms": 0.11439999999998918,
+        "p95Ms": 0.15569999999999595,
+        "queriesPerSecond": 8372.425583788305
+      },
+      "queued": {
+        "p50Ms": 0.3291999999999575,
+        "p95Ms": 0.4901999999999589,
+        "queriesPerSecond": 11206.85500907195
+      }
+    },
+    {
+      "name": "sequelize",
+      "round": 5,
+      "firstQueryMs": 246.2334,
+      "heapDeltaBytes": 9568896,
+      "rssDeltaBytes": 31539200,
+      "single": {
+        "p50Ms": 0.12110000000001264,
+        "p95Ms": 0.19470000000001164,
+        "queriesPerSecond": 7559.716087302625
+      },
+      "queued": {
+        "p50Ms": 0.3815000000000168,
+        "p95Ms": 0.49430000000000973,
+        "queriesPerSecond": 10853.332407182306
+      }
+    },
+    {
+      "name": "typeorm",
+      "round": 5,
+      "firstQueryMs": 191.3303,
+      "heapDeltaBytes": 8697864,
+      "rssDeltaBytes": 25161728,
+      "single": {
+        "p50Ms": 0.11410000000000764,
+        "p95Ms": 0.17210000000000036,
+        "queriesPerSecond": 8462.363216476559
+      },
+      "queued": {
+        "p50Ms": 0.34300000000001774,
+        "p95Ms": 0.4913999999999987,
+        "queriesPerSecond": 10939.590487369698
+      }
+    },
+    {
+      "name": "pg",
+      "round": 5,
+      "firstQueryMs": 67.74680000000001,
+      "heapDeltaBytes": 2072840,
+      "rssDeltaBytes": 9670656,
+      "single": {
+        "p50Ms": 0.10180000000001144,
+        "p95Ms": 0.1670000000000016,
+        "queriesPerSecond": 9318.396564866289
+      },
+      "queued": {
+        "p50Ms": 0.31389999999998963,
+        "p95Ms": 0.4224000000000103,
+        "queriesPerSecond": 12221.995436306897
+      },
+      "serverVersionNum": 170012
+    },
+    {
+      "name": "checkout",
+      "round": 5,
+      "firstQueryMs": 85.0986,
+      "heapDeltaBytes": 2203608,
+      "rssDeltaBytes": 10518528,
+      "single": {
+        "p50Ms": 0.10370000000000346,
+        "p95Ms": 0.1745999999999981,
+        "queriesPerSecond": 8936.838003724873
+      },
+      "queued": {
+        "p50Ms": 0.2966999999999871,
+        "p95Ms": 0.41830000000004475,
+        "queriesPerSecond": 13477.470386628187
+      }
+    },
+    {
+      "name": "published",
+      "round": 5,
+      "firstQueryMs": 65.5322,
+      "heapDeltaBytes": 2320312,
+      "rssDeltaBytes": 10342400,
+      "single": {
+        "p50Ms": 0.09480000000002065,
+        "p95Ms": 0.1547999999999945,
+        "queriesPerSecond": 10083.653993530328
+      },
+      "queued": {
+        "p50Ms": 0.3118000000000052,
+        "p95Ms": 0.43789999999998486,
+        "queriesPerSecond": 12705.866806939432
+      }
+    },
+    {
+      "name": "drizzle",
+      "round": 5,
+      "firstQueryMs": 110.6516,
+      "heapDeltaBytes": 3732112,
+      "rssDeltaBytes": 18485248,
+      "single": {
+        "p50Ms": 0.11369999999999436,
+        "p95Ms": 0.18080000000000496,
+        "queriesPerSecond": 8268.063859218024
+      },
+      "queued": {
+        "p50Ms": 0.33629999999999427,
+        "p95Ms": 0.4870999999999981,
+        "queriesPerSecond": 11468.245002998949
+      }
+    },
+    {
+      "name": "typeorm",
+      "round": 6,
+      "firstQueryMs": 209.6319,
+      "heapDeltaBytes": 8698544,
+      "rssDeltaBytes": 25382912,
+      "single": {
+        "p50Ms": 0.11690000000004375,
+        "p95Ms": 0.16620000000000346,
+        "queriesPerSecond": 8136.497888578797
+      },
+      "queued": {
+        "p50Ms": 0.35459999999994807,
+        "p95Ms": 0.48390000000000555,
+        "queriesPerSecond": 10968.628625268873
+      }
+    },
+    {
+      "name": "pg",
+      "round": 6,
+      "firstQueryMs": 58.0072,
+      "heapDeltaBytes": 2072840,
+      "rssDeltaBytes": 9682944,
+      "single": {
+        "p50Ms": 0.08209999999999695,
+        "p95Ms": 0.14790000000002124,
+        "queriesPerSecond": 10807.901440585181
+      },
+      "queued": {
+        "p50Ms": 0.2931000000000097,
+        "p95Ms": 0.38530000000000086,
+        "queriesPerSecond": 13989.985968044068
+      },
+      "serverVersionNum": 170012
+    },
+    {
+      "name": "checkout",
+      "round": 6,
+      "firstQueryMs": 60.293499999999995,
+      "heapDeltaBytes": 2203232,
+      "rssDeltaBytes": 9916416,
+      "single": {
+        "p50Ms": 0.09719999999998663,
+        "p95Ms": 0.18889999999998963,
+        "queriesPerSecond": 8859.742305535301
+      },
+      "queued": {
+        "p50Ms": 0.3032000000000039,
+        "p95Ms": 0.42200000000002547,
+        "queriesPerSecond": 12565.939768937496
+      }
+    },
+    {
+      "name": "published",
+      "round": 6,
+      "firstQueryMs": 179.1765,
+      "heapDeltaBytes": 2318080,
+      "rssDeltaBytes": 10665984,
+      "single": {
+        "p50Ms": 0.09799999999995634,
+        "p95Ms": 0.16540000000003374,
+        "queriesPerSecond": 9561.55490005785
+      },
+      "queued": {
+        "p50Ms": 0.34410000000002583,
+        "p95Ms": 0.490099999999984,
+        "queriesPerSecond": 10924.31742133672
+      }
+    },
+    {
+      "name": "drizzle",
+      "round": 6,
+      "firstQueryMs": 124.21019999999999,
+      "heapDeltaBytes": 3715224,
+      "rssDeltaBytes": 18067456,
+      "single": {
+        "p50Ms": 0.09759999999999991,
+        "p95Ms": 0.17780000000001905,
+        "queriesPerSecond": 9260.699812563435
+      },
+      "queued": {
+        "p50Ms": 0.2907999999999902,
+        "p95Ms": 0.416499999999985,
+        "queriesPerSecond": 13156.613698139914
+      }
+    },
+    {
+      "name": "sequelize",
+      "round": 6,
+      "firstQueryMs": 207.3269,
+      "heapDeltaBytes": 9561536,
+      "rssDeltaBytes": 31203328,
+      "single": {
+        "p50Ms": 0.14770000000004302,
+        "p95Ms": 0.20900000000000318,
+        "queriesPerSecond": 6635.083668405058
+      },
+      "queued": {
+        "p50Ms": 0.40219999999999345,
+        "p95Ms": 0.5065000000000168,
+        "queriesPerSecond": 9763.260460357256
+      }
+    },
+    {
+      "name": "pg",
+      "round": 7,
+      "firstQueryMs": 58.7939,
+      "heapDeltaBytes": 2072840,
+      "rssDeltaBytes": 9605120,
+      "single": {
+        "p50Ms": 0.09999999999999432,
+        "p95Ms": 0.15720000000001733,
+        "queriesPerSecond": 9459.440284918343
+      },
+      "queued": {
+        "p50Ms": 0.35890000000000555,
+        "p95Ms": 0.5159999999999911,
+        "queriesPerSecond": 10557.488162416399
+      },
+      "serverVersionNum": 170012
+    },
+    {
+      "name": "checkout",
+      "round": 7,
+      "firstQueryMs": 86.0855,
+      "heapDeltaBytes": 2204920,
+      "rssDeltaBytes": 9842688,
+      "single": {
+        "p50Ms": 0.10580000000001633,
+        "p95Ms": 0.1524000000000001,
+        "queriesPerSecond": 9255.000245257506
+      },
+      "queued": {
+        "p50Ms": 0.3161000000000058,
+        "p95Ms": 0.4414999999999907,
+        "queriesPerSecond": 11845.071206645556
+      }
+    },
+    {
+      "name": "published",
+      "round": 7,
+      "firstQueryMs": 65.0206,
+      "heapDeltaBytes": 2320056,
+      "rssDeltaBytes": 10354688,
+      "single": {
+        "p50Ms": 0.099899999999991,
+        "p95Ms": 0.1524999999999892,
+        "queriesPerSecond": 9597.343455331564
+      },
+      "queued": {
+        "p50Ms": 0.3055999999999983,
+        "p95Ms": 0.41440000000000055,
+        "queriesPerSecond": 12920.380737779577
+      }
+    },
+    {
+      "name": "drizzle",
+      "round": 7,
+      "firstQueryMs": 104.91760000000001,
+      "heapDeltaBytes": 3715224,
+      "rssDeltaBytes": 18391040,
+      "single": {
+        "p50Ms": 0.11700000000001864,
+        "p95Ms": 0.20060000000000855,
+        "queriesPerSecond": 7796.0430403944165
+      },
+      "queued": {
+        "p50Ms": 0.33590000000003783,
+        "p95Ms": 0.438699999999983,
+        "queriesPerSecond": 11624.96018451137
+      }
+    },
+    {
+      "name": "sequelize",
+      "round": 7,
+      "firstQueryMs": 376.1986,
+      "heapDeltaBytes": 9568536,
+      "rssDeltaBytes": 30924800,
+      "single": {
+        "p50Ms": 0.12540000000001328,
+        "p95Ms": 0.17360000000002174,
+        "queriesPerSecond": 7435.486005671791
+      },
+      "queued": {
+        "p50Ms": 0.4031999999999698,
+        "p95Ms": 0.5558999999999514,
+        "queriesPerSecond": 9770.815745864991
+      }
+    },
+    {
+      "name": "typeorm",
+      "round": 7,
+      "firstQueryMs": 176.87660000000002,
+      "heapDeltaBytes": 8697880,
+      "rssDeltaBytes": 24989696,
+      "single": {
+        "p50Ms": 0.09969999999998436,
+        "p95Ms": 0.16389999999998395,
+        "queriesPerSecond": 9206.339853876974
+      },
+      "queued": {
+        "p50Ms": 0.34770000000003165,
+        "p95Ms": 0.4981999999999971,
+        "queriesPerSecond": 11065.52116391578
+      }
+    },
+    {
+      "name": "checkout",
+      "round": 8,
+      "firstQueryMs": 70.39510000000001,
+      "heapDeltaBytes": 2205032,
+      "rssDeltaBytes": 9867264,
+      "single": {
+        "p50Ms": 0.094600000000014,
+        "p95Ms": 0.150100000000009,
+        "queriesPerSecond": 9775.056402075441
+      },
+      "queued": {
+        "p50Ms": 0.305499999999995,
+        "p95Ms": 0.4179999999999495,
+        "queriesPerSecond": 12783.064995493965
+      }
+    },
+    {
+      "name": "published",
+      "round": 8,
+      "firstQueryMs": 65.83370000000001,
+      "heapDeltaBytes": 2318272,
+      "rssDeltaBytes": 9863168,
+      "single": {
+        "p50Ms": 0.09809999999998809,
+        "p95Ms": 0.15760000000000218,
+        "queriesPerSecond": 9532.197857924497
+      },
+      "queued": {
+        "p50Ms": 0.31510000000002947,
+        "p95Ms": 0.4359999999999786,
+        "queriesPerSecond": 11976.26304664156
+      }
+    },
+    {
+      "name": "drizzle",
+      "round": 8,
+      "firstQueryMs": 122.1034,
+      "heapDeltaBytes": 3715536,
+      "rssDeltaBytes": 17436672,
+      "single": {
+        "p50Ms": 0.09940000000000282,
+        "p95Ms": 0.17889999999999873,
+        "queriesPerSecond": 8950.043541961833
+      },
+      "queued": {
+        "p50Ms": 0.3272000000000048,
+        "p95Ms": 0.43430000000000746,
+        "queriesPerSecond": 12547.397795171255
+      }
+    },
+    {
+      "name": "sequelize",
+      "round": 8,
+      "firstQueryMs": 323.4594,
+      "heapDeltaBytes": 9568232,
+      "rssDeltaBytes": 30687232,
+      "single": {
+        "p50Ms": 0.12959999999998217,
+        "p95Ms": 0.1886000000000081,
+        "queriesPerSecond": 7339.713501623179
+      },
+      "queued": {
+        "p50Ms": 0.40210000000001855,
+        "p95Ms": 0.5261000000000422,
+        "queriesPerSecond": 9804.709790394923
+      }
+    },
+    {
+      "name": "typeorm",
+      "round": 8,
+      "firstQueryMs": 188.09539999999998,
+      "heapDeltaBytes": 8698560,
+      "rssDeltaBytes": 24854528,
+      "single": {
+        "p50Ms": 0.11419999999998254,
+        "p95Ms": 0.17009999999999081,
+        "queriesPerSecond": 8103.740848850646
+      },
+      "queued": {
+        "p50Ms": 0.3844999999999459,
+        "p95Ms": 0.5397000000000389,
+        "queriesPerSecond": 9492.952906409928
+      }
+    },
+    {
+      "name": "pg",
+      "round": 8,
+      "firstQueryMs": 169.85610000000003,
+      "heapDeltaBytes": 2071216,
+      "rssDeltaBytes": 9547776,
+      "single": {
+        "p50Ms": 0.11259999999998627,
+        "p95Ms": 0.16169999999999618,
+        "queriesPerSecond": 8710.573765493933
+      },
+      "queued": {
+        "p50Ms": 0.4038999999999646,
+        "p95Ms": 0.5281999999999698,
+        "queriesPerSecond": 9817.49280868652
+      },
+      "serverVersionNum": 170012
+    },
+    {
+      "name": "published",
+      "round": 9,
+      "firstQueryMs": 82.3557,
+      "heapDeltaBytes": 2319896,
+      "rssDeltaBytes": 9957376,
+      "single": {
+        "p50Ms": 0.1150000000000091,
+        "p95Ms": 0.17719999999999914,
+        "queriesPerSecond": 8334.451538914805
+      },
+      "queued": {
+        "p50Ms": 0.35199999999997544,
+        "p95Ms": 0.49860000000001037,
+        "queriesPerSecond": 10972.227098767604
+      }
+    },
+    {
+      "name": "drizzle",
+      "round": 9,
+      "firstQueryMs": 115.9317,
+      "heapDeltaBytes": 3715224,
+      "rssDeltaBytes": 18079744,
+      "single": {
+        "p50Ms": 0.10620000000000118,
+        "p95Ms": 0.18039999999999168,
+        "queriesPerSecond": 8544.591231027804
+      },
+      "queued": {
+        "p50Ms": 0.361500000000035,
+        "p95Ms": 0.5220000000000482,
+        "queriesPerSecond": 10503.561757792066
+      }
+    },
+    {
+      "name": "sequelize",
+      "round": 9,
+      "firstQueryMs": 244.9588,
+      "heapDeltaBytes": 9568744,
+      "rssDeltaBytes": 30646272,
+      "single": {
+        "p50Ms": 0.12010000000003629,
+        "p95Ms": 0.18659999999999854,
+        "queriesPerSecond": 7720.439787132034
+      },
+      "queued": {
+        "p50Ms": 0.35669999999998936,
+        "p95Ms": 0.46989999999999554,
+        "queriesPerSecond": 11120.316261794493
+      }
+    },
+    {
+      "name": "typeorm",
+      "round": 9,
+      "firstQueryMs": 176.2041,
+      "heapDeltaBytes": 8698624,
+      "rssDeltaBytes": 24838144,
+      "single": {
+        "p50Ms": 0.11439999999998918,
+        "p95Ms": 0.19119999999998072,
+        "queriesPerSecond": 7889.3036032816335
+      },
+      "queued": {
+        "p50Ms": 0.3392999999999802,
+        "p95Ms": 0.49729999999999563,
+        "queriesPerSecond": 11069.698140401408
+      }
+    },
+    {
+      "name": "pg",
+      "round": 9,
+      "firstQueryMs": 177.0371,
+      "heapDeltaBytes": 2072840,
+      "rssDeltaBytes": 9375744,
+      "single": {
+        "p50Ms": 0.095799999999997,
+        "p95Ms": 0.15969999999998663,
+        "queriesPerSecond": 9541.99383778038
+      },
+      "queued": {
+        "p50Ms": 0.3039999999999736,
+        "p95Ms": 0.42109999999996717,
+        "queriesPerSecond": 12496.313587491682
+      },
+      "serverVersionNum": 170012
+    },
+    {
+      "name": "checkout",
+      "round": 9,
+      "firstQueryMs": 71.43780000000001,
+      "heapDeltaBytes": 2204984,
+      "rssDeltaBytes": 9412608,
+      "single": {
+        "p50Ms": 0.09610000000000696,
+        "p95Ms": 0.16100000000000136,
+        "queriesPerSecond": 9555.78043492179
+      },
+      "queued": {
+        "p50Ms": 0.30160000000000764,
+        "p95Ms": 0.4165999999999599,
+        "queriesPerSecond": 13540.264685094067
+      }
+    },
+    {
+      "name": "drizzle",
+      "round": 10,
+      "firstQueryMs": 103.30269999999999,
+      "heapDeltaBytes": 3715448,
+      "rssDeltaBytes": 17956864,
+      "single": {
+        "p50Ms": 0.10329999999999018,
+        "p95Ms": 0.1671999999999798,
+        "queriesPerSecond": 8946.36831124773
+      },
+      "queued": {
+        "p50Ms": 0.3324999999999818,
+        "p95Ms": 0.45580000000001064,
+        "queriesPerSecond": 11748.741416075803
+      }
+    },
+    {
+      "name": "sequelize",
+      "round": 10,
+      "firstQueryMs": 204.97129999999999,
+      "heapDeltaBytes": 9568992,
+      "rssDeltaBytes": 30408704,
+      "single": {
+        "p50Ms": 0.11730000000000018,
+        "p95Ms": 0.17809999999997217,
+        "queriesPerSecond": 7904.107369394509
+      },
+      "queued": {
+        "p50Ms": 0.3924999999999841,
+        "p95Ms": 0.5289000000000215,
+        "queriesPerSecond": 10192.630524278338
+      }
+    },
+    {
+      "name": "typeorm",
+      "round": 10,
+      "firstQueryMs": 210.8873,
+      "heapDeltaBytes": 8698416,
+      "rssDeltaBytes": 24981504,
+      "single": {
+        "p50Ms": 0.10620000000000118,
+        "p95Ms": 0.16989999999998417,
+        "queriesPerSecond": 8981.280317434374
+      },
+      "queued": {
+        "p50Ms": 0.3312999999999988,
+        "p95Ms": 0.4631999999999721,
+        "queriesPerSecond": 12085.745950368677
+      }
+    },
+    {
+      "name": "pg",
+      "round": 10,
+      "firstQueryMs": 58.5525,
+      "heapDeltaBytes": 2072912,
+      "rssDeltaBytes": 8982528,
+      "single": {
+        "p50Ms": 0.08429999999998472,
+        "p95Ms": 0.15139999999999532,
+        "queriesPerSecond": 10787.812361106917
+      },
+      "queued": {
+        "p50Ms": 0.29220000000003665,
+        "p95Ms": 0.4099999999999966,
+        "queriesPerSecond": 13627.765755059987
+      },
+      "serverVersionNum": 170012
+    },
+    {
+      "name": "checkout",
+      "round": 10,
+      "firstQueryMs": 177.8967,
+      "heapDeltaBytes": 2204992,
+      "rssDeltaBytes": 9375744,
+      "single": {
+        "p50Ms": 0.09530000000000882,
+        "p95Ms": 0.15949999999998,
+        "queriesPerSecond": 9557.744066552483
+      },
+      "queued": {
+        "p50Ms": 0.3020999999999958,
+        "p95Ms": 0.4298000000000002,
+        "queriesPerSecond": 12824.409468005026
+      }
+    },
+    {
+      "name": "published",
+      "round": 10,
+      "firstQueryMs": 75.9696,
+      "heapDeltaBytes": 2320312,
+      "rssDeltaBytes": 9850880,
+      "single": {
+        "p50Ms": 0.09919999999999618,
+        "p95Ms": 0.15500000000000114,
+        "queriesPerSecond": 9316.26965383537
+      },
+      "queued": {
+        "p50Ms": 0.3178000000000054,
+        "p95Ms": 0.4094000000000051,
+        "queriesPerSecond": 12009.674994175304
+      }
+    },
+    {
+      "name": "sequelize",
+      "round": 11,
+      "firstQueryMs": 330.3466,
+      "heapDeltaBytes": 9647672,
+      "rssDeltaBytes": 30683136,
+      "single": {
+        "p50Ms": 0.1220000000000141,
+        "p95Ms": 0.1741000000000099,
+        "queriesPerSecond": 7790.188413496965
+      },
+      "queued": {
+        "p50Ms": 0.3867000000000189,
+        "p95Ms": 0.5527999999999338,
+        "queriesPerSecond": 10240.09961568906
+      }
+    },
+    {
+      "name": "typeorm",
+      "round": 11,
+      "firstQueryMs": 176.8544,
+      "heapDeltaBytes": 8698336,
+      "rssDeltaBytes": 24367104,
+      "single": {
+        "p50Ms": 0.10640000000000782,
+        "p95Ms": 0.16779999999999973,
+        "queriesPerSecond": 8851.617677388629
+      },
+      "queued": {
+        "p50Ms": 0.341700000000003,
+        "p95Ms": 0.5043000000000006,
+        "queriesPerSecond": 10914.45685296917
+      }
+    },
+    {
+      "name": "pg",
+      "round": 11,
+      "firstQueryMs": 70.6052,
+      "heapDeltaBytes": 2071688,
+      "rssDeltaBytes": 9363456,
+      "single": {
+        "p50Ms": 0.0952000000000055,
+        "p95Ms": 0.15780000000000882,
+        "queriesPerSecond": 9539.52703024984
+      },
+      "queued": {
+        "p50Ms": 0.311300000000017,
+        "p95Ms": 0.452199999999948,
+        "queriesPerSecond": 11949.501407053793
+      },
+      "serverVersionNum": 170012
+    },
+    {
+      "name": "checkout",
+      "round": 11,
+      "firstQueryMs": 64.91489999999999,
+      "heapDeltaBytes": 2205032,
+      "rssDeltaBytes": 9707520,
+      "single": {
+        "p50Ms": 0.08870000000000289,
+        "p95Ms": 0.14610000000000412,
+        "queriesPerSecond": 10398.523409675825
+      },
+      "queued": {
+        "p50Ms": 0.289100000000019,
+        "p95Ms": 0.3662999999999954,
+        "queriesPerSecond": 14192.429474269838
+      }
+    },
+    {
+      "name": "published",
+      "round": 11,
+      "firstQueryMs": 65.3605,
+      "heapDeltaBytes": 2320128,
+      "rssDeltaBytes": 9887744,
+      "single": {
+        "p50Ms": 0.08579999999997767,
+        "p95Ms": 0.1507000000000005,
+        "queriesPerSecond": 10225.147523315893
+      },
+      "queued": {
+        "p50Ms": 0.2767000000000053,
+        "p95Ms": 0.45709999999999695,
+        "queriesPerSecond": 13510.993895732958
+      }
+    },
+    {
+      "name": "drizzle",
+      "round": 11,
+      "firstQueryMs": 215.328,
+      "heapDeltaBytes": 3710624,
+      "rssDeltaBytes": 17838080,
+      "single": {
+        "p50Ms": 0.11639999999999873,
+        "p95Ms": 0.17279999999999518,
+        "queriesPerSecond": 8117.667209738602
+      },
+      "queued": {
+        "p50Ms": 0.348700000000008,
+        "p95Ms": 0.4840000000000373,
+        "queriesPerSecond": 11029.127926854826
+      }
+    },
+    {
+      "name": "typeorm",
+      "round": 12,
+      "firstQueryMs": 198.5738,
+      "heapDeltaBytes": 8698272,
+      "rssDeltaBytes": 24608768,
+      "single": {
+        "p50Ms": 0.09660000000002356,
+        "p95Ms": 0.1554999999999609,
+        "queriesPerSecond": 9759.496722273025
+      },
+      "queued": {
+        "p50Ms": 0.3395999999999617,
+        "p95Ms": 0.4574000000000069,
+        "queriesPerSecond": 11369.165912511995
+      }
+    },
+    {
+      "name": "pg",
+      "round": 12,
+      "firstQueryMs": 60.12989999999999,
+      "heapDeltaBytes": 2072840,
+      "rssDeltaBytes": 9248768,
+      "single": {
+        "p50Ms": 0.09100000000000819,
+        "p95Ms": 0.14329999999999643,
+        "queriesPerSecond": 10716.51704622784
+      },
+      "queued": {
+        "p50Ms": 0.2973999999999819,
+        "p95Ms": 0.4744000000000028,
+        "queriesPerSecond": 12581.385839650235
+      },
+      "serverVersionNum": 170012
+    },
+    {
+      "name": "checkout",
+      "round": 12,
+      "firstQueryMs": 68.9512,
+      "heapDeltaBytes": 2203704,
+      "rssDeltaBytes": 10100736,
+      "single": {
+        "p50Ms": 0.09060000000002333,
+        "p95Ms": 0.15670000000000073,
+        "queriesPerSecond": 10041.965373295001
+      },
+      "queued": {
+        "p50Ms": 0.3020999999999958,
+        "p95Ms": 0.4268000000000143,
+        "queriesPerSecond": 12573.681775202691
+      }
+    },
+    {
+      "name": "published",
+      "round": 12,
+      "firstQueryMs": 74.9919,
+      "heapDeltaBytes": 2320056,
+      "rssDeltaBytes": 9711616,
+      "single": {
+        "p50Ms": 0.0987999999999829,
+        "p95Ms": 0.16190000000000282,
+        "queriesPerSecond": 9083.501907989576
+      },
+      "queued": {
+        "p50Ms": 0.3095000000000141,
+        "p95Ms": 0.41440000000000055,
+        "queriesPerSecond": 12420.416183305468
+      }
+    },
+    {
+      "name": "drizzle",
+      "round": 12,
+      "firstQueryMs": 113.06460000000001,
+      "heapDeltaBytes": 3710704,
+      "rssDeltaBytes": 17821696,
+      "single": {
+        "p50Ms": 0.11679999999995516,
+        "p95Ms": 0.20300000000000296,
+        "queriesPerSecond": 7834.405732904737
+      },
+      "queued": {
+        "p50Ms": 0.3371999999999957,
+        "p95Ms": 0.4582999999999515,
+        "queriesPerSecond": 11690.136564175338
+      }
+    },
+    {
+      "name": "sequelize",
+      "round": 12,
+      "firstQueryMs": 232.7042,
+      "heapDeltaBytes": 9565592,
+      "rssDeltaBytes": 30842880,
+      "single": {
+        "p50Ms": 0.1272999999999911,
+        "p95Ms": 0.1914000000000442,
+        "queriesPerSecond": 7244.702130449555
+      },
+      "queued": {
+        "p50Ms": 0.4052000000000362,
+        "p95Ms": 0.5002999999999815,
+        "queriesPerSecond": 9540.992396783158
+      }
+    }
+  ]
+}

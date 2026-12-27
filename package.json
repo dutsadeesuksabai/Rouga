@@ -50,7 +50,12 @@
     "./logo.svg": "./assets/Rouga-Angular.svg"
   },
   "files": [
-    "dist",
+    "dist/index.js",
+    "dist/index.cjs",
+    "dist/index.d.ts",
+    "dist/index.d.cts",
+    "dist/config.d.ts",
+    "dist/types.d.ts",
     "bin/rouga.mjs",
     "assets/Rouga-R.svg",
     "assets/Rouga-Angular.svg",
@@ -60,10 +65,11 @@
     "node": "^22.16.0 || >=24"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && esbuild src/index.ts --bundle --platform=node --target=node22.16 --format=esm --packages=external --minify --keep-names --outfile=dist/index.js",
     "test": "npm run build && tsc -p test/tsconfig.json && node --test test/*.test.cjs",
     "demo": "npm run build && node examples/demo.mjs",
     "bench": "npm run build && node bench/sqlite.mjs",
+    "bench:orm": "npm run build && node bench/orm/run.mjs",
     "db:setup": "node bench/setup.mjs",
     "db:up": "npm run db:setup && docker compose --env-file bench/env.rouga up -d --wait --wait-timeout 240",
     "db:down": "docker compose --env-file bench/env.rouga down --volumes",
@@ -72,6 +78,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.16.0",
+    "esbuild": "0.28.2",
     "mssql": "^12.8.9",
     "mysql2": "^3.27.0",
     "pg": "^8.23.1",

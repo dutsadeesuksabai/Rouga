@@ -15,6 +15,8 @@ export function createConnection(
 ): Connection {
   const { driver, adapter, clientOnly } = resolveAdapter(config, adapters)
   let opening: Promise<Session> | undefined
+  let ready: Session | undefined
+  let native: Promise<unknown> | undefined
   let closing: Promise<void> | undefined
   let active = 0
   let drained: (() => void) | undefined
@@ -23,10 +25,14 @@ export function createConnection(
     // Share the initial attempt even when several callers arrive before the pool is ready.
     return (opening ??= Promise.resolve()
       .then(() => adapter(config, loadDriver))
-      .catch((error) => {
-        opening = undefined
-        throw error
-      }))
+      .then(
+        (session) => (ready = session),
+        (error) => {
+          opening = undefined
+          native = undefined
+          throw error
+        },
+      ))
   }
 
   function unsupported() {
@@ -36,9 +42,10 @@ export function createConnection(
     )
   }
 
-  async function connect() {
-    while (closing) await closing
-    return (await open()).client
+  function connect(): Promise<unknown> {
+    // Only cache the client for this open generation. A close must gate even a warm lookup.
+    if (closing) return closing.then(connect)
+    return (native ??= open().then((session) => session.client))
   }
 
   async function sql<Result>(text: string, params?: Params): Promise<Result> {
@@ -52,7 +59,7 @@ export function createConnection(
     while (closing) await closing
     active++
     try {
-      const session = await open()
+      const session = ready ?? (await open())
       if (!session.sql) throw unsupported()
       return (await session.sql(text, params)) as Result
     } finally {
@@ -73,7 +80,9 @@ export function createConnection(
       const session = await current.catch(() => undefined)
       await session?.close?.()
     })().finally(() => {
+      ready = undefined
       opening = undefined
+      native = undefined
       closing = undefined
       drained = undefined
     })

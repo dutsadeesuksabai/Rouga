@@ -1,4 +1,4 @@
-import rouga, { createRouga, loadConfig, parseConfig, RougaError } from './index.js'
+import { rouga, createRouga, loadConfig, parseConfig, RougaError } from './index.js'
 import type * as Types from './types.js'
 
 // Both module systems use the same registry and the same connection pools.

@@ -30,3 +30,12 @@ jobs:
       - name: Install the tarball and check ESM, CommonJS and the CLI
         if: matrix.node == '24'
         run: node scripts/check-package.mjs
+      - name: Check PostgreSQL connection reuse against a local server
+        if: matrix.node == '24'
+        run: |
+          npm ci --prefix bench/orm --ignore-scripts --no-audit --no-fund
+          npm run db:setup
+          docker compose --env-file bench/env.rouga up -d --wait --wait-timeout 120 postgres
+          node bench/orm/lifecycle.mjs
+          node bench/orm/run.mjs --pool 1 --rounds 1 --iterations 16 --warmup 4
+          node bench/orm/run.mjs --pool 4 --rounds 1 --iterations 16 --warmup 4
