@@ -1,0 +1,50 @@
+name: rouga-bench
+
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${ROUGA_MSSQL__PASSWORD:?Run npm run db:setup first}
+      MSSQL_MEMORY_LIMIT_MB: "2048"
+    ports:
+      - "${BENCH_BIND:-127.0.0.1}:${ROUGA_MSSQL__PORT:-11433}:1433"
+    healthcheck:
+      test: ["CMD-SHELL", "SQLCMDPASSWORD=\"$$MSSQL_SA_PASSWORD\" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q 'SELECT 1' -o /dev/null"]
+      interval: 10s
+      timeout: 8s
+      start_period: 30s
+      retries: 15
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${ROUGA_MYSQL__DATABASE:?Run npm run db:setup first}
+      MYSQL_USER: ${ROUGA_MYSQL__USERNAME:?Run npm run db:setup first}
+      MYSQL_PASSWORD: ${ROUGA_MYSQL__PASSWORD:?Run npm run db:setup first}
+      MYSQL_ROOT_PASSWORD: ${BENCH_MYSQL_ROOT_PASSWORD:?Run npm run db:setup first}
+    ports:
+      - "${BENCH_BIND:-127.0.0.1}:${ROUGA_MYSQL__PORT:-13306}:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h 127.0.0.1 -u \"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1'"]
+      interval: 10s
+      timeout: 8s
+      start_period: 30s
+      retries: 15
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${ROUGA_POSTGRES__DATABASE:?Run npm run db:setup first}
+      POSTGRES_USER: ${ROUGA_POSTGRES__USERNAME:?Run npm run db:setup first}
+      POSTGRES_PASSWORD: ${ROUGA_POSTGRES__PASSWORD:?Run npm run db:setup first}
+    ports:
+      - "${BENCH_BIND:-127.0.0.1}:${ROUGA_POSTGRES__PORT:-15432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$POSTGRES_PASSWORD\" psql -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\" -c 'SELECT 1'"]
+      interval: 10s
+      timeout: 8s
+      start_period: 15s
+      retries: 15

@@ -1,0 +1,222 @@
+import type { EventEmitter } from 'node:events'
+import { named, positional } from '../params.js'
+import { RougaError, type Adapter, type ConnectionConfig, type DriverLoader, type Session } from '../types.js'
+
+function credentials({ username, password }: ConnectionConfig) {
+  return {
+    ...(username !== undefined && { user: username }),
+    ...(password !== undefined && { password }),
+  }
+}
+
+function fields(config: ConnectionConfig) {
+  const { host, port, database } = config
+  return {
+    ...credentials(config),
+    ...(host !== undefined && { host }),
+    ...(port !== undefined && { port }),
+    ...(database !== undefined && { database }),
+  }
+}
+
+// Invalid URL errors can carry a copy of the entire input, including secrets.
+function invalidUrl(): never {
+  throw new RougaError('ERR_ROUGA_CONFIG', 'Invalid database URL. Check the scheme and URL encoding.')
+}
+
+function nativeUrl(value: string) {
+  return URL.canParse(value) && !value.includes('#') ? value : invalidUrl()
+}
+
+function readUrl(value: string, schemes: string[]) {
+  try {
+    const url = new URL(value)
+    if (!schemes.includes(url.protocol) || !url.hostname || url.hash) throw new Error()
+    const database = decodeURIComponent(url.pathname.slice(1))
+    return {
+      url,
+      host: url.hostname.replace(/^\[|\]$/g, ''),
+      auth: {
+        ...(url.username && { user: decodeURIComponent(url.username) }),
+        ...(url.password && { password: decodeURIComponent(url.password) }),
+      },
+      address: {
+        ...(url.port && { port: Number(url.port) }),
+        ...(database && { database }),
+      },
+    }
+  } catch {
+    invalidUrl()
+  }
+}
+
+// A pool may emit errors between queries. Let applications subscribe to details
+// on the native pool, but keep the fallback warning free of connection data.
+function watchPool(pool: EventEmitter, driver: string) {
+  pool.on('error', () => {
+    if (pool.listenerCount('error') === 1) {
+      process.emitWarning(`Rouga: ${driver} pool error. Attach an error listener to the pool for details.`)
+    }
+  })
+}
+
+export async function openPostgres(
+  config: ConnectionConfig,
+  load: DriverLoader,
+  specifier = 'pg',
+): Promise<Session> {
+  const { Pool } = await load(specifier)
+  const client = new Pool({
+    ...(config.url && { connectionString: nativeUrl(config.url) }),
+    ...fields(config),
+    ...config.options,
+  })
+  watchPool(client, specifier)
+  return {
+    client,
+    async sql(text, params) {
+      const result = await client.query(text, positional(params))
+      return result.fields?.length === 0 ? result : (result.rows ?? result)
+    },
+    close: () => client.end(),
+  }
+}
+
+function mariaUrl(value: string) {
+  const { url, host, auth, address } = readUrl(value, ['mariadb:'])
+  const settings: Record<string, unknown> = Object.create(null)
+  for (const [key, option] of url.searchParams) {
+    if (key === '__proto__' || key === 'prototype' || key === 'constructor') {
+      throw new RougaError('ERR_ROUGA_CONFIG', 'Invalid MariaDB option name.')
+    }
+    settings[key] = option === 'true' ? true : option === 'false' ? false : option
+  }
+  return { ...settings, host, ...auth, ...address }
+}
+
+function mysqlFamily(maria: boolean): Adapter {
+  return async (config, load) => {
+    const { createPool } = await load(maria ? 'mariadb' : 'mysql2/promise')
+    const url = config.url && (maria ? mariaUrl(config.url) : { uri: nativeUrl(config.url) })
+    const client = createPool({ ...url, ...fields(config), ...config.options })
+    return {
+      client,
+      async sql(text, params) {
+        const values = positional(params)
+        const result = values.length ? await client.execute(text, values) : await client.query(text)
+        // mysql2 wraps the result with column metadata. MariaDB returns it directly.
+        return maria ? result : result[0]
+      },
+      close: () => client.end(),
+    }
+  }
+}
+
+function mssqlUrl(value: string, Pool: { parseConnectionString(value: string): Record<string, any> }) {
+  if (!/^[a-z][a-z\d+.-]*:\/\//i.test(value)) {
+    try {
+      return Pool.parseConnectionString(value)
+    } catch {
+      throw new RougaError('ERR_ROUGA_CONFIG', 'Invalid SQL Server connection string.')
+    }
+  }
+  const { url, host, auth, address } = readUrl(value, ['mssql:', 'sqlserver:'])
+  const options: Record<string, boolean> = {}
+  for (const [key, option] of url.searchParams) {
+    const name = ['encrypt', 'trustServerCertificate', 'useUTC'].find(
+      (k) => k.toLowerCase() === key.toLowerCase(),
+    )
+    if (!name || !/^(true|false)$/i.test(option)) {
+      throw new RougaError(
+        'ERR_ROUGA_CONFIG',
+        'Unsupported SQL Server URL option. Use native options instead.',
+      )
+    }
+    options[name] = option.toLowerCase() === 'true'
+  }
+  return { server: host, ...auth, ...address, options }
+}
+
+const mssql: Adapter = async (config, load) => {
+  const { ConnectionPool } = await load('mssql')
+  const { host, ...rest } = fields(config)
+  const parsed = config.url ? mssqlUrl(config.url, ConnectionPool) : undefined
+  // A global sql.connect() would share a single pool across different names.
+  const client = new ConnectionPool({
+    ...parsed,
+    ...rest,
+    ...(host !== undefined && { server: host }),
+    ...config.options,
+    options: { ...parsed?.options, ...config.options?.options },
+  })
+  watchPool(client, 'mssql')
+  try {
+    await client.connect()
+  } catch (error) {
+    try {
+      await client.close()
+    } catch {
+      /* Preserve the connection failure. */
+    }
+    throw error
+  }
+  return {
+    client,
+    async sql(text, params) {
+      const request = client.request()
+      for (const [key, value] of Object.entries(named(params))) {
+        request.input(key, value)
+      }
+      const result = await request.query(text)
+      return result.recordset ?? result
+    },
+    close: () => client.close(),
+  }
+}
+
+function oracleSettings(config: ConnectionConfig) {
+  if (config.url && /^oracle(?:db)?:\/\//i.test(config.url)) {
+    const { url, auth } = readUrl(config.url, ['oracle:', 'oracledb:'])
+    return { ...auth, connectString: url.host + url.pathname + url.search }
+  }
+  // Preserve Easy Connect strings and TNS aliases exactly as supplied.
+  if (config.url) return { connectString: config.url }
+  if (!config.host) return {}
+  const host = config.host.includes(':') && !config.host.startsWith('[') ? `[${config.host}]` : config.host
+  const port = config.port ? `:${config.port}` : ''
+  const service = config.database ? `/${config.database}` : ''
+  return { connectString: host + port + service }
+}
+
+const oracle: Adapter = async (config, load) => {
+  const driver = await load('oracledb')
+  const client = await driver.createPool({
+    ...oracleSettings(config),
+    ...credentials(config),
+    ...config.options,
+  })
+  return {
+    client,
+    async sql(text, params) {
+      const connection = await client.getConnection()
+      try {
+        const result = await connection.execute(text, params ?? [], {
+          outFormat: driver.OUT_FORMAT_OBJECT,
+          autoCommit: true,
+        })
+        return result.rows ?? result
+      } finally {
+        await connection.close()
+      }
+    },
+    close: () => client.close(),
+  }
+}
+
+export const sqlAdapters: Record<string, Adapter> = {
+  postgres: openPostgres,
+  mysql: mysqlFamily(false),
+  mariadb: mysqlFamily(true),
+  mssql,
+  oracle,
+}
