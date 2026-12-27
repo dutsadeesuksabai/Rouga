@@ -35,7 +35,22 @@ To save the summary without overwriting the default raw sample file, run `npm ru
 - After 100 warm-up batches per path, 12 paired rounds run 250 batches per path and alternate which path goes first. Override with `BENCH_WARMUP`, `BENCH_ROUNDS` (even) and `BENCH_ITERATIONS`. The default is 3,000 observations per engine per path, or 18,000 timed queries.
 - The report at `bench/results/databases.json` contains individual latency samples, server and driver versions, pooled medians, nearest-rank p95s, and per-round differences. Batch timing measures elapsed time until all three responses arrive, before validation. Throughput counts all three queries divided by measured batch time. A positive latency delta means the routed path took longer. The results reflect one client with at most one query in flight per database. They do not estimate maximum throughput under load.
 
-### Measured results
+### Bundled build on three databases
+
+The [bundled build at 42e71d3](https://github.com/dutsadeesuksabai/Rouga/commit/42e71d34d9e52791cb0bd1713c93c33b802c90b6) passed 90,000 timed reads across five fresh Node.js 24.9.0 processes. Each process ran the default workload against the same three Compose containers. The client ran on Windows with a Ryzen 5 7600. Docker ran in an Alpine Linux guest with QEMU 11.2 and WHPX, using loopback port forwarding and `BENCH_PG_PORT=25432`. The package version in this checkout still reads 0.2.2. The [five run summaries](results/compose-bundle-win32.json) identify the source commit and driver versions.
+
+Each latency column shows the median of five process-level measurements. The batch ends when all three results arrive.
+
+| Target | Direct median | Rouga median | Direct p95 | Rouga p95 |
+| --- | ---: | ---: | ---: | ---: |
+| SQL Server 2022 (16.0.4335.5) | 1.0819 ms | 1.0841 ms | 1.3683 ms | 1.3605 ms |
+| MySQL 8.4.13 | 0.3180 ms | 0.3217 ms | 0.4387 ms | 0.4408 ms |
+| PostgreSQL 17.12 | 0.3603 ms | 0.3667 ms | 0.5134 ms | 0.5116 ms |
+| All three in parallel | 1.0939 ms | 1.0989 ms | 1.3817 ms | 1.3833 ms |
+
+Routing added 5.0 µs to the median batch time (+0.46%). Individual runs ranged from −0.99% to +1.21%. Across all five processes, direct drivers averaged 2,601 queries/s and Rouga averaged 2,600 queries/s (−0.07% using unrounded values). The two paths shared the same open pools. These measurements describe warm queries only.
+
+### Earlier three-database benchmark
 
 Five consecutive Node.js 24.9.0 processes ran the default benchmark against the same three containers. The total was 90,000 verified timed reads, split evenly between native and routed queries. The [recorded results](results/compose-win32.json) include the individual run summaries and image digests.
 
