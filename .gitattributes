@@ -1,0 +1,2 @@
+# Preserve the original SVG exports on every platform.
+assets/*.svg -text

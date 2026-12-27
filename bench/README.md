@@ -1,4 +1,4 @@
-# Rouga benchmarks
+# <img src="../assets/Rouga-R.svg" width="36" alt="" align="absmiddle"> Rouga benchmarks
 
 ## Three-database benchmark
 

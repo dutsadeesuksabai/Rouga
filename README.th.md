@@ -1,8 +1,10 @@
-# Rouga
+<h1 align="center">
+  <img src="https://raw.githubusercontent.com/dutsadeesuksabai/Rouga/main/assets/Rouga-Angular.svg" alt="Rouga" width="300">
+</h1>
 
 Rouga ช่วยให้แอป Node.js เรียกฐานข้อมูลหลายตัวผ่านชื่อที่กำหนดไว้ใน `env.rouga` ได้พร้อมกัน ชื่อเดียวกันใช้ pool หรือ client เดิมซ้ำ ส่วนต่างชื่อจะแยกกัน แม้ใช้ไดรเวอร์ชนิดเดียวกัน
 
-[คู่มือภาษาอังกฤษและตารางไดรเวอร์](README.md#driver-reference) · [ตัวอย่าง env.rouga](env.rouga.example) · [สัญญาอนุญาต MIT](LICENSE)
+[คู่มือภาษาอังกฤษและตารางไดรเวอร์](README.md#driver-reference) · [ตัวอย่าง env.rouga](env.rouga.example) · [ไอคอน](assets/Rouga-R.svg) · [สัญญาอนุญาต MIT](LICENSE)
 
 ## ลองใช้ในเครื่อง
 

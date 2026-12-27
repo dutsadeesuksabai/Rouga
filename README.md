@@ -1,8 +1,10 @@
-# Rouga
+<h1 align="center">
+  <img src="https://raw.githubusercontent.com/dutsadeesuksabai/Rouga/main/assets/Rouga-Angular.svg" alt="Rouga" width="300">
+</h1>
 
 Call a database by name from Node.js. Rouga reads `env.rouga`, opens a pool or SDK client on first use, and shares it across calls to the same name. Use SQL directly or access the driver's own API.
 
-[คู่มือภาษาไทย](README.th.md) · [Example configuration](env.rouga.example) · [MIT](LICENSE)
+[คู่มือภาษาไทย](README.th.md) · [Example configuration](env.rouga.example) · [Icon](assets/Rouga-R.svg) · [MIT](LICENSE)
 
 ```js
 import rouga from 'rouga'
