@@ -90,24 +90,34 @@ CommonJS uses `const rouga = require('rouga')` inside an async function. TypeScr
 
 ## How much time does Rouga add?
 
-We ran **90,000 verified reads** across three Docker containers. Each batch requested one indexed row from each database in parallel. Both paths used the same warmed pools, bound values and SQL. Each time below is in milliseconds. Lower is better.
+We ran **90,000 verified reads** across three Docker containers. Each batch fetched one indexed row from each database in parallel. Both paths used the same warmed pools, bound values and SQL. Each column shows the median of five runs in milliseconds.
 
 | Database | Driver median | Rouga median | Driver p95 | Rouga p95 |
 | --- | ---: | ---: | ---: | ---: |
-| SQL Server 2022 | 1.4776 | 1.4949 | 4.1775 | 4.7427 |
-| MySQL 8.4 | 0.4581 | 0.4637 | 1.5370 | 1.7494 |
-| PostgreSQL 17 | 0.5427 | 0.5788 | 1.7362 | 1.9731 |
-| **Wait for all three** | **1.5001** | **1.5023** | **4.2201** | **4.7811** |
+| SQL Server 2022 | 1.0819 | 1.0841 | 1.3683 | 1.3605 |
+| MySQL 8.4 | 0.3180 | 0.3217 | 0.4387 | 0.4408 |
+| PostgreSQL 17 | 0.3603 | 0.3667 | 0.5134 | 0.5116 |
+| **Wait for all three** | **1.0939** | **1.0989** | **1.3817** | **1.3833** |
 
-The median batch took 0.0022 ms longer through Rouga. At p95 the gap was 0.5610 ms. Throughput was 1,477 reads/s through Rouga and 1,530 directly. The batch median difference ranged from −4.10% to +9.15% across five runs.
+The median batch took 5 µs longer through Rouga (+0.46%). Across the five runs the difference varied from −0.99% to +1.21%. Throughput averaged 2,600 reads/s through Rouga and 2,601 directly.
 
-This was a small local workload on Rouga 0.1.0 and Node 24.9, using a Linux VM on Windows, 32 rows per database and one request in flight per engine. It excludes connection setup. Results will vary with your queries, network and concurrency.
+This local test used [Rouga at 42e71d3](https://github.com/dutsadeesuksabai/Rouga/commit/42e71d34d9e52791cb0bd1713c93c33b802c90b6), Node 24.9, a Linux VM on Windows, 32 rows per database and one request in flight per engine. It excludes connection setup. Results will vary with your queries, network and concurrency.
 
-[Reproduce with Docker Compose](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/README.md#three-database-benchmark) · [Inspect all five run summaries](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/results/compose-win32.json)
+[Reproduce with Docker Compose](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/README.md#three-database-benchmark) · [Inspect all five run summaries](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/results/compose-bundle-win32.json)
 
 ### How does Rouga compare with an ORM?
 
-The [PostgreSQL comparison](https://github.com/dutsadeesuksabai/Rouga/tree/main/bench/orm) measures time from import to first result, memory after warm-up, installed size and repeated SQL calls with direct `pg`, Rouga, Drizzle, Sequelize and TypeORM. Each path binds the same value and checks the PostgreSQL backend ID to verify connection reuse. The comparison covers raw SQL. Rouga leaves models, migrations and relationship loading to your application.
+The [PostgreSQL comparison](https://github.com/dutsadeesuksabai/Rouga/tree/main/bench/orm) uses the same parameterized SQL and checks backend IDs to verify connection reuse. First row includes import, pool setup and one query. Heap measures live JavaScript memory added after warm-up. Installs include `pg` and its dependencies.
+
+| Node.js 26, PostgreSQL 17 | First row (ms) | Heap (MiB) | Install (MB) |
+| --- | ---: | ---: | ---: |
+| Direct pg | 64.91 | 1.98 | 0.47 |
+| **Rouga source build** | **70.92** | **2.10** | **0.53** |
+| Drizzle | 121.09 | 3.54 | 10.99 |
+| TypeORM | 198.02 | 8.30 | 24.18 |
+| Sequelize | 241.73 | 9.13 | 16.49 |
+
+These results cover raw SQL with one pooled connection. Rouga leaves models, migrations and relationship loading to your application.
 
 ### What the tests cover
 

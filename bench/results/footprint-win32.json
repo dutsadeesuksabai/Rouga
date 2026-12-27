@@ -4,7 +4,7 @@
   "arch": "x64",
   "npm": "11.6.0",
   "pg": "8.23.1",
-  "checkoutTarballBytes": 19287,
+  "checkoutTarballBytes": 19417,
   "results": [
     {
       "name": "pg",
@@ -27,9 +27,9 @@
     {
       "name": "checkout",
       "version": "0.2.2",
-      "packageBytes": 55949,
-      "installedBytes": 525634,
-      "extraBytes": 55949,
+      "packageBytes": 56326,
+      "installedBytes": 526011,
+      "extraBytes": 56326,
       "packages": 15,
       "requiredDependencies": 0
     },

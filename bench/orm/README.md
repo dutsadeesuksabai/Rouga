@@ -45,13 +45,13 @@ Each row comes from a separate clean install with the same driver. Total bytes i
 | Install | Total bytes | Extra bytes over pg | Packages |
 | --- | ---: | ---: | ---: |
 | pg | 469,685 | 0 | 14 |
-| **Rouga checkout + pg** | **525,634** | **55,949** | **15** |
+| **Rouga checkout + pg** | **526,011** | **56,326** | **15** |
 | Rouga 0.2.2 on npm + pg | 541,444 | 71,759 | 15 |
 | Drizzle + pg | 10,987,659 | 10,517,974 | 15 |
 | Sequelize + pg | 16,492,714 | 16,023,029 | 34 |
 | TypeORM + pg | 24,179,989 | 23,710,304 | 42 |
 
-Rouga's own installed files shrank by 22.0%. With pg included, the change was 2.9%. The build tool and comparison packages are absent from the consumer install. ORM packages also ship features outside this workload. [See the install data](../results/footprint-win32.json).
+Rouga's own installed files shrank by 21.5%. With pg included, the change was 2.9%. The build tool and comparison packages are absent from the consumer install. ORM packages also ship features outside this workload. [See the install data](../results/footprint-win32.json).
 
 ### What the router itself costs
 
