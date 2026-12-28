@@ -1,0 +1,323 @@
+docs 文档
+home Rouga 文档首页
+nav 使用文档
+guides 指南
+search 搜索文档
+menu 打开菜单
+closeMenu 关闭菜单
+closeSearch 关闭搜索
+chapters 章节
+start 入门
+drivers 驱动
+reference 参考
+related 相关页面
+onPage 本页目录
+skip 跳至正文
+resources 资源
+license MIT 许可证
+copy 复制代码
+copied 已复制到剪贴板
+fallback 已选中代码。请使用设备上的“复制”命令。
+link 链接到
+pause 暂停动画
+play 播放动画
+replay 重播喷漆动画
+artwork Rouga 涂鸦字样，配有皇冠和流淌的油漆。
+manager 包管理器
+explore 查看全部 15 个适配器
+intro 试用两个 SQLite 内存数据库，无需服务器。
+details 演示输出与运行要求
+runtime 请使用 Node.js 22.x 系列的 22.16 或更高版本，或 Node.js 24 及以上版本。演示会忽略应用配置，退出时会丢弃数据。
+stock 输出中的库存汇总应如下所示。
+warning 部分 Node.js 版本会提示 SQLite 仍是实验性功能。
+engines Node.js 22.x（22.16 起）或 24 及以上版本 · ESM 和 CommonJS
+theme 主题
+system 跟随系统
+light 浅色
+dark 深色
+language 语言
+loading 正在加载…
+empty 未找到结果。请尝试搜索驱动名称或方法名。
+failure 搜索功能加载失败。请重新打开搜索再试。
+about Rouga 文档
+tagline 在 Node.js 中使用多个数据库
+quickstart.title 快速入门
+quickstart.desc 先用两个 SQLite 内存数据库试用 Rouga，再在同一个 Node.js 应用中按名称连接 SQL Server、PostgreSQL 和 MySQL。
+quickstart.1 在同一个 Node.js 应用中按名称查询多个数据库。Rouga 会复用驱动的连接池，保留各数据库原有的 SQL 语法。
+quickstart.2 运行演示
+quickstart.3 请使用 Node.js 22.x 系列的 22.16 或更高版本，或 Node.js 24 及以上版本，在终端中运行以下命令。无需数据库服务器。
+quickstart.4 {1} 会选用 npm 上的最新版本。从 Rouga 0.2.3 起，默认运行演示。仍可使用 {2} 命令。运行 {3} 查看命令行帮助，或运行 {4} 查看版本。
+quickstart.5 演示会在两个独立的 SQLite 内存数据库中查询同一件商品。它会忽略应用配置，退出时会丢弃数据。
+quickstart.6 部分 Node.js 版本可能会提示 SQLite 仍是实验性功能。
+quickstart.7 安装 Rouga
+quickstart.8 只需安装用到的驱动。如需同时使用 {1}SQL Server{2}、{3}PostgreSQL{4} 和 {5}MySQL{6}，请在项目中运行以下命令。
+quickstart.9 核心包没有必需的运行时依赖，内含 TypeScript 类型声明，支持 ESM 和 CommonJS。有关其他数据库和云服务，请查看{1}全部 15 个适配器{2}。
+quickstart.10 为连接命名
+quickstart.11 先将 {1} 加入 {2}，再在运行 Node.js 的目录中创建该文件。将示例中的主机名和数据库名替换为自己的值。
+quickstart.12 在部署环境中设置 {1} 和 {2}，再为 {3} 和 {4} 分别设置相应的用户名和密码。示例假设服务器证书受信任。你也可以{5}使用连接 URL 和驱动选项{6}。
+quickstart.13 查询三个数据库
+quickstart.14 将以下代码保存为 {1}。各驱动使用自己的语法绑定相同的数字。无需建表。
+quickstart.15 运行 {1}，预期输出为 {2}。如果连接失败，请{3}逐个排查驱动问题{4}。
+quickstart.16 后续步骤
+quickstart.17 在 API 服务器中，让各个请求复用同一个连接注册表，服务器关闭时再统一关闭一次。{1}多数据库指南{2}介绍了如何汇总客户信息并处理部分查询失败的情况。
+multi-database.title 多个数据库
+multi-database.desc 在 Node.js 中并行读取 SQL Server、PostgreSQL 和 MySQL 的数据，汇总客户信息。了解如何处理部分查询失败的情况，并保留各驱动的 SQL 语法。
+multi-database.1 客服面板需要从 SQL Server 获取订单，从 PostgreSQL 获取客户资料，从 MySQL 获取余额。你可以在同一个 Node.js 进程中并发查询这三个数据库，再用 JavaScript 合并结果。
+multi-database.2 设置三个系统的连接映射
+multi-database.3 从{1}快速入门中的配置{2}开始。为每个系统指定固定的连接名，应用只需传入与客户相关的参数值。
+multi-database.4 连接
+multi-database.5 数据库
+multi-database.6 驱动
+multi-database.7 绑定值
+multi-database.8 {1}SQL Server{2}
+multi-database.9 {1}PostgreSQL{2}
+multi-database.10 {1}MySQL{2}
+multi-database.11 示例假设各系统共用同一个整数类型的客户 ID。如果标识符不同，请先确定它们之间的对应关系。获取记录前，请确认调用方有权查看该客户的信息。
+multi-database.12 合并独立查询的结果
+multi-database.13 以下示例假设有订单表和客户表，每位客户各有一个账户。请根据自己的表结构调整查询列。
+multi-database.14 每个连接名都对应一个按需创建的连接池。请在请求之间复用此模块。金额应保留驱动返回的精度。账户不存在和余额为零的含义不同。
+multi-database.15 处理部分查询失败的情况
+multi-database.16 只要有一条查询失败，{1} 返回的 Promise 就会被拒绝。其他读取操作可能在此之后才完成。如果面板可以显示不完整的数据，请分别收集每项操作的结果。以下连通性检查无需建表。
+multi-database.17 异步回调还能捕获查找连接时出现的配置错误。在独立脚本中，请将检查放在 {1} 中，并在 {3} 中调用 {2}。
+multi-database.18 了解数据一致性
+multi-database.19 三次读取可能反映不同时刻的数据。Rouga 不会转换 SQL、跨服务器联表或协调分布式事务。要在同一数据库中执行原子更新，请{1}独占一个原生连接{2}。跨系统写入需要单独设计一致性和恢复策略。
+multi-database.20 选择 Rouga 还是原生驱动
+multi-database.21 如果应用只用 PostgreSQL，一个 {1} 可能就够了。如果需要按名称查找不同驱动、为各部署环境分别配置连接并统一关闭连接，Rouga 会很有用。如果需要实体映射或数据库结构迁移，请结合数据库需求评估是否使用 ORM。
+configuration.title 配置
+configuration.desc 在 env.rouga 中为连接命名，提供 URL 或单独的字段，并设置环境变量和代码配置的优先级。
+configuration.1 在 {1} 中为每个数据库命名。这样，应用在所有环境中都可以调用 {2}，由各部署环境提供自己的连接配置。
+configuration.2 定义连接
+configuration.3 在启动 Node.js 的目录中创建 {1}。填写凭据前，请先将该文件加入 {2}。如需在没有服务器的情况下试用连接，可使用内置的 SQLite 驱动。
+configuration.4 在同一目录中运行以下脚本。它会输出一行包含 {1} 的数据。
+configuration.5 格式为 {1}。字段名前要加{2}两个下划线{3}。名称可以包含 ASCII 字母和数字，单词之间可以用单个下划线分隔。查找时会忽略大小写并去除首尾空白，因此 {4} 和 {5} 会选中同一个句柄。
+configuration.6 使用 URL 或单独的字段
+configuration.7 以下两项展示了配置 PostgreSQL 数据库的两种方式，为应用选择其中一种即可。若同时使用这两个名称，就会在各自首次使用时创建两个独立的连接池。
+configuration.8 在部署环境中提供凭据。对于 {1}，请设置 {2}。对于 {3}，请将 {4} 设为完整的 URL，其中的凭据须经过百分号编码。{5} 驱动解析 URL 时可能会忽略单独设置的密码。如果文件中的值包含空格或 {6}，请用引号括起来。
+configuration.9 字段
+configuration.10 值
+configuration.11 {1}适配器名称{2}，如 {3}、{4} 或 {5}。显式指定的驱动优先于 URL 的协议方案。
+configuration.12 受支持的连接字符串。对于 HTTPS 服务，还需指定驱动。
+configuration.13 {1} 和 {2}
+configuration.14 主机名和端口号，端口号须为 1 到 65535 之间的整数。
+configuration.15 {1} 和 {2}
+configuration.16 驱动使用的凭据。登录名字段请使用 {1}。
+configuration.17 数据库名、SQLite 文件路径或 Oracle 服务名。
+configuration.18 包含驱动专用配置的 JSON 对象，例如连接池上限和 TLS 选项。
+configuration.19 设置配置优先级
+configuration.20 默认注册表会读取可选的 {1} 文件，再用 {2} 中的同名字段覆盖文件中的值。首次查找连接或调用 {3} 时会生成这份配置快照。Rouga 不会修改进程环境。
+configuration.21 环境变量会替换文件中的整个对应字段。例如，用 {2} 覆盖 {1} 时，原有的 {3} 设置也会消失。请在替换值中包含所有必需的设置。
+configuration.22 与其他配置来源混用时，{1} 中的条目会替换同名连接的全部配置，包括凭据。
+configuration.23 请避免在 URL、单独的字段和选项中指定相互冲突的主机或凭据。各驱动处理冲突的方式不同。
+configuration.24 选择配置来源
+configuration.25 从 {2} 导入 {1}，创建独立的注册表。
+configuration.26 注册表
+configuration.27 配置来源
+configuration.28 默认文件和进程环境
+configuration.29 仅进程环境
+configuration.30 仅指定的自定义文件，文件必须存在
+configuration.31 仅显式指定的条目
+configuration.32 通过代码设置的 {1} 可包含证书缓冲区等值。使用 TLS 时，请遵循服务提供商的要求配置相关选项和受信任的证书颁发机构。软件包名称请参阅{2}驱动参考{3}，凭据轮换方法请参阅{4}连接池指南{5}。
+pooling.title 连接池
+pooling.desc 在 Node.js 请求之间复用驱动连接池，规划连接数，在同一个客户端上执行事务，并在进程退出时关闭连接。
+pooling.1 在同一个 Node.js 进程中，让各个请求复用同一个 Rouga 注册表。每个连接名在首次使用时都会获得独立的驱动连接池或客户端。两个名称即使指向同一台服务器，也可能创建两个连接池。
+pooling.2 按需打开连接
+pooling.3 调用 {1} 会返回一个句柄。首次查询或访问 {2} 时才会打开会话。多个调用方同时发起请求时，会共用一次打开会话的操作。如果打开失败，后续调用可以重试。Rouga 不会自动重新执行失败的查询。
+pooling.4 使用 {1} 和 {2} 等驱动时，连接池可能在联系服务器之前就已创建。要检查服务是否就绪，请对每个必需的数据库执行一次查询。这样会为每个名称检查一个连接，不常用的数据库仍可留待需要时再连接。
+pooling.5 此示例假设已{1}配置三个 SQL 数据库{2}。如果服务需要三个数据库全部就绪才能接收请求，请在启动时调用此函数。
+pooling.6 规划连接池容量
+pooling.7 连接数上限由原生驱动控制。请在 {1} 中为每个连接名设置相应的选项、主机和凭据。
+pooling.8 按这些上限计算，五个进程各用一个注册表，合计{1}每个数据库最多可打开 20 个连接{2}。如果其他连接名指向同一台服务器，还要加上相应的连接数。请为数据库迁移、监控和部署期间的临时副本预留容量。
+pooling.9 在同一个连接上执行事务
+pooling.10 两次调用 {1} 可能从池中借到不同的连接。执行事务时，请借出一个原生客户端，在该客户端上执行所有语句，并在 {2} 中归还。
+pooling.11 此只读示例使用 {1}PostgreSQL 连接池{2}。Rouga 的 {4} 属性会返回连接池，驱动的 {3} 方法从该池中借出一个客户端。
+pooling.12 该客户端上的事务只涵盖发送到它的语句。通过 {1} 跨数据库执行查询时，各查询之间没有共享事务或一致性快照。
+pooling.13 平稳关闭
+pooling.14 停止接收新请求，等待正在处理的请求完成。
+pooling.15 完成原生客户端上的操作，归还借出的连接。
+pooling.16 调用一次 {1}。对于短脚本，请在 {2} 中调用。
+pooling.17 Rouga 会等待正在执行的 {1} 调用完成后再关闭相应会话。它无法跟踪直接在原生客户端上执行的查询。要只关闭一个连接池，请使用 {2}。关闭期间发起的新调用会等待关闭成功，随后可以重新打开会话。
+pooling.18 轮换凭据
+pooling.19 关闭连接池时，注册表仍会保留{1}配置快照{2}。要更换凭据，请用 {3} 创建新的注册表，验证连通性后将新请求转到新注册表，再等待旧注册表中的任务完成。切换期间需为两组连接池预留容量。
+drivers.title 支持的驱动
+drivers.desc 查看 Rouga 的 15 个数据库适配器各自使用的 npm 包、适配器名称、SQL 参数和原生客户端支持情况。
+drivers.1 Rouga 在 Node.js 中支持 15 个数据库适配器。其中 11 个通过 {1} 接收 SQL，另外 4 个通过 {2} 提供原生 SDK。只需安装应用用到的包。
+drivers.2 选择驱动
+drivers.3 在 {2} 中设置 {1}，或让 Rouga 根据数据库 URL 选择适配器。显式指定的驱动优先。例如，PostgreSQL URL 通常会选用 {3}。要用同一个 URL 连接 Neon 的无服务器连接池，请将驱动设为 {4}。
+drivers.4 如果服务同时使用 SQL Server、PostgreSQL 和 MySQL，请安装这三个驱动。
+drivers.5 Rouga 在首次打开某个名称对应的连接时加载相应驱动。如果缺少某个包，{1} 会指明需要安装的包。
+drivers.6 关系型数据库
+drivers.7 各驱动保留自己的 SQL 语法。请将参数值与语句分开传入，位置参数使用数组，命名参数使用对象。
+drivers.8 数据库
+drivers.9 驱动设置
+drivers.10 软件包
+drivers.11 参数
+drivers.12 {1}PostgreSQL{2}
+drivers.13 {1} 配合 {2}
+drivers.14 {1}MySQL{2}
+drivers.15 {1} 配合 {2}
+drivers.16 {1}SQL Server{2}
+drivers.17 {1} 配合 {2}
+drivers.18 {1} 配合 {2}
+drivers.19 {1} 或 {2}
+drivers.20 内置的 {1}
+drivers.21 {1} 或 {2}
+drivers.22 对于 Oracle，{1} 表示服务名。每条由 Rouga 执行的语句都会自动提交。对于 SQLite，请将文件路径或 {2} 作为数据库名传入，每次调用 {3} 只执行一条语句。SQLite 同步执行查询，因此大型查询可能会阻塞 Node.js 事件循环。
+drivers.23 云端 SQL 与数据分析
+drivers.24 如果服务提供商提供兼容的连接字符串，请使用 PostgreSQL 或 MySQL 适配器。需要使用提供商的 SDK 时，请选择专用驱动。对于 HTTPS 端点，请显式指定驱动。
+drivers.25 服务
+drivers.26 驱动设置
+drivers.27 软件包
+drivers.28 参数
+drivers.29 {1} 配合 {2}
+drivers.30 Turso / libSQL
+drivers.31 {1} 或 {2}
+drivers.32 PlanetScale HTTP
+drivers.33 仅支持静态 SQL
+drivers.34 {1} 配合 {2}
+drivers.35 {1} 或 {2}
+drivers.36 {1}Turso{2} 支持 {3} URL，身份验证令牌可在 {4} 或 {5} 中设置。
+drivers.37 {1}PlanetScale HTTP{2} 不接受非空参数集。如需绑定参数值，请使用 MySQL 连接。
+drivers.38 {1}ClickHouse{2} 以 JSON 格式返回查询结果行。写入时请使用原生客户端的 {3} 或 {4} 方法。
+drivers.39 {1}BigQuery{2} 可通过 {3} 接收项目 ID。请通过 Google 环境提供凭据。
+drivers.40 原生客户端
+drivers.41 使用 await 等待 {1} 即可获取 SDK 客户端。在这四个适配器上调用 {2} 会抛出 {3}。
+drivers.42 服务
+drivers.43 驱动设置
+drivers.44 软件包
+drivers.45 客户端方法
+drivers.46 Redis 默认关闭自动重连。对于 DynamoDB，请设置 {1} 并配置 AWS 凭据。对于 Supabase，请提供项目 URL，并在 {2} 或 {3} 中设置 API 密钥。要在 Supabase 的数据库上执行 SQL，请使用{4}PostgreSQL 适配器{5}和数据库连接字符串。
+drivers.47 试用本地数据库
+drivers.48 安装 {1} 后即可运行以下独立脚本，通过 SQLite 适配器访问数据库，无需服务器或配置文件。
+drivers.49 连接字段请参阅{1}配置{2}。有关在代码中创建注册表和使用原生客户端的方法，请参阅 {3}API 参考{4}。
+sql-server.title SQL Server
+sql-server.desc 使用 Rouga 和 mssql 从 Node.js 连接 Microsoft SQL Server。配置加密并绑定命名参数，还可指定 SQL 类型。
+sql-server.1 使用 {1} 从 Node.js 连接 Microsoft SQL Server。每个 Rouga 连接名都有独立的 {2}，因此可同时保持与两个 SQL Server 数据库的连接。
+sql-server.2 配置 SQL Server
+sql-server.3 在应用的工作目录中创建 {1}。替换示例中的主机名、数据库名和用户名。在进程环境中设置 {2}。
+sql-server.4 使用 {1} 设置连接数上限，使用 {2} 配置加密。本例中，每个 Node.js 进程最多可以为 {3} 打开四个连接。
+sql-server.5 绑定命名参数
+sql-server.6 将以下代码保存为 {1}，再运行 {2}。查询会输出 {3}，无需创建或读取数据表。
+sql-server.7 在 SQL 中写 {1}，在对象中写 {2}。Rouga 会为每个键调用 {3}，如果有记录集，则返回第一个。传入数组会抛出 {4}。
+sql-server.8 指定 SQL 类型
+sql-server.9 如果查询需要显式指定参数类型、调用存储过程或获取多个记录集，请使用原生连接池。调用 {2} 前，先用 await 等待 {1} 属性返回连接池。
+sql-server.10 对于长期运行的服务，请复用连接池，并在服务关闭时等待原生请求完成后再关闭注册表。
+sql-server.11 使用连接字符串
+sql-server.12 使用 {2} 或 {3} URL 时，只需设置 {1}，无需逐一填写连接字段。适配器支持 {4}、{5} 和 {6} 这三个布尔类型的 URL 选项。其他查询选项会导致 {7}。请将更多设置放在{8}驱动选项{9}中。
+sql-server.13 使用 ADO 连接字符串时，请显式设置 {1}，以便适配器解析该字符串。
+postgresql.title PostgreSQL
+postgresql.desc 使用 pg 在 Rouga 中配置 PostgreSQL 连接池，执行参数化查询，并从原生连接池借出专用客户端。
+postgresql.1 使用 {1} 驱动从 Node.js 查询 PostgreSQL。每个连接名都有一个可复用的 {2}。使用 {3} 和 {4} 等带编号的占位符绑定值。
+postgresql.2 配置连接池
+postgresql.3 将以下配置添加到 Node.js 启动目录下的 {1} 中。替换示例中的主机名、用户名和数据库名。通过进程环境提供 {2}。
+postgresql.4 {1} 将此连接池的上限设为每个进程四个连接。如果托管服务商提供连接字符串，可以使用 {2}，无需分别设置地址和凭据字段。Rouga 同时支持 {3} 和 {4}。
+postgresql.5 检查连接
+postgresql.6 将以下脚本保存为 {1}，再运行 {2}。脚本会输出 {3}，无需读取数据表。即使连接池按需建立连接，此类查询也能检查 PostgreSQL 是否能够响应。
+postgresql.7 执行 {1} 时，Rouga 直接返回结果行数组。请按占位符顺序传入值数组。传入 {2} 这样的对象会抛出 {3}。
+postgresql.8 使用专用客户端
+postgresql.9 使用 await 等待 {1} 属性返回原生连接池，然后调用池的 {2} 方法，独占一个客户端。事务中的所有语句都应使用该客户端执行。
+postgresql.10 每次用完后请归还客户端。在服务器中，请在请求之间保留连接池，关闭服务器时调用一次 {1}。有关连接生命周期的详情，请参阅 {2}API 参考{3}。
+mysql.title MySQL
+mysql.desc 使用 Rouga 和 mysql2 设置 MySQL 连接数上限、绑定位置参数，并从原生 Promise 连接池中读取列元数据。
+mysql.1 使用 {1} 从 Node.js 查询 MySQL。Rouga 为每个连接名创建一个基于 Promise 的连接池，并将数组中的值绑定到 {2} 占位符。
+mysql.2 设置连接数上限
+mysql.3 将以下配置写入应用工作目录中的 {1}。替换主机名、数据库名和用户名，然后通过进程环境提供 {2}。
+mysql.4 {1} 设置当前进程中 {2} 连接池的最大连接数。你也可以将 {4} 设为 {3} 连接字符串，无需分别设置地址和凭据字段。
+mysql.5 按顺序绑定值
+mysql.6 将以下代码保存为 {1}，再运行 {2}。两个输入值都会作为参数传给驱动。查询无需使用数据表，输出为 {3}。
+mysql.7 当参数数组非空时，适配器调用 {1}。当 SQL 不带参数值时，适配器调用 {2}。每个占位符应对应一个值。传入命名参数对象会抛出 {3}。
+mysql.8 读取列元数据
+mysql.9 执行 {1} 时，{2} 会返回结果行。如果还需要 MySQL 的列元数据，请用 await 等待 {3} 返回原生连接池。
+mysql.10 在 API 服务器中，请在请求之间保持连接池打开。处理事务时，请调用 {1}，在整个事务中使用该连接，并在 {2} 中归还。关闭注册表前请先完成所有原生操作。
+mysql.11 如果使用 {1} 包，请改用 {2}MariaDB 适配器{3}。它也支持 {4} 占位符。
+api.title API 参考
+api.desc 在 JavaScript 和 TypeScript 中使用 Rouga API 创建注册表、按名称查询数据库、访问原生客户端和注册自定义适配器。
+api.1 {1} 包导出一个可作为函数调用的注册表。按名称查找连接后，使用 {2} 执行参数化查询，或用 await 等待 {3} 返回驱动的原生连接池或客户端。
+api.2 导入 Rouga
+api.3 使用 CommonJS 时，请写成 {1}。在同一个包实例内，ESM 默认导入、具名导出 {2} 和 CommonJS 入口共享同一个注册表。
+api.4 连接注册表
+api.5 调用
+api.6 结果
+api.7 返回缓存的连接句柄。查找时会解析驱动，名称或配置无效时可能同步抛出异常。
+api.8 返回规范化名称的数组。此操作会读取配置，无需打开客户端。
+api.9 返回一个独立的注册表，拥有自己的配置和句柄。
+api.10 尝试关闭当前所有句柄。如果有任何关闭操作失败，返回的 Promise 会以 {1} 为由被拒绝。
+api.11 {1} 接受 {2}、{3}、{4} 和 {5}。{6} 中的每一项都可以是 URL 字符串或 {7} 对象。混用多个来源前，请先了解{8}配置优先级{9}。
+api.12 连接句柄
+api.13 sql(text, params?)
+api.14 传入非空的 SQL 字符串，并使用驱动要求的参数格式。请单独绑定用户提供的值。连接名、表名和列名应由应用控制。
+api.15 驱动
+api.16 参数
+api.17 {1}PostgreSQL{2}
+api.18 {1}MySQL{2}
+api.19 {1}SQL Server{2}
+api.20 这些读取操作返回结果行数组。写入结果因驱动而异。有关仅支持原生访问的客户端，请查看{1}适配器列表{2}。
+api.21 connect
+api.22 {1} 的结果是原生客户端。该属性是一个 Promise。对于 PostgreSQL 连接池，如果事务需要专用连接，请在返回的池上调用 {2}。
+api.23 close()
+api.24 {1} 会等待 Rouga 正在管理的查询完成，再关闭该句柄的会话。下次查询时可以重新打开会话。调用 {2} 前，请自行完成原生客户端上的操作。参阅{3}连接池与关闭流程{4}。
+api.25 查找连接时指定客户端类型，在 {1} 上指定结果类型。两者都默认为 {2}。这些类型仅描述预期的值，不提供运行时校验。
+api.26 配置辅助函数
+api.27 {1} 解析环境变量文件中的文本。覆盖项默认为空对象。
+api.28 {1} 读取文件。两个参数的默认值分别为 {2} 和 {3}。
+api.29 这两个辅助函数都返回以规范化名称为键的配置对象，其中可能包含敏感信息。如果只需列出连接，请使用 {1}。
+api.30 自定义适配器
+api.31 在应用代码中注册一个工厂函数。它接收连接配置和可选驱动的加载器，直接返回会话，或通过 Promise 返回会话。以下示例封装了一个实现 {1} 和 {2} 的客户端。
+api.32 只有 {1} 是必需的。如果客户端仅支持原生访问，请省略 {2}。使用加载器时，请由可信的应用代码提供包名。有关 {5} 错误码和驱动故障的说明，请参阅{3}故障排查{4}。
+benchmarks.title 基准测试
+benchmarks.desc 在三个 SQL 数据库上比较 Rouga 和直接调用驱动的性能，再在 PostgreSQL 上与各 ORM 对比。查看测量数据并复现测试。
+benchmarks.1 按名称选择连接会给查询增加多少耗时？我们使用实际运行的数据库测试了{1}由特定版本源码构建的 Rouga{2}。以下结果仅适用于该构建版本和测试环境。已发布的 0.2.2 版本作为单独的对照项列出。
+benchmarks.2 并行查询三个数据库
+benchmarks.3 基准测试在 Windows 上新启动了五个 Node.js 24.9 进程，共对 90,000 次读取计时。每批查询都通过索引从 Linux 容器中的每个数据库读取一行数据。两种方式使用相同的已预热连接池、参数和 SQL。表中各项均为五个进程测量值的中位数，单位为毫秒。
+benchmarks.4 测试对象
+benchmarks.5 驱动 p50
+benchmarks.6 Rouga p50
+benchmarks.7 驱动 p95
+benchmarks.8 Rouga p95
+benchmarks.9 SQL Server 2022
+benchmarks.10 MySQL 8.4
+benchmarks.11 PostgreSQL 17
+benchmarks.12 三个数据库合计
+benchmarks.13 每批查询耗时的中位数相差 5 微秒。单次测试的差异在 −0.99% 到 +1.21% 之间。计时不包括建立连接的时间，结果受调度、网络延迟和数据库负载影响。
+benchmarks.14 {1}查看五次测试的摘要{2}
+benchmarks.15 PostgreSQL 与 ORM
+benchmarks.16 我们在搭载 Ryzen 5 7600 的机器上使用 Node.js 26.15.1，通过本机回环接口测试在 PostgreSQL 17.12 上执行原生 SQL 的性能。每种实现分别在 12 个新进程中运行，每个进程的连接池只有一个连接。首行耗时包括导入模块、建立连接和执行一次参数化查询的时间。堆内存指标表示预热和垃圾回收后，仍在使用的 JavaScript 内存量的变化。
+benchmarks.17 实现
+benchmarks.18 首行耗时（ms）
+benchmarks.19 预热后 p50（µs）
+benchmarks.20 堆内存（MiB）
+benchmarks.21 直接使用 pg
+benchmarks.22 Rouga 源码构建版
+benchmarks.23 npm 上的 Rouga 0.2.2
+benchmarks.24 Drizzle 0.45.4
+benchmarks.25 TypeORM 1.1.4
+benchmarks.26 Sequelize 6.37.8
+benchmarks.27 本次比较仅涵盖原生查询，未涉及将结果转换为模型实例、关联关系或数据库迁移。在另行开展的四连接测试中，两个 Rouga 版本的吞吐量高低随测试轮次而变化。
+benchmarks.28 运行基准测试
+benchmarks.29 请使用可随时销毁的测试环境。启动 SQL Server 前，请先阅读 {1}Docker Compose 配置和许可证说明{2}。在仓库根目录中运行以下命令。最后一条命令会删除测试容器及其数据卷。
+benchmarks.30 有关启动耗时、内存、包大小和并发测试结果，请参阅 {1}PostgreSQL 测试说明与数据{2}。
+troubleshooting.title 故障排查
+troubleshooting.desc 在 Node.js 中诊断 Rouga 错误，测试单个连接，检查配置来源，并找出查询失败或进程未退出的原因。
+troubleshooting.1 先检查连接名，再检查驱动，最后检查服务器。Rouga 通过 {1} 报告配置和用法错误。原生驱动发生故障时，会保留驱动自身的错误详情。
+troubleshooting.2 检查连接
+troubleshooting.3 要测试名为 {1} 的 PostgreSQL 连接，请在包含 {2} 的目录中独立运行以下脚本。第一步会列出已配置的连接名，无需打开数据库。之后会执行一次查询，测试请求和响应能否正常往返。
+troubleshooting.4 请仅在私密环境中查看驱动错误详情。原始错误、配置对象和连接 URL 中可能包含凭据。
+troubleshooting.5 按错误码排查
+troubleshooting.6 错误码
+troubleshooting.7 检查项
+troubleshooting.8 使用 ASCII 字母和数字，名称内部可用单个下划线分隔。将 {1} 改为 {2}。
+troubleshooting.9 检查 {1} 的结果和进程工作目录。对于 {4} 这样的连接名，请定义 {2} 或 {3}。
+troubleshooting.10 检查文件路径、字段名、端口范围以及 {1} 中的 JSON。检查每个已配置连接名的覆盖项。
+troubleshooting.11 使用{1}受支持的驱动{2}或注册适配器。对于 HTTPS 端点，请显式设置 {3}。
+troubleshooting.12 在应用中安装相应的可选驱动包，并将其加入部署时的依赖。
+troubleshooting.13 位置参数使用数组，命名参数使用对象。请参阅{1}参数示例{2}。
+troubleshooting.14 检查 SQL 是否为空或包含空字符，以及单次 SQLite 调用中是否有多条语句。对于仅支持原生访问的适配器，请使用 {1}。
+troubleshooting.15 为什么找不到配置？
+troubleshooting.16 默认配置文件是工作目录中的 {1}。如果部署时只使用环境变量，可以省略此文件。自定义路径下的文件必须可读。检查字段名前是否有两个下划线，并使用 {2} 指定登录名。
+troubleshooting.17 如果调用 {2} 时只传入了 {1}，注册表就只会使用这些条目。已有的注册表也会保留首次使用时加载的配置。请参阅{3}配置来源{4}。
+troubleshooting.18 为什么 connect 成功了，查询却失败了？
+troubleshooting.19 按需建立连接的连接池可能在第一次网络请求之前就已返回。请在与服务相同的运行环境中测试连接。核实主机名、端口、凭据、数据库权限和受信任的证书链。如果使用环境变量覆盖 {1}，请检查新值是否包含所有必需的 TLS 设置。
+troubleshooting.20 如果出现 {1}，请去掉 Rouga 的 Promise 属性后的括号。
+troubleshooting.21 为什么进程没有退出？
+troubleshooting.22 检查是否还有未完成的查询、未归还的客户端或额外的注册表。归还所有借出的连接，然后在每个注册表上用 await 等待 {1} 完成。如果关闭时出现 {2}，可在 {3} 中查看每项失败的详情。请参阅{4}连接池与关闭流程{5}。
+troubleshooting.23 报告可复现的问题
+troubleshooting.24 {1}提交配置问题报告{2}，注明 Node.js、Rouga 和驱动的版本，并附上最小复现示例和实际错误码。请用占位符替换主机名、凭据、连接 URL 和私密数据。

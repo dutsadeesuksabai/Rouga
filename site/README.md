@@ -1,6 +1,6 @@
 # Rouga documentation
 
-The English documentation is a static Cloudflare Pages site. Its build tools have their own private package and lockfile. They stay out of Rouga's runtime dependencies.
+Rouga publishes static documentation on Cloudflare Pages. English lives at the root. Thai, Simplified Chinese, Japanese, Spanish, Brazilian Portuguese, French, German, Korean and Russian each have a separate directory. The build tools use a private package and lockfile and stay out of Rouga's runtime dependencies.
 
 ## Work locally
 
@@ -16,7 +16,15 @@ Open [the local preview](http://127.0.0.1:4173/). Rebuild after editing. The bui
 
 Edit articles in `site/content` and navigation, descriptions and canonical URLs in `site/metadata.mjs`. The home page uses the Quickstart headings and fenced examples in order. Keep the driver links aligned with those examples. Check the demo with `npx rouga@latest`.
 
-Before uploading, try the copy buttons, package managers, search (press `/`), narrow-screen menu, driver links and animation controls. Check the reduced motion setting in your browser.
+Before uploading, try the copy buttons, package managers, search (press `/`), narrow-screen menu, driver links and animation controls. Check the hover effects and reduced motion setting. Try both themes and the system preference. Switch languages on a section link and check that it opens the same section.
+
+## Translate a page
+
+The build extracts English text from Markdown, page metadata and the labels in `site/localize.mjs`. The file `site/i18n/en.txt` records the expected English text for each key. When a source phrase changes, update that entry and the corresponding translations. Adding or moving paragraphs can change the numbered keys within an article.
+
+Use one key and one translated phrase per line. Each numbered placeholder such as `{1}` stands for a protected piece of Markdown, such as inline code or a link destination. Keep each placeholder exactly once and keep link labels between their opening and closing placeholders. The build checks for missing phrases, modified examples and broken search targets.
+
+To add a language, register its code and native name in `languages` in `site/localize.mjs`. Copy `en.txt` to a file named for the language code, translate the phrases, then rebuild. A language selected in the header is remembered for future visits to the root. Direct links to articles retain their own language.
 
 ## Publish
 
@@ -31,6 +39,6 @@ Only upload `site/dist`. The Pages address is [rouga.pages.dev](https://rouga.pa
 
 ## Search and sharing
 
-The HTML, `/search.json`, `/llms.txt`, `/llms-full.txt` and each article’s Markdown file come from the same English sources. Keep claims in sync with the package release and link benchmark results to the measured revision. The site makes no assumptions about whether search engines or AI services will index a given page.
+Every language has its own HTML, `search.json`, `llms-full.txt` and Markdown files. The shared `/llms.txt` links to each edition, and the sitemap includes every translated article. Keep claims in sync with the package release and link benchmark results to the measured revision. The site makes no assumptions about whether search engines or AI services will index a given page.
 
-The share card in `social.png` is a 1200 by 630 Chromium rendering of the graffiti illustration with Anton and JetBrains Mono. The live art in `network.mjs` combines original vector paint strokes with the two supplied Rouga logos. All typefaces and the Lucide icons ship with their licenses.
+The share card in `social.png` is a 1200 by 630 Chromium rendering of the graffiti illustration with Anton and JetBrains Mono. The live art in `network.mjs` combines original vector paint strokes with the supplied Rouga wordmark. The R icon is the favicon. All typefaces and the Lucide icons ship with their licenses.

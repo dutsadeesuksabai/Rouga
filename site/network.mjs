@@ -1,4 +1,4 @@
-// A screen print built from the original wordmark, an aerosol can and three wet strokes.
+// A screen print built from the original wordmark and three wet strokes.
 // The dry paint stays on the page before JS loads and whenever motion is paused.
 const ink = '#19182a'
 const pink = '#ff79a5'
@@ -52,23 +52,45 @@ function spray() {
   </g>`
 }
 
-// Guide curves match the calligraphic shapes underneath. The head and tail move together.
-function wet(path, color, delay, duration = 4.6) {
-  const time = `begin="-${delay}s" dur="${duration}s" repeatCount="indefinite"`
-  return `<g fill="none" stroke-linecap="round">
-    <path d="${path}" stroke="${color}" stroke-width="7" pathLength="100" stroke-dasharray="17 83">
-      <animate attributeName="stroke-dashoffset" from="17" to="-83" ${time}/>
-    </path>
-    <path d="${path}" stroke="${paper}" stroke-width="2.8" pathLength="100" stroke-dasharray="8 92">
-      <animate attributeName="stroke-dashoffset" from="8" to="-92" ${time}/>
-    </path>
-    <g>
-      <animateMotion path="${path}" rotate="auto" calcMode="paced" ${time}/>
-      <path d="M-25-8Q-3-11 5-5L-2-5Q-8-8-25-8" fill="${paper}"/>
-      <circle r="4.2" fill="${paper}"/>
-      <circle cx="-12" cy="8" r="2" fill="${paper}"/>
-    </g>
-  </g>`
+// Each pass lays down a set of tapered ink streaks. The splash rides the same
+// curve as the bristles, so it stays on the arrow even around tight bends.
+function paintFlow(path, delay, rose = false) {
+  const accent = rose ? '#ff6590' : '#48ffdc'
+  const base = rose ? '#b42861' : '#166a77'
+  const layers = [
+    [base, 14, 12, 1], [accent, 10, 20, -1], [paper, 5, 13, 0],
+    [paper, 1.7, 24, -5], [accent, 2.5, 19, 7],
+  ]
+  const pass = boost => {
+    const timing = boost
+      ? 'class="turbo" begin="indefinite" dur=".82s" restart="always"'
+      : `begin="-${delay}s" dur="3.35s" repeatCount="indefinite"`
+    const motion = `keyTimes="0;.85;1" keyPoints="0;1;1" calcMode="spline" keySplines=".32 .05 .5 .94;0 0 1 1" ${timing}`
+    const bristles = layers.map(([c,w,len,y], i) => `<path d="${path}" transform="translate(0 ${y})"
+      stroke="${boost && i === 1 ? pink : c}" stroke-width="${boost ? w*1.35 : w}" stroke-dasharray="${len} 150" pathLength="100">
+        <animate attributeName="stroke-dashoffset" values="${len};${len-100};-102" keyTimes="0;.85;1"
+          calcMode="spline" keySplines=".32 .05 .5 .94;0 0 1 1" ${timing}/>
+    </path>`).join('')
+    return `<g opacity="0">
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.09;.84;1" ${timing}/>
+      <g fill="none" stroke-linecap="round">${bristles}</g>
+      <g>
+        <animateMotion path="${path}" rotate="auto" ${motion}/>
+        <g transform="scale(${boost ? 1.35 : 1})">
+          <path fill="${base}" d="M-49-12-16-9-25-18 7-8 23-3 7 6-19 13-10 6-42 4Z"/>
+          <path fill="${boost ? pink : accent}" d="M-46-9-9-5-15-12 19-3 1 4-12 8-7 3-35 2Z"/>
+          <path fill="${paper}" d="M-49-3-5-3-9-8 16-3 2 0-19 3-12 0Z"/>
+          <use href="#flash" fill="${paper}" transform="translate(3 -3) scale(.38 .55)"/>
+          <path fill="${paper}" d="M-20 14-34 16-10 10ZM-7-16-52-20-25-20Z"/>
+          <circle r="2.7" cx="-26" cy="-13" fill="${accent}"/>
+          <circle r="2" cx="-44" cy="10" fill="${paper}"/>
+          <circle r="3.4" cx="-13" cy="18" fill="${boost ? mint : pink}"/>
+          <circle r="1.8" cx="-37" cy="21" fill="${ink}"/>
+        </g>
+      </g>
+    </g>`
+  }
+  return `<g class="flow">${pass(false)}${pass(true)}</g>`
 }
 
 function orbit() {
@@ -77,10 +99,10 @@ function orbit() {
     <path d="M122 363C-17 232 208 81 577 72L563 43 706 79 574 144 595 107C319 92 18 213 122 363Z" stroke="${ink}" stroke-linejoin="round" stroke-width="6" fill="${mint}"/>
     <path d="M87 309C82 189 313 89 598 91L578 61 679 79 589 123 601 104C322 99 90 205 87 309" fill="#198b94"/>
     <path d="M105 230C157 153 367 82 562 78L457 91C354 98 181 151 105 230" fill="${paper}"/>
-    ${wet('M82 305C56 199 256 79 587 84L668 81','#afffeb',1.1,3.4)}
+    ${paintFlow('M122 363C0 223 264 86 586 90L678 81',1.1)}
     <path d="M106 435C50 398 212 272 442 181S770 114 734 231L711 207 698 313 788 216 747 232C839 41 464 116 209 284 137 332 41 416 106 435Z" fill="${pink}" stroke="${ink}" stroke-width="5"/>
     <path d="M708 290 743 244 722 249 754 182Q749 164 733 154C762 201 726 240 725 241L716 230Z" fill="#cf3d78"/>
-    ${wet('M123 387C224 245 704 24 741 175Q750 206 721 254','#ffbed3',2.4,3.9)}
+    ${paintFlow('M123 387C224 245 704 24 741 175Q750 206 721 254',2.13,true)}
   </g>`
 }
 
@@ -120,49 +142,22 @@ function underline() {
     <path d="M680 293C700 433 116 543 87 329L55 361 49 236 157 318 121 315C154 459 601 405 680 293Z" fill="${mint}" stroke="${ink}" stroke-width="6"/>
     <path d="M66 337 83 306 98 316C122 451 485 463 646 343 529 446 212 469 117 392 96 373 86 354 86 326Z" fill="#16868e"/>
     <path d="M60 256 68 300 74 281 118 304Z" fill="${paper}"/>
-    ${wet('M656 329C558 427 138 466 103 319L77 281','#c2fff2',.3,3.1)}
+    ${paintFlow('M680 293C651 419 135 501 104 322L67 263',.94)}
     <path d="M77 377C229 552 651 429 674 343 632 423 238 542 77 377Z" fill="${ink}"/>
     <path d="M80 337Q138 480 473 410C307 461 107 443 80 337Z" fill="${paper}"/>
     <path d="M167 474Q274 502 469 445 323 499 167 474M483 404 576 382 532 403Z" fill="${pink}"/>
   </g>`
 }
 
-function can() {
-  return `<g transform="translate(637 412) rotate(26)" stroke="${ink}" stroke-width="5" stroke-linejoin="round">
-    <g class="can">
-      <path d="M-45-45Q-43-71-25-77V-82Q-1-92 26-82V-76Q42-67 45-44Z" fill="${paper}"/>
-      <path d="M-45-45Q-43-66-22-75L-12-72Q-23-63-23-47ZM5-74 23-76 35-55Z" fill="${ink}" stroke="none"/>
-      <path d="M-18-83V-103Q-9-110 11-103V-83Q-4-76-18-83Z" fill="${pink}"/>
-      <ellipse cx="-10" cy="-94" rx="4" ry="5" stroke-width="2"/>
-      <path d="M-46-49Q0-38 46-49V88Q0 109-46 88Z" fill="${pink}"/>
-      <path d="M-43-45-25-40V93L-44 86ZM24-42 43-46V87L24 93Z" stroke="none" fill="#cb4377"/>
-      <path d="M-24-40V86M30-42V-1" stroke-width="5" stroke="${paper}"/>
-      <path d="M-46-28 45-10V29L-46 9ZM-46 74 46 46V63L-46 86Z" fill="${ink}"/>
-      <path d="M-41-28 40-14V-10L-41-21ZM45 40-44 67" stroke="none" fill="${paper}"/>
-      <ellipse rx="36" ry="35" cy="18" fill="${paper}"/>
-      <image href="/mark.svg" x="-30" y="-13" width="60" height="60" transform="rotate(-18 0 18)" stroke="none"/>
-      <path d="M-48 85Q2 104 48 85V95Q0 116-48 95ZM-48-54Q3-44 48-54V-45Q0-34-48-45Z" fill="${paper}"/>
-      <g stroke="none" fill="${paper}">
-        <path d="M-20-98-70-116-56-97-77-84Z"/>
-        ${[-1,0,1].map((v,i) => `<g>
-          <animateMotion path="M-25-96q-33 ${v*13}-73 ${v*31}" dur="1.1s" begin="-${i*.31}s" repeatCount="indefinite"/>
-          <circle r="4" fill="${i===1 ? mint : pink}"><animate attributeName="r" values="1;5;0" dur="1.1s" begin="-${i*.31}s" repeatCount="indefinite"/></circle>
-        </g>`).join('')}
-      </g>
-    </g>
-  </g>`
-}
-
-export function network(icon, logo) {
+export function network(icon, logo, t) {
   return `<figure class="network">
-  <svg class="map" viewBox="0 0 820 554" role="img" aria-label="Rouga graffiti lettering with a crown, a spray can and flowing paint." xmlns="http://www.w3.org/2000/svg">
+  <svg class="map" viewBox="0 0 820 554" role="img" aria-label="${t.artwork}" xmlns="http://www.w3.org/2000/svg">
     ${definitions}
     ${spray()}
     ${orbit()}
     ${crown()}
     ${lettering(logo)}
     ${underline()}
-    ${can()}
     <g class="sparks" fill="${ink}">
       <use href="#flash" x="47" y="173"/><use href="#flash" x="536" y="465"/>
       <use href="#flash" x="756" y="321"/><use href="#flash" x="476" y="94" fill="${paper}"/>
@@ -173,7 +168,7 @@ export function network(icon, logo) {
     <g class="mist" aria-hidden="true" pointer-events="none"></g>
   </svg>
   <div class="motion-controls">
-    <button type="button" class="replay" title="Replay paint animation" aria-label="Replay paint animation">${icon('rotate-ccw')}</button>
-    <button type="button" class="motion" aria-label="Pause animation" title="Pause animation">${icon('pause')}${icon('play')}</button>
+    <button type="button" class="replay" title="${t.replay}" aria-label="${t.replay}">${icon('rotate-ccw')}</button>
+    <button type="button" class="motion" aria-label="${t.pause}" title="${t.pause}">${icon('pause')}${icon('play')}</button>
   </div></figure>`
 }

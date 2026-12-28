@@ -111,7 +111,7 @@ components:
 
 **Screen-printed graffiti**
 
-The Quickstart pairs a copyable demo command with the Rouga wordmark. Paint flows around the lettering in three sweeping strokes. A crown, halftone dots, drips and a spray can complete the print.
+The Quickstart pairs a copyable demo command with the Rouga wordmark. Paint flows around the lettering in three sweeping strokes. A crown, halftone dots and drips complete the print.
 
 Guides carry the same flecked paper and mint underline into a quieter layout. Readers can scan the headings and copy code without following the animation.
 
@@ -153,13 +153,14 @@ Keep uneven edges on painted marks and step numbers. Use modest rounding on code
 
 ## Components
 
-- **Paint animation.** Highlights follow the arrows. Moving a pointer or tapping the art sprays a few flecks. Replay restarts the motion with a diagonal sweep. Pause disables Replay until Play resumes the flow. Reduced motion starts paused. The animation stops offscreen or in a hidden tab.
+- **Paint animation.** Layered brush strokes follow the arrows. Hovering or tapping accelerates the strokes and scatters flecks. Replay restarts the motion with a diagonal sweep. Pause disables Replay until Play resumes the flow. Reduced motion starts paused. The animation stops offscreen or in a hidden tab.
+- **Reading preferences.** The header offers language and theme controls. The default theme follows the system. Dark mode uses dark indigo paper, cream type and the original mint and pink artwork.
 - **Navigation.** The sticky header keeps search accessible. Press `/` or `Ctrl/Cmd+K` to search. A pale mint fill marks the current chapter.
 - **Installation.** Link each driver name in the installation text. Selecting npm, pnpm, yarn or bun updates the command. Copy shows a check on success and selects the code if clipboard access fails.
 
 ### Asset provenance
 
-`site/network.mjs` renders the original inline SVG illustration with the supplied `assets/Rouga-Angular.svg` wordmark and `assets/Rouga-R.svg` on the spray can. `site/paper.svg` supplies the repeating grain.
+`site/network.mjs` renders the original inline SVG illustration with the supplied `assets/Rouga-Angular.svg` wordmark. The favicon uses `assets/Rouga-R.svg`. `site/paper.svg` supplies the repeating grain.
 
 `site/social.png` (1200 × 630) is the sole shipped raster image. The original composition was typeset and rendered in Chromium using Anton and JetBrains Mono, the SVG paint illustration, both supplied marks, flecked paper and a mint underline. No external imagery was used.
 

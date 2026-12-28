@@ -1,6 +1,31 @@
 const $ = selector => document.querySelector(selector)
 const all = selector => [...document.querySelectorAll(selector)]
 const notice = $('.notice')
+const messages = JSON.parse(document.body.dataset.messages)
+const pickers = all('.picker')
+function dismissPickers(inside) {
+  for (const picker of pickers) {
+    if (picker.open && !picker.contains(inside)) picker.open = false
+  }
+}
+document.addEventListener('click', event => dismissPickers(event.target))
+document.addEventListener('focusin', event => dismissPickers(event.target))
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return
+  const picker = pickers.find(p => p.open)
+  if (!picker) return
+  picker.open = false
+  picker.querySelector('summary').focus()
+})
+for (const link of all('.languages a')) {
+  const keepSection = () => { link.hash = location.hash }
+  keepSection()
+  window.addEventListener('hashchange', keepSection)
+  link.addEventListener('click', () => {
+    const path = link.lang === 'en' ? '/' : '/' + link.lang + '/'
+    try { localStorage.setItem('rouga.home', path) } catch {}
+  })
+}
 let noticeTimer
 
 function announce(text) {
@@ -15,14 +40,14 @@ for (const button of all('.copy')) {
     try {
       await navigator.clipboard.writeText(code.textContent)
       button.classList.add('copied')
-      announce('Copied to clipboard')
+      announce(messages.copied)
       setTimeout(() => button.classList.remove('copied'), 1600)
     } catch {
       const range = new Range()
       range.selectNodeContents(code)
       window.getSelection().removeAllRanges()
       window.getSelection().addRange(range)
-      announce('Code selected. Use your device’s Copy command.')
+      announce(messages.fallback)
     }
   })
 }
@@ -47,6 +72,17 @@ if (network) {
   const replay = $('.replay')
   const mist = $('.mist')
   const inks = ['#ff79a5', '#55daca', '#fffdf3']
+  const burst = all('.flow .turbo')
+  function boost() {
+    if (svg.animationsPaused()) return
+    for (const layer of burst) layer.beginElement()
+    network.classList.add('boost')
+  }
+  burst[0]?.addEventListener('endEvent', () => network.classList.remove('boost'))
+  svg.addEventListener('pointerenter', boost)
+  svg.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch') boost()
+  })
   let lastSpray = -Infinity
   let sprayIndex = 0
   function spray(event) {
@@ -74,13 +110,14 @@ if (network) {
     else svg.unpauseAnimations()
     network.classList.toggle('paused', stop)
     replay.disabled = paused
-    toggle.title = paused ? 'Play animation' : 'Pause animation'
+    toggle.title = paused ? messages.play : messages.pause
     toggle.setAttribute('aria-label', toggle.title)
     toggle.classList.toggle('stopped', paused)
   }
   replay.addEventListener('click', () => {
     if (svg.animationsPaused()) return
     svg.setCurrentTime(0)
+    boost()
     for (const animation of svg.getAnimations({ subtree: true })) animation.currentTime = 0
     network.classList.remove('replaying')
     void svg.getBoundingClientRect()
@@ -121,7 +158,7 @@ function display() {
     row.addEventListener('click', () => find.close())
     results.append(row)
   }
-  if (!results.children.length) results.textContent = 'No results. Try a driver name or method.'
+  if (!results.children.length) results.textContent = messages.empty
   results.scrollTop = 0
 }
 
@@ -131,14 +168,14 @@ async function startSearch() {
   input.focus()
   input.select()
   if (entries) return
-  results.textContent = 'Loading…'
+  results.textContent = messages.loading
   try {
-    pending ??= fetch('/search.json').then(response => response.json())
+    pending ??= fetch(document.body.dataset.root + 'search.json').then(response => response.json())
     entries = await pending
     display()
   } catch {
     pending = undefined
-    results.textContent = 'Search could not load. Reopen it to try again.'
+    results.textContent = messages.failure
   }
 }
 $('.search').addEventListener('click', startSearch)

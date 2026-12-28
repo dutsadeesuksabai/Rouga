@@ -1,0 +1,323 @@
+docs Docs
+home Inicio de la documentación de Rouga
+nav Documentación
+guides Guías
+search Buscar
+menu Abrir menú
+closeMenu Cerrar menú
+closeSearch Cerrar búsqueda
+chapters Capítulos
+start Primeros pasos
+drivers Controladores
+reference Referencia
+related Páginas relacionadas
+onPage En esta página
+skip Ir al contenido
+resources Recursos
+license Licencia MIT
+copy Copiar código
+copied Código copiado al portapapeles
+fallback Código seleccionado. Usa la opción Copiar de tu dispositivo.
+link Enlace a
+pause Pausar animación
+play Reproducir animación
+replay Repetir la animación de la pintura
+artwork Grafiti de Rouga con una corona y chorros de pintura.
+manager Gestor de paquetes
+explore Ver los 15 adaptadores
+intro Prueba dos bases de datos SQLite en memoria. No necesitas un servidor.
+details Salida y requisitos de la demo
+runtime Usa Node.js 22.x a partir de la versión 22.16 o Node.js 24 o superior. La demo ignora la configuración de tu aplicación y descarta los datos al terminar.
+stock El resumen de existencias debería verse así.
+warning Algunas versiones de Node muestran un aviso sobre el carácter experimental de SQLite.
+engines Node.js 22.x desde la versión 22.16 o 24+ · ESM y CommonJS
+theme Tema
+system Sistema
+light Claro
+dark Oscuro
+language Idioma
+loading Cargando…
+empty Sin resultados. Prueba con el nombre de un controlador o método.
+failure No se pudo cargar la búsqueda. Vuelve a abrirla para intentarlo de nuevo.
+about Documentación de Rouga
+tagline Varias bases de datos en Node.js
+quickstart.title Inicio rápido
+quickstart.desc Prueba Rouga con dos bases de datos SQLite en memoria y conecta SQL Server, PostgreSQL y MySQL por nombre en una misma aplicación de Node.js.
+quickstart.1 Consulta varias bases de datos por nombre en una misma aplicación de Node.js. Rouga reutiliza los pools de tus controladores y conserva la sintaxis SQL de cada base de datos.
+quickstart.2 Prueba la demo
+quickstart.3 Ejecuta este comando en una terminal con Node.js 22.x a partir de la versión 22.16 o Node.js 24 o superior. No necesitas un servidor de bases de datos.
+quickstart.4 {1} selecciona la última versión publicada en npm. Desde Rouga 0.2.3, la demo se ejecuta de forma predeterminada. El comando {2} sigue disponible. Ejecuta {3} para ver la ayuda de la CLI o {4} para consultar la versión.
+quickstart.5 La demo busca un producto en dos bases de datos SQLite independientes en memoria. Ignora la configuración de tu aplicación y descarta los datos al terminar.
+quickstart.6 Algunas versiones de Node.js pueden mostrar un aviso sobre el carácter experimental de SQLite.
+quickstart.7 Instala Rouga
+quickstart.8 Instala solo los controladores que necesites. Para usar {1}SQL Server{2}, {3}PostgreSQL{4} y {5}MySQL{6} juntos, ejecuta este comando en tu proyecto.
+quickstart.9 El núcleo no requiere dependencias en tiempo de ejecución. Incluye declaraciones de tipos de TypeScript y admite ESM y CommonJS. Consulta {1}los 15 adaptadores{2} para conocer otras bases de datos y servicios en la nube.
+quickstart.10 Asigna nombres a las conexiones
+quickstart.11 Crea {1} en el directorio donde ejecutas Node. Añádelo primero a {2}. Sustituye los nombres de host y de bases de datos del ejemplo por los tuyos.
+quickstart.12 Define {1} y {2} en tu entorno de despliegue. Repite el proceso para {3} y {4}. Estos ejemplos presuponen que los certificados del servidor son de confianza. También puedes {5}usar URL de conexión y opciones del controlador{6}.
+quickstart.13 Consulta las tres bases de datos
+quickstart.14 Guarda este código como {1}. Cada controlador vincula el mismo número con su propia sintaxis. No necesitas tablas.
+quickstart.15 Ejecuta {1}. El resultado esperado es {2}. Si falla alguna conexión, {3}diagnostica cada controlador por separado{4}.
+quickstart.16 Siguientes pasos
+quickstart.17 En un servidor de API, reutiliza el registro entre solicitudes. Ciérralo una sola vez al apagar el servidor. La {1}guía para usar varias bases de datos{2} muestra cómo crear un resumen del cliente y gestionar fallos parciales.
+multi-database.title Varias bases de datos
+multi-database.desc Crea un resumen del cliente en Node.js con lecturas en paralelo de SQL Server, PostgreSQL y MySQL. Gestiona fallos parciales y conserva la sintaxis SQL de cada controlador.
+multi-database.1 Un panel de soporte necesita los pedidos de SQL Server, el perfil de PostgreSQL y el saldo de MySQL. Puedes consultar las tres bases de datos a la vez en un único proceso de Node.js y combinar los resultados en JavaScript.
+multi-database.2 Asocia cada sistema a una conexión
+multi-database.3 Empieza con la {1}configuración de inicio rápido{2}. Usa un nombre de conexión fijo para cada sistema y pasa desde tu aplicación solo los valores del cliente.
+multi-database.4 Conexión
+multi-database.5 Base de datos
+multi-database.6 Controlador
+multi-database.7 Parámetro vinculado
+multi-database.8 {1}SQL Server{2}
+multi-database.9 {1}PostgreSQL{2}
+multi-database.10 {1}MySQL{2}
+multi-database.11 Este ejemplo supone que los sistemas comparten un mismo ID de cliente de tipo entero. Si usan identificadores distintos, determina primero cómo se corresponden. Antes de recuperar los registros, comprueba que quien hace la solicitud tenga permiso para ver los datos del cliente.
+multi-database.12 Combina lecturas independientes
+multi-database.13 El siguiente ejemplo presupone una tabla de pedidos, una tabla de clientes y una cuenta por cliente. Adapta las columnas seleccionadas a tu esquema.
+multi-database.14 Cada nombre abre su propio pool cuando se necesita. Reutiliza este módulo entre solicitudes. Conserva los importes con la precisión que devuelve el controlador. Una cuenta inexistente y una cuenta con saldo cero tienen significados distintos.
+multi-database.15 Gestiona fallos parciales
+multi-database.16 Si falla alguna consulta, se rechaza la promesa que devuelve {1}. Las demás lecturas pueden terminar después del rechazo. Si el panel admite datos incompletos, recoge cada resultado por separado. Esta prueba de conectividad no requiere tablas.
+multi-database.17 El callback asíncrono también detecta errores de configuración al buscar la conexión. En un script independiente, coloca la comprobación en un bloque {1} y llama a {2} en {3}.
+multi-database.18 Comprende la consistencia de los datos
+multi-database.19 Las tres lecturas pueden reflejar momentos distintos. Rouga no traduce SQL, no une tablas de distintos servidores ni coordina transacciones distribuidas. Para hacer una actualización atómica en una base de datos, {1}reserva una sola conexión nativa{2}. Si vas a escribir en varios sistemas, diseña una estrategia específica de consistencia y recuperación.
+multi-database.20 Elige entre Rouga y los controladores nativos
+multi-database.21 Si tu aplicación solo usa PostgreSQL, puede que baste con un único {1}. Rouga resulta útil cuando necesitas buscar distintos controladores por nombre, mantener configuraciones separadas por despliegue y cerrar todas las conexiones a la vez. Si necesitas mapear entidades o migrar esquemas, evalúa un ORM según los requisitos de tu base de datos.
+configuration.title Configuración
+configuration.desc Asigna nombres a las conexiones en env.rouga, usa URL o campos individuales y controla la prioridad de las variables de entorno y de la configuración definida en el código.
+configuration.1 Asigna un nombre a cada base de datos en {1}. Así, tu aplicación puede llamar a {2} en todos los entornos y cada despliegue aporta su propia configuración de conexión.
+configuration.2 Define una conexión
+configuration.3 Crea {1} en el directorio donde inicias Node.js. Añádelo a {2} antes de introducir credenciales. Para probar una conexión sin servidor, usa el controlador de SQLite integrado.
+configuration.4 Ejecuta este script desde el mismo directorio. Imprime una fila con el valor {1}.
+configuration.5 El formato es {1}. Usa {2}dos guiones bajos{3} antes del campo. Los nombres admiten letras ASCII, dígitos y un solo guion bajo entre palabras. Las búsquedas ignoran las diferencias entre mayúsculas y minúsculas y descartan los espacios de los extremos, por lo que {4} y {5} devuelven la misma referencia.
+configuration.6 Elige entre una URL y campos separados
+configuration.7 Estas dos entradas muestran distintas formas de configurar una base de datos PostgreSQL. Elige una para tu aplicación. Si usas ambos nombres, se crearán dos pools independientes al usarlos por primera vez.
+configuration.8 Proporciona las credenciales en el entorno de despliegue. Para {1}, define {2}. Para {3}, asigna a {4} la URL completa con las credenciales codificadas mediante escapes de porcentaje. Al analizar una URL, el controlador {5} puede ignorar una contraseña indicada por separado. En el archivo, escribe entre comillas los valores que contengan espacios o {6}.
+configuration.9 Campo
+configuration.10 Valor
+configuration.11 Un {1}nombre de adaptador{2} como {3}, {4} o {5}. Si especificas el controlador, este tiene prioridad sobre el esquema de la URL.
+configuration.12 Una cadena de conexión compatible. Para un servicio HTTPS, indica también su controlador.
+configuration.13 {1} y {2}
+configuration.14 Un nombre de host y un número de puerto entero entre 1 y 65535.
+configuration.15 {1} y {2}
+configuration.16 Credenciales del controlador. Usa {1} para el campo de nombre de usuario.
+configuration.17 Un nombre de base de datos, una ruta de SQLite o un nombre de servicio de Oracle.
+configuration.18 Un objeto JSON con ajustes específicos del controlador, como los límites del pool y las opciones de TLS.
+configuration.19 Controla la prioridad de la configuración
+configuration.20 El registro predeterminado lee el archivo opcional {1} y da prioridad a los campos correspondientes de {2}. Guarda esta instantánea al buscar la primera conexión o llamar por primera vez a {3}. Rouga no modifica el entorno del proceso.
+configuration.21 Un campo del entorno sustituye por completo al del archivo. Si sobrescribes {1} con {2}, también se pierde el ajuste {3} anterior. Incluye todos los ajustes necesarios en el nuevo valor.
+configuration.22 Al combinar varias fuentes, cada entrada de {1} sustituye por completo la conexión correspondiente, incluidas sus credenciales.
+configuration.23 Evita indicar hosts o credenciales en conflicto en la URL, los campos y las opciones. Cada controlador resuelve las coincidencias de forma distinta.
+configuration.24 Elige una fuente de configuración
+configuration.25 Importa {1} de {2} para crear un registro independiente.
+configuration.26 Registro
+configuration.27 Fuente de datos
+configuration.28 Archivo predeterminado y entorno del proceso
+configuration.29 Solo el entorno del proceso
+configuration.30 Solo un archivo personalizado obligatorio
+configuration.31 Solo las entradas explícitas
+configuration.32 Al definir {1} en el código puedes incluir valores como un búfer con un certificado. Para TLS, usa los ajustes y las autoridades de certificación de confianza que exige tu proveedor. Consulta la {2}referencia de controladores{3} para conocer los nombres de los paquetes y la {4}guía de pools{5} para rotar credenciales.
+pooling.title Pools de conexiones
+pooling.desc Reutiliza los pools de los controladores entre solicitudes de Node.js, fija un límite de conexiones, ejecuta una transacción con un único cliente y cierra las conexiones al apagar el servicio.
+pooling.1 Reutiliza un mismo registro de Rouga entre las solicitudes de un proceso de Node.js. Al usar un nombre de conexión por primera vez, se crea un pool o cliente propio del controlador. Dos nombres que apuntan al mismo servidor pueden abrir dos pools.
+pooling.2 Abre solo lo que necesites
+pooling.3 La llamada a {1} devuelve una referencia. La sesión se abre con la primera consulta o el primer acceso a {2}. Si llegan varias llamadas a la vez, comparten un único intento de apertura. Si falla, una llamada posterior puede volver a intentarlo. Rouga nunca repite una consulta fallida.
+pooling.4 Con controladores como {1} y {2}, el pool puede existir antes de contactar con el servidor. Para comprobar que el servicio está listo, ejecuta una consulta en cada base de datos necesaria. Así se comprueba una conexión por nombre y se dejan sin abrir las bases de datos de uso ocasional.
+pooling.5 Este ejemplo presupone que tienes {1}tres bases de datos SQL configuradas{2}. Llama a la función durante el arranque si el servicio necesita las tres para aceptar solicitudes.
+pooling.6 Fija un límite de conexiones por pool
+pooling.7 El controlador nativo gestiona los límites de conexiones. En {1}, define la opción adecuada para cada nombre junto con el host y las credenciales.
+pooling.8 Con estos límites, cinco procesos con un registro cada uno pueden abrir hasta {1}20 conexiones por base de datos{2}. Si otro nombre apunta al mismo servidor, suma también su límite. Deja margen para migraciones, monitorización y réplicas temporales durante los despliegues.
+pooling.9 Usa una sola conexión por transacción
+pooling.10 Dos llamadas a {1} pueden obtener conexiones distintas de un mismo pool. Para una transacción, reserva un cliente nativo, ejecuta en él todas las sentencias y libéralo en {2}.
+pooling.11 Este ejemplo de solo lectura usa un {1}pool de PostgreSQL{2}. El método {3} del controlador reserva un cliente del pool que devuelve la propiedad {4} de Rouga.
+pooling.12 Una transacción en este cliente solo abarca las sentencias que recibe. Ejecutar consultas en varias bases de datos con {1} no proporciona una transacción compartida ni una instantánea consistente.
+pooling.13 Cierra las conexiones de forma ordenada
+pooling.14 Deja de aceptar solicitudes nuevas y espera a que terminen de procesarse las activas.
+pooling.15 Termina las operaciones de los clientes nativos y libera las conexiones reservadas.
+pooling.16 Llama a {1} una sola vez. En un script breve, coloca esta llamada en {2}.
+pooling.17 Rouga espera a que terminen las llamadas activas a {1} antes de cerrar sus sesiones. No puede seguir las consultas realizadas directamente en clientes nativos. Para cerrar un solo pool, usa {2}. Si una nueva llamada llega durante el cierre y este se completa correctamente, la llamada espera y puede volver a abrir la sesión.
+pooling.18 Rota las credenciales
+pooling.19 Al cerrar un pool, el registro conserva la {1}instantánea de la configuración{2}. Para cambiar las credenciales, crea un registro con {3}, comprueba la conectividad, dirige las nuevas solicitudes al nuevo registro y espera a que terminen las operaciones del anterior. Reserva capacidad para ambos grupos de pools durante el cambio.
+drivers.title Controladores compatibles
+drivers.desc Consulta el paquete de npm, el nombre del adaptador, los parámetros SQL y la disponibilidad del cliente nativo para cada uno de los 15 adaptadores de bases de datos de Rouga.
+drivers.1 Rouga admite 15 adaptadores de bases de datos en Node.js. Once aceptan SQL mediante {1}. Los otros cuatro dan acceso a su SDK nativo mediante {2}. Instala solo los paquetes que use tu aplicación.
+drivers.2 Elige un controlador
+drivers.3 Define {1} en {2} o deja que la URL de la base de datos determine el adaptador. Si especificas el controlador, este tiene prioridad. Por ejemplo, una URL de PostgreSQL suele seleccionar {3}. Para usar el pool sin servidor de Neon con esa URL, selecciona {4} como controlador.
+drivers.4 Si tu servicio usa SQL Server, PostgreSQL y MySQL a la vez, instala los tres controladores.
+drivers.5 Rouga carga cada controlador cuando abre por primera vez una conexión con ese nombre. Si falta un paquete, {1} indica cuál instalar.
+drivers.6 Bases de datos relacionales
+drivers.7 Cada controlador conserva su propia sintaxis SQL. Pasa los valores por separado de la sentencia. Usa un array para los parámetros posicionales o un objeto para los parámetros con nombre.
+drivers.8 Base de datos
+drivers.9 Valor del controlador
+drivers.10 Paquete
+drivers.11 Parámetros
+drivers.12 {1}PostgreSQL{2}
+drivers.13 {1} con {2}
+drivers.14 {1}MySQL{2}
+drivers.15 {1} con {2}
+drivers.16 {1}SQL Server{2}
+drivers.17 {1} con {2}
+drivers.18 {1} con {2}
+drivers.19 {1} o {2}
+drivers.20 {1} integrado
+drivers.21 {1} o {2}
+drivers.22 En Oracle, {1} es el nombre del servicio. Cada sentencia gestionada se confirma automáticamente. En SQLite, indica una ruta de archivo o {2} como base de datos y ejecuta una sola sentencia por llamada a {3}. SQLite funciona de forma síncrona, así que una consulta grande puede bloquear el bucle de eventos de Node.js.
+drivers.23 SQL y análisis de datos en la nube
+drivers.24 Usa el adaptador de PostgreSQL o MySQL si tu proveedor ofrece una cadena de conexión compatible. Elige un controlador específico si necesitas el SDK del proveedor. Para endpoints HTTPS, indica el controlador explícitamente.
+drivers.25 Servicio
+drivers.26 Valor del controlador
+drivers.27 Paquete
+drivers.28 Parámetros
+drivers.29 {1} con {2}
+drivers.30 Turso / libSQL
+drivers.31 {1} o {2}
+drivers.32 PlanetScale HTTP
+drivers.33 Solo SQL estático
+drivers.34 {1} con {2}
+drivers.35 {1} o {2}
+drivers.36 {1}Turso{2} admite una URL {3} y un token de autenticación en {4} o {5}.
+drivers.37 {1}PlanetScale HTTP{2} rechaza los conjuntos de parámetros que no estén vacíos. Para consultas con valores vinculados, usa una conexión MySQL.
+drivers.38 {1}ClickHouse{2} devuelve las filas de la consulta en formato JSON. Para escribir datos, usa los métodos {3} o {4} del cliente nativo.
+drivers.39 {1}BigQuery{2} acepta un ID de proyecto en {3}. Proporciona las credenciales a través de tu entorno de Google.
+drivers.40 Clientes nativos
+drivers.41 Espera a que se resuelva {1} para obtener el cliente del SDK. Llamar a {2} en cualquiera de estos cuatro adaptadores genera el error {3}.
+drivers.42 Servicio
+drivers.43 Valor del controlador
+drivers.44 Paquete
+drivers.45 Método del cliente
+drivers.46 La reconexión automática de Redis está desactivada de forma predeterminada. Para DynamoDB, define {1} y configura las credenciales de AWS. Para Supabase, proporciona la URL del proyecto y una clave de API en {2} o {3}. Para ejecutar SQL en la base de datos de Supabase, usa el {4}adaptador de PostgreSQL{5} con la cadena de conexión de la base de datos.
+drivers.47 Prueba una base de datos local
+drivers.48 Con {1} instalado, este script independiente usa el adaptador de SQLite sin servidor ni archivo de configuración.
+drivers.49 Consulta la {1}configuración{2} para ver los campos de conexión y la {3}referencia de la API{4} para conocer los registros creados en el código y los clientes nativos.
+sql-server.title SQL Server
+sql-server.desc Conecta Microsoft SQL Server a Node.js con Rouga y mssql. Configura el cifrado y vincula parámetros con nombre y tipos SQL opcionales.
+sql-server.1 Usa {1} para conectar Node.js a Microsoft SQL Server. Cada nombre de Rouga tiene su propio {2}, por lo que puedes mantener dos bases de datos de SQL Server conectadas a la vez.
+sql-server.2 Configura SQL Server
+sql-server.3 Crea {1} en el directorio de trabajo de tu aplicación. Sustituye el host, la base de datos y el usuario. Define {2} en el entorno del proceso.
+sql-server.4 Define el límite de conexiones en {1} y el cifrado en {2}. El ejemplo permite hasta cuatro conexiones a {3} por proceso de Node.
+sql-server.5 Vincula un parámetro con nombre
+sql-server.6 Guarda este código como {1} y ejecuta {2}. La consulta imprime {3} sin crear ni leer ninguna tabla.
+sql-server.7 Escribe {1} en la sentencia SQL y {2} en el objeto. Rouga llama a {3} por cada clave y devuelve el primer conjunto de registros si lo hay. Si pasas un array, se genera el error {4}.
+sql-server.8 Especifica un tipo SQL
+sql-server.9 Usa el pool nativo cuando una consulta requiera un tipo de parámetro explícito, un procedimiento almacenado o varios conjuntos de registros. Espera a que se resuelva la propiedad {1} antes de llamar a {2}.
+sql-server.10 En un servicio de larga duración, reutiliza el pool y, al apagar el servicio, cierra el registro cuando terminen las solicitudes nativas.
+sql-server.11 Usa una cadena de conexión
+sql-server.12 Define {1} en lugar de los campos de conexión individuales si usas una URL {2} o {3}. El adaptador admite valores booleanos en la URL para {4}, {5} y {6}. Cualquier otra opción de consulta en la URL genera el error {7}. Incluye los ajustes adicionales en las {8}opciones del controlador{9}.
+sql-server.13 Para usar una cadena de conexión ADO, define {1} explícitamente para que el adaptador pueda interpretarla.
+postgresql.title PostgreSQL
+postgresql.desc Configura un pool de PostgreSQL en Rouga con pg. Ejecuta una consulta parametrizada y reserva un cliente dedicado del pool nativo.
+postgresql.1 Usa el controlador {1} para consultar PostgreSQL desde Node.js. Cada nombre de conexión tiene un {2} reutilizable. Vincula valores con marcadores numerados como {3} y {4}.
+postgresql.2 Configura un pool
+postgresql.3 Añade estos ajustes a {1} en el directorio donde inicias Node. Sustituye el host, el usuario y la base de datos del ejemplo. Proporciona {2} a través del entorno del proceso.
+postgresql.4 El ajuste {1} limita este pool a cuatro conexiones por proceso. Si tu proveedor ofrece una cadena de conexión, usa {2} en lugar de los campos individuales de dirección y credenciales. Rouga reconoce tanto {3} como {4}.
+postgresql.5 Comprueba la conexión
+postgresql.6 Guarda este script como {1} y ejecuta {2}. Imprime {3} sin leer ninguna tabla. Una consulta como esta comprueba que PostgreSQL responde, incluso si el pool solo abre conexiones cuando se necesitan.
+postgresql.7 En una consulta {1}, Rouga devuelve directamente el array de filas. Pasa un array de valores en el orden de los marcadores. Un objeto como {2} genera el error {3}.
+postgresql.8 Usa un cliente dedicado
+postgresql.9 Espera a que se resuelva la propiedad {1} para obtener el pool nativo. Luego llama al método {2} del pool para reservar un único cliente. Usa ese cliente para todas las sentencias de una transacción.
+postgresql.10 Libera el cliente después de cada uso. En un servidor, conserva el pool entre solicitudes y llama a {1} una sola vez al apagarlo. Consulta la {2}referencia de la API{3} para conocer el ciclo de vida de las conexiones.
+mysql.title MySQL
+mysql.desc Fija un límite de conexiones a MySQL con Rouga y mysql2, vincula parámetros posicionales y lee los metadatos de las columnas desde el pool nativo basado en promesas.
+mysql.1 Usa {1} para consultar MySQL desde Node.js. Rouga abre un pool basado en promesas para cada nombre y vincula un array de valores a los marcadores {2}.
+mysql.2 Fija el límite de conexiones
+mysql.3 Guarda estos ajustes en {1} en el directorio de trabajo de tu aplicación. Sustituye el host, la base de datos y el usuario. Luego proporciona {2} a través del entorno del proceso.
+mysql.4 {1} establece el tamaño máximo del pool de {2} en este proceso. También puedes asignar una cadena de conexión {3} a {4} en lugar de usar campos separados para la dirección y las credenciales.
+mysql.5 Vincula valores en orden
+mysql.6 Guarda este código como {1} y ejecuta {2}. El controlador recibe ambos valores como parámetros. La consulta no usa tablas e imprime {3}.
+mysql.7 El adaptador llama a {1} si el array de parámetros contiene valores y a {2} si la sentencia SQL no recibe valores. Pasa un valor por marcador. Un objeto de parámetros con nombre genera el error {3}.
+mysql.8 Lee los metadatos de las columnas
+mysql.9 En una consulta {1}, {2} devuelve las filas. Si también necesitas los metadatos de las columnas de MySQL, espera a que se resuelva {3} para obtener el pool nativo.
+mysql.10 En un servidor de API, mantén el pool abierto entre solicitudes. Para una transacción, llama a {1}, usa la misma conexión durante toda la transacción y libérala en {2}. Termina las operaciones nativas antes de cerrar el registro.
+mysql.11 Si usas el paquete {1}, elige el {2}adaptador de MariaDB{3}. También acepta marcadores {4}.
+api.title Referencia de la API
+api.desc Usa la API de Rouga en JavaScript y TypeScript. Crea registros, consulta bases de datos por nombre, accede a clientes nativos y registra adaptadores personalizados.
+api.1 El paquete {1} exporta un registro que puedes invocar como función. Busca una conexión por nombre, ejecuta una consulta parametrizada con {2} o espera a que se resuelva {3} para obtener el pool o cliente del controlador.
+api.2 Importa Rouga
+api.3 Para CommonJS, usa {1}. La importación predeterminada de ESM, la exportación con nombre {2} y el punto de entrada de CommonJS comparten un registro dentro de la misma instancia del paquete.
+api.4 Registro
+api.5 Llamada
+api.6 Resultado
+api.7 Una referencia de conexión en caché. La búsqueda determina el controlador y puede lanzar una excepción síncrona si el nombre o la configuración no son válidos.
+api.8 Un array de nombres normalizados. Lee la configuración sin abrir clientes.
+api.9 Un registro independiente con su propia configuración y sus propias referencias.
+api.10 Intenta cerrar todas las referencias actuales. Si algún cierre falla, la promesa se rechaza con un {1}.
+api.11 {1} acepta {2}, {3}, {4} y {5}. Cada entrada de {6} puede ser una URL en forma de cadena o un objeto {7}. Consulta la {8}prioridad de la configuración{9} antes de combinar fuentes.
+api.12 Referencia de conexión
+api.13 sql(text, params?)
+api.14 Pasa una cadena SQL no vacía y usa el formato de parámetros del controlador. Vincula por separado los valores del usuario. Los nombres de conexiones, tablas y columnas deben estar bajo el control de la aplicación.
+api.15 Controlador
+api.16 Parámetros
+api.17 {1}PostgreSQL{2}
+api.18 {1}MySQL{2}
+api.19 {1}SQL Server{2}
+api.20 Estas lecturas devuelven arrays de filas. Los resultados de las escrituras dependen del controlador. Consulta la {1}lista de adaptadores{2} para identificar los clientes que solo admiten acceso nativo.
+api.21 connect
+api.22 {1} devuelve el cliente nativo al resolverse la promesa de la propiedad. Si obtienes un pool de PostgreSQL y necesitas una conexión dedicada para una transacción, llama a {2} en ese pool.
+api.23 close()
+api.24 {1} espera a que terminen las consultas gestionadas activas y cierra la sesión de esta referencia. La siguiente consulta puede volver a abrirla. Termina tú mismo las operaciones en clientes nativos antes de llamar a {2}. Consulta la guía de {3}pools y cierre de conexiones{4}.
+api.25 Define el tipo de cliente al buscar la conexión y el tipo de resultado en {1}. El valor predeterminado de ambos es {2}. Estos tipos describen lo que esperas y no realizan ninguna validación en tiempo de ejecución.
+api.26 Funciones auxiliares de configuración
+api.27 {1} analiza el texto de un archivo de entorno. El valor predeterminado del parámetro de sobrescritura es un objeto vacío.
+api.28 {1} lee un archivo. Los valores predeterminados son {2} y {3}.
+api.29 Ambas funciones devuelven objetos de configuración cuyas claves son los nombres normalizados. Pueden contener secretos. Usa {1} si solo necesitas enumerar las conexiones.
+api.30 Adaptadores personalizados
+api.31 Registra una función de fábrica en el código de la aplicación. Recibe la configuración de conexión y un cargador de controladores opcionales. Devuelve una sesión directamente o mediante una promesa. Este ejemplo encapsula un cliente que implementa {1} y {2}.
+api.32 Solo se requiere {1}. Omite {2} si el cliente solo admite acceso nativo. Si usas el cargador, proporciona un nombre de paquete desde código de confianza de la aplicación. Consulta la guía de {3}solución de problemas{4} para conocer los códigos de {5} y los fallos de los controladores.
+benchmarks.title Pruebas de rendimiento
+benchmarks.desc Compara Rouga con las llamadas directas a los controladores de tres bases de datos SQL y con varios ORM en PostgreSQL. Examina las mediciones y reproduce las pruebas.
+benchmarks.1 ¿Cuánto tiempo añade a una consulta la selección de la conexión por nombre? Probamos {1}una compilación concreta del código fuente de Rouga{2} con bases de datos reales. Los resultados corresponden a esa compilación y a ese entorno de prueba. La versión publicada 0.2.2 figura por separado en la comparación.
+benchmarks.2 Tres bases de datos en paralelo
+benchmarks.3 La prueba cronometró 90 000 lecturas en cinco procesos nuevos de Node.js 24.9 en Windows. Cada lote recuperó una fila indexada por base de datos desde contenedores de Linux. Ambos métodos usaron los mismos pools ya inicializados, parámetros y sentencias SQL. Cada cifra es la mediana de las mediciones de los cinco procesos, en milisegundos.
+benchmarks.4 Destino
+benchmarks.5 Controlador p50
+benchmarks.6 Rouga p50
+benchmarks.7 Controlador p95
+benchmarks.8 Rouga p95
+benchmarks.9 SQL Server 2022
+benchmarks.10 MySQL 8.4
+benchmarks.11 PostgreSQL 17
+benchmarks.12 Las tres
+benchmarks.13 La diferencia entre las medianas del tiempo por lote fue de 5 microsegundos. En las ejecuciones individuales, la diferencia osciló entre −0,99 % y +1,21 %. Estos tiempos excluyen el establecimiento de la conexión y dependen de la planificación de procesos, la latencia de la red y la carga de la base de datos.
+benchmarks.14 {1}Ver los resúmenes de las cinco ejecuciones{2}
+benchmarks.15 PostgreSQL y los ORM
+benchmarks.16 Medimos consultas SQL directas en PostgreSQL 17.12 con la interfaz de bucle local y Node.js 26.15.1 en un Ryzen 5 7600. Cada implementación se ejecutó en 12 procesos nuevos, cada uno con una conexión en el pool. El tiempo hasta la primera fila incluye la importación de módulos, la apertura de la conexión y una consulta parametrizada. El heap indica la variación de la memoria de JavaScript en uso tras el calentamiento y la recolección de basura.
+benchmarks.17 Implementación
+benchmarks.18 Primera fila (ms)
+benchmarks.19 p50 en caliente (µs)
+benchmarks.20 Heap (MiB)
+benchmarks.21 pg directo
+benchmarks.22 Rouga compilado desde el código fuente
+benchmarks.23 Rouga 0.2.2 en npm
+benchmarks.24 Drizzle 0.45.4
+benchmarks.25 TypeORM 1.1.4
+benchmarks.26 Sequelize 6.37.8
+benchmarks.27 La comparación abarca consultas directas y excluye la hidratación de modelos, las relaciones y las migraciones. En las pruebas independientes con cuatro conexiones, la compilación de Rouga que procesó más consultas por segundo varió de una ejecución a otra.
+benchmarks.28 Ejecuta las pruebas de rendimiento
+benchmarks.29 Usa un entorno de pruebas desechable y revisa la {1}configuración de Docker Compose y las notas sobre la licencia{2} antes de iniciar SQL Server. Ejecuta estos comandos desde la raíz del repositorio. El último elimina los contenedores de prueba y sus volúmenes.
+benchmarks.30 Para ver los resultados de arranque, memoria, tamaño del paquete y concurrencia, consulta las {1}instrucciones y los datos de las pruebas de PostgreSQL{2}.
+troubleshooting.title Solución de problemas
+troubleshooting.desc Diagnostica errores de Rouga en Node.js, prueba una conexión, revisa las fuentes de configuración y averigua por qué falla una consulta o sigue activo un proceso.
+troubleshooting.1 Comprueba primero el nombre de la conexión, luego el controlador y por último el servidor. Rouga comunica los errores de configuración y uso mediante {1}. Los fallos de los controladores nativos incluyen los detalles de error del propio controlador.
+troubleshooting.2 Comprueba una conexión
+troubleshooting.3 Para una conexión de PostgreSQL llamada {1}, ejecuta este código como script independiente desde el directorio que contiene {2}. La primera comprobación enumera los nombres configurados sin abrir ninguna base de datos. Después, la consulta comprueba la comunicación de ida y vuelta.
+troubleshooting.4 Examina los detalles del controlador en privado. Los errores sin filtrar, los objetos de configuración y las URL de conexión pueden contener credenciales.
+troubleshooting.5 Resuelve un error por su código
+troubleshooting.6 Código
+troubleshooting.7 Qué comprobar
+troubleshooting.8 Usa letras ASCII, dígitos y un solo guion bajo entre palabras. Sustituye {1} por {2}.
+troubleshooting.9 Comprueba {1} y el directorio de trabajo del proceso. Define {2} o {3} para un nombre como {4}.
+troubleshooting.10 Comprueba la ruta del archivo, los nombres de los campos, el intervalo de puertos y el JSON de {1}. Revisa los valores sobrescritos de cada nombre configurado.
+troubleshooting.11 Usa un {1}controlador compatible{2} o registra un adaptador. Define {3} explícitamente para los endpoints HTTPS.
+troubleshooting.12 Instala el paquete opcional del controlador en tu aplicación e inclúyelo en las dependencias del despliegue.
+troubleshooting.13 Usa un array para los parámetros posicionales o un objeto para los parámetros con nombre. Consulta los {1}ejemplos de parámetros{2}.
+troubleshooting.14 Comprueba si la sentencia SQL está vacía, contiene caracteres nulos o hay varias sentencias en una misma llamada a SQLite. Si el adaptador solo admite acceso nativo, usa {1}.
+troubleshooting.15 ¿Por qué no aparece mi configuración?
+troubleshooting.16 El archivo predeterminado es {1} en el directorio de trabajo. Puede faltar en despliegues que solo usan variables de entorno. Si indicas una ruta personalizada, el archivo debe ser legible. Comprueba los dos guiones bajos antes del nombre del campo y usa {2} para el nombre de usuario.
+troubleshooting.17 Si solo pasaste {1} a {2}, el registro usa únicamente esas entradas. Un registro existente también conserva los ajustes que cargó en el primer uso. Consulta las {3}fuentes de configuración{4}.
+troubleshooting.18 ¿Por qué funciona connect pero falla la consulta?
+troubleshooting.19 Un pool que abre conexiones bajo demanda puede estar disponible antes de la primera solicitud de red. Prueba la conexión desde el mismo entorno de ejecución que el servicio. Comprueba el host, el puerto, las credenciales, los permisos de la base de datos y la cadena de certificados de confianza. Si sobrescribes {1} en el entorno, asegúrate de incluir todos los ajustes de TLS necesarios.
+troubleshooting.20 Si ves {1}, quita los paréntesis de la propiedad de Rouga que contiene la promesa.
+troubleshooting.21 ¿Por qué sigue activo el proceso?
+troubleshooting.22 Comprueba si quedan consultas pendientes, clientes reservados o registros adicionales. Libera las conexiones reservadas y espera a que termine {1} en cada registro. Si el cierre genera un {2}, encontrarás los fallos individuales en {3}. Consulta la guía de {4}pools y cierre de conexiones{5}.
+troubleshooting.23 Informa de un problema reproducible
+troubleshooting.24 {1}Abre un informe de configuración{2} con las versiones de Node.js, Rouga y el controlador, un ejemplo mínimo y el código de error observado. Sustituye los nombres de host, las credenciales, las URL de conexión y los datos privados por marcadores.

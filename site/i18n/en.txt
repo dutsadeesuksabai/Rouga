@@ -1,0 +1,323 @@
+docs Docs
+home Rouga Docs home
+nav Documentation
+guides Guides
+search Search docs
+menu Open menu
+closeMenu Close menu
+closeSearch Close search
+chapters Chapters
+start Getting started
+drivers Drivers
+reference Reference
+related Related pages
+onPage On this page
+skip Skip to content
+resources Resources
+license MIT License
+copy Copy code
+copied Copied to clipboard
+fallback Code selected. Use your device’s Copy command.
+link Link to
+pause Pause animation
+play Play animation
+replay Replay paint animation
+artwork Rouga graffiti lettering with a crown and flowing paint.
+manager Package manager
+explore Explore all 15 adapters
+intro Try two in-memory SQLite databases. No server required.
+details Demo output & requirements
+runtime Use Node.js 22.16 or newer on the 22.x line, or Node.js 24+. The demo ignores your app settings and discards its data on exit.
+stock The stock summary in the output should look like this.
+warning Some Node versions print an experimental SQLite warning.
+engines Node.js 22.16+ on the 22.x line, or 24+ · ESM and CommonJS
+theme Theme
+system System
+light Light
+dark Dark
+language Language
+loading Loading…
+empty No results. Try a driver name or method.
+failure Search could not load. Reopen it to try again.
+about Rouga documentation
+tagline Multiple databases in Node.js
+quickstart.title Quickstart
+quickstart.desc Try Rouga with two in-memory SQLite databases, then connect SQL Server, PostgreSQL and MySQL by name in one Node.js app.
+quickstart.1 Query multiple databases by name in one Node.js app. Rouga reuses your driver pools and keeps each database’s SQL syntax.
+quickstart.2 Try the demo
+quickstart.3 Run this in a terminal with Node.js 22.16 or newer on the 22.x line, or Node.js 24+. You don’t need a database server.
+quickstart.4 {1} selects the latest npm release. Since Rouga 0.2.3, the demo runs by default. The {2} command still works. Run {3} for CLI help or {4} to check the version.
+quickstart.5 The demo looks up one product in two separate in-memory SQLite databases. It ignores your application settings and discards the data when it exits.
+quickstart.6 You may see an experimental SQLite warning on some Node.js versions.
+quickstart.7 Install Rouga
+quickstart.8 Install only the drivers you need. For {1}SQL Server{2}, {3}PostgreSQL{4} and {5}MySQL{6} together, run this in your project.
+quickstart.9 The core has no required runtime dependencies. It includes TypeScript declarations and supports ESM and CommonJS. See {1}all 15 adapters{2} for other databases and cloud services.
+quickstart.10 Name your connections
+quickstart.11 Create {1} in the directory where you run Node. Add it to {2} first. Replace the example hosts and database names with your own.
+quickstart.12 Set {1} and {2} in your deployment environment. Repeat for {3} and {4}. These examples assume trusted server certificates. You can also {5}use connection URLs and driver options{6}.
+quickstart.13 Query all three
+quickstart.14 Save this as {1}. Each driver binds the same number using its own syntax. No tables are required.
+quickstart.15 Run {1}. Expect {2}. If a connection fails, {3}diagnose each driver separately{4}.
+quickstart.16 Next steps
+quickstart.17 In an API server, reuse the registry across requests. Close it once when the server shuts down. The {1}multi-database guide{2} shows how to build a customer summary and handle partial failures.
+multi-database.title Multiple databases
+multi-database.desc Build a customer summary in Node.js with parallel reads from SQL Server, PostgreSQL and MySQL. Handle partial failures and keep each driver’s SQL syntax.
+multi-database.1 A support dashboard needs orders from SQL Server, a profile from PostgreSQL and a balance from MySQL. You can query the three databases concurrently in one Node.js process and combine the results in JavaScript.
+multi-database.2 Map the three systems
+multi-database.3 Start with the {1}Quickstart settings{2}. Use a fixed connection name per system and pass only customer values from your application.
+multi-database.4 Connection
+multi-database.5 Database
+multi-database.6 Driver
+multi-database.7 Bound input
+multi-database.8 {1}SQL Server{2}
+multi-database.9 {1}PostgreSQL{2}
+multi-database.10 {1}MySQL{2}
+multi-database.11 This example assumes a shared integer customer ID. If the systems use different identifiers, resolve those first. Verify that the caller can view the customer before fetching the records.
+multi-database.12 Combine independent reads
+multi-database.13 The following example assumes an orders table, a customers table and one account per customer. Adjust the selected columns for your schema.
+multi-database.14 Each name opens its own pool on demand. Reuse this module across requests. Keep money in the precision that your driver returns. A missing account and a zero balance have different meanings.
+multi-database.15 Handle partial failures
+multi-database.16 {1} rejects if any query fails. Other reads may finish after the rejection. If the dashboard can display incomplete data, collect each outcome separately. Here is a connectivity check that needs no tables.
+multi-database.17 The async callback also catches configuration failures during lookup. In a standalone script, wrap the check in {1} and call {2} in {3}.
+multi-database.18 Understand consistency
+multi-database.19 Three reads can observe different points in time. Rouga does not translate SQL, join tables across servers or coordinate a distributed transaction. For an atomic update within one database, {1}reserve a single native connection{2}. For cross-system writes, design a separate consistency and recovery strategy.
+multi-database.20 Choose between Rouga and native drivers
+multi-database.21 A single {1} may already cover an application that only uses PostgreSQL. Rouga is useful when your app needs to look up different drivers by name, keep separate settings per deployment and close them together. If you need entity mapping or schema migrations, evaluate an ORM alongside your database requirements.
+configuration.title Configuration
+configuration.desc Name connections in env.rouga, supply URLs or individual fields and control how environment variables and programmatic settings take precedence.
+configuration.1 Give each database a name in {1}. Your application can then call {2} in every environment while each deployment supplies its own connection settings.
+configuration.2 Define a connection
+configuration.3 Create {1} in the directory where you start Node.js. Add it to {2} before entering credentials. For a connection you can try without a server, use the built-in SQLite driver.
+configuration.4 Run this script from the same directory. It prints a row containing {1}.
+configuration.5 The format is {1}. Use {2}two underscores{3} before the field. Names can contain ASCII letters, digits and single underscores between words. Lookups ignore case and trim surrounding whitespace, so {4} and {5} select the same handle.
+configuration.6 Choose a URL or separate fields
+configuration.7 These two entries show different ways to configure a PostgreSQL database. Pick one for your app. Using both names creates two independent pools on first use.
+configuration.8 Supply credentials in the deployment environment. For {1}, set {2}. For {3}, set {4} to the complete URL with percent-encoded credentials. The {5} driver can ignore a separate password when it parses a URL. Quote file values containing spaces or {6}.
+configuration.9 Field
+configuration.10 Value
+configuration.11 An {1}adapter name{2} such as {3}, {4} or {5}. An explicit driver takes priority over the URL scheme.
+configuration.12 A supported connection string. For an HTTPS service, specify its driver too.
+configuration.13 {1} and {2}
+configuration.14 A hostname and an integer port from 1 to 65535.
+configuration.15 {1} and {2}
+configuration.16 Driver credentials. Use {1} for the login field.
+configuration.17 A database name, SQLite path or Oracle service name.
+configuration.18 A JSON object containing driver-specific settings such as pool limits and TLS options.
+configuration.19 Control configuration precedence
+configuration.20 The default registry reads the optional {1} file and applies matching {2} fields on top. It takes this snapshot on the first lookup or call to {3}. Rouga leaves the process environment unchanged.
+configuration.21 An environment field replaces the entire file field. If you override {1} with {2}, the previous {3} setting disappears too. Include all required settings in the replacement.
+configuration.22 An entry in {1} replaces the entire matching connection when combined with other sources. This also replaces its credentials.
+configuration.23 Avoid specifying competing hosts or credentials in a URL, fields and options. Each driver handles overlaps differently.
+configuration.24 Select a configuration source
+configuration.25 Import {1} from {2} to build a separate registry.
+configuration.26 Registry
+configuration.27 Reads from
+configuration.28 Default file plus process environment
+configuration.29 Process environment only
+configuration.30 A required custom file only
+configuration.31 Explicit entries only
+configuration.32 Programmatic {1} can carry values such as a certificate buffer. For TLS, use the settings and trusted certificate authorities required by your provider. See the {2}driver reference{3} for package names and the {4}pooling guide{5} for rotating credentials.
+pooling.title Connection pools
+pooling.desc Reuse driver pools across Node.js requests, set a connection budget, run a transaction on one client and close connections on shutdown.
+pooling.1 Reuse one Rouga registry across requests in a Node.js process. Each connection name gets its own driver pool or client on first use. Two names pointing at the same server can open two pools.
+pooling.2 Open only what you need
+pooling.3 Calling {1} returns a handle. The first query or access to {2} opens the session. If several callers arrive together, they share one opening attempt. After a failed open, a later call can try again. Rouga never replays a failed query.
+pooling.4 With drivers such as {1} and {2}, a pool can exist before it has contacted the server. For a readiness check, run a query on each required database. This checks one connection per name and leaves rarely used databases cold.
+pooling.5 This example assumes {1}three configured SQL databases{2}. Call the function during startup if the service needs all three to accept traffic.
+pooling.6 Set a pool budget
+pooling.7 The native driver controls connection limits. In {1}, set the appropriate option for each name alongside its host and credentials.
+pooling.8 Five processes with one registry each can open up to {1}20 connections per database{2} at these limits. If another name points to the same server, add its budget too. Leave capacity for migrations, monitoring and temporary replicas during deployments.
+pooling.9 Keep a transaction on one connection
+pooling.10 Two calls to {1} can borrow different connections from a pool. For a transaction, check out one native client, execute every statement on it and release it in {2}.
+pooling.11 This read-only example uses a {1}PostgreSQL pool{2}. The driver's {3} borrows a client from the pool returned by Rouga's {4} property.
+pooling.12 A transaction on this client covers only statements sent to it. Running queries across databases with {1} gives no shared transaction or consistent snapshot.
+pooling.13 Shut down gracefully
+pooling.14 Stop accepting new requests and wait for active request handlers.
+pooling.15 Finish native client work and release checked-out connections.
+pooling.16 Call {1} once. In a short script, put this call in {2}.
+pooling.17 Rouga drains active {1} calls before closing their sessions. It cannot track queries made directly on native clients. To close just one pool, use {2}. A new call during a successful close waits and can reopen the session.
+pooling.18 Rotate credentials
+pooling.19 Closing a pool preserves the registry's {1}configuration snapshot{2}. To change credentials, create a fresh registry with {3}, verify connectivity, route new work to it and drain the old registry. Budget for both sets of pools during the switch.
+drivers.title Supported drivers
+drivers.desc Find the npm package, adapter name, SQL parameters and native client support for each of Rouga’s 15 database adapters.
+drivers.1 Rouga supports 15 database adapters in Node.js. Eleven accept SQL through {1}. The other four expose their native SDK through {2}. Install only the packages your app uses.
+drivers.2 Choose a driver
+drivers.3 Set {1} in {2}, or let a database URL select the adapter. An explicit driver takes priority. For example, a PostgreSQL URL normally selects {3}. Set the driver to {4} to use Neon's serverless pool with that URL.
+drivers.4 For a service that uses SQL Server, PostgreSQL and MySQL together, install all three drivers.
+drivers.5 Rouga loads each driver when a name first opens. If a package is missing, {1} identifies what to install.
+drivers.6 Relational databases
+drivers.7 Each driver keeps its own SQL syntax. Pass values separately from the statement, using an array for positional parameters or an object for named parameters.
+drivers.8 Database
+drivers.9 Driver setting
+drivers.10 Package
+drivers.11 Parameters
+drivers.12 {1}PostgreSQL{2}
+drivers.13 {1} with {2}
+drivers.14 {1}MySQL{2}
+drivers.15 {1} with {2}
+drivers.16 {1}SQL Server{2}
+drivers.17 {1} with {2}
+drivers.18 {1} with {2}
+drivers.19 {1} or {2}
+drivers.20 Built-in {1}
+drivers.21 {1} or {2}
+drivers.22 For Oracle, {1} is the service name. Each managed statement uses auto-commit. For SQLite, pass a file path or {2} as the database and run one statement per {3} call. SQLite executes synchronously, so a large query can block the Node.js event loop.
+drivers.23 Cloud SQL and analytics
+drivers.24 Use the PostgreSQL or MySQL adapter when your provider offers a compatible connection string. Choose a dedicated driver when you need the provider's SDK. For HTTPS endpoints, set the driver explicitly.
+drivers.25 Service
+drivers.26 Driver setting
+drivers.27 Package
+drivers.28 Parameters
+drivers.29 {1} with {2}
+drivers.30 Turso / libSQL
+drivers.31 {1} or {2}
+drivers.32 PlanetScale HTTP
+drivers.33 Static SQL only
+drivers.34 {1} with {2}
+drivers.35 {1} or {2}
+drivers.36 {1}Turso{2} accepts a {3} URL and an auth token in {4} or {5}.
+drivers.37 {1}PlanetScale HTTP{2} rejects nonempty parameter sets. Use a MySQL connection for queries with bound values.
+drivers.38 {1}ClickHouse{2} returns query rows as JSON. Use the native client's {3} or {4} methods for writes.
+drivers.39 {1}BigQuery{2} accepts a project ID in {3}. Supply credentials through your Google environment.
+drivers.40 Native clients
+drivers.41 Await {1} to get the SDK client. Calling {2} on these four adapters raises {3}.
+drivers.42 Service
+drivers.43 Driver setting
+drivers.44 Package
+drivers.45 Client method
+drivers.46 Redis automatic reconnection defaults to off. For DynamoDB, set {1} and configure AWS credentials. For Supabase, provide the project URL and an API key in {2} or {3}. To run SQL on Supabase's database, use the {4}PostgreSQL adapter{5} with the database connection string.
+drivers.47 Try a local database
+drivers.48 With {1} installed, this standalone script uses the SQLite adapter without a server or configuration file.
+drivers.49 See {1}configuration{2} for connection fields and the {3}API reference{4} for programmatic registries and native clients.
+sql-server.title SQL Server
+sql-server.desc Connect Microsoft SQL Server to Node.js using Rouga and mssql. Configure encryption and bind named parameters with optional SQL types.
+sql-server.1 Use {1} to connect Node.js to Microsoft SQL Server. Each Rouga name owns a separate {2}, so two SQL Server databases can stay connected at the same time.
+sql-server.2 Configure SQL Server
+sql-server.3 Create {1} in your app's working directory. Replace the host, database and user. Set {2} in the process environment.
+sql-server.4 Set the connection limit under {1} and encryption under {2}. The example allows up to four connections for {3} per Node process.
+sql-server.5 Bind a named parameter
+sql-server.6 Save this as {1} and run {2}. The query prints {3} without creating or reading a table.
+sql-server.7 Write {1} in the SQL and {2} in the object. Rouga calls {3} for each key and returns the first recordset when present. Passing an array raises {4}.
+sql-server.8 Specify a SQL type
+sql-server.9 Use the native pool when a query needs an explicit parameter type, a stored procedure or several recordsets. Await the {1} property before calling {2}.
+sql-server.10 In a long-running service, reuse the pool and close the registry during shutdown after native requests finish.
+sql-server.11 Use a connection string
+sql-server.12 Set {1} instead of individual connection fields for an {2} or {3} URL. The adapter accepts boolean URL options for {4}, {5} and {6}. Other query options raise {7}. Put additional settings in {8}driver options{9}.
+sql-server.13 For an ADO connection string, set {1} explicitly so the adapter can parse the string.
+postgresql.title PostgreSQL
+postgresql.desc Configure a PostgreSQL pool in Rouga with pg. Run a parameterized query and borrow a dedicated client from the native pool.
+postgresql.1 Use the {1} driver to query PostgreSQL from Node.js. Each connection name gets a reusable {2}. Bind values with numbered placeholders such as {3} and {4}.
+postgresql.2 Configure a pool
+postgresql.3 Add these settings to {1} in the directory where you start Node. Replace the example host, user and database. Supply {2} through the process environment.
+postgresql.4 The {1} setting caps this pool at four connections per process. If your host provides a connection string, use {2} in place of the individual address and credential fields. Rouga recognizes both {3} and {4}.
+postgresql.5 Check the connection
+postgresql.6 Save this script as {1} and run {2}. It prints {3} without reading a table. A query like this checks that PostgreSQL can respond, even when the pool opens connections lazily.
+postgresql.7 For a {1}, Rouga returns the array of rows directly. Pass an array of values in placeholder order. An object such as {2} raises {3}.
+postgresql.8 Use a dedicated client
+postgresql.9 Await the {1} property to get the native pool. Then call the pool's {2} method to reserve a single client. Use that client for all statements in a transaction.
+postgresql.10 Release the client after each use. In a server, keep the pool between requests and call {1} once during shutdown. See the {2}API reference{3} for connection lifecycle details.
+mysql.title MySQL
+mysql.desc Set a MySQL connection limit with Rouga and mysql2, bind positional parameters and read column metadata from the native promise pool.
+mysql.1 Use {1} to query MySQL from Node.js. Rouga opens a promise-based pool for each name and binds an array of values to {2} placeholders.
+mysql.2 Set the connection limit
+mysql.3 Put these settings in {1} in your app's working directory. Replace the host, database and user, then supply {2} through the process environment.
+mysql.4 {1} sets the maximum size of the {2} pool in this process. You can also supply a {3} connection string as {4} instead of separate address and credential fields.
+mysql.5 Bind values in order
+mysql.6 Save this as {1} and run {2}. Both inputs pass through the driver as parameters. The query uses no tables and prints {3}.
+mysql.7 The adapter calls {1} for a nonempty parameter array and {2} for SQL without values. Pass one value per placeholder. A named parameter object raises {3}.
+mysql.8 Read column metadata
+mysql.9 For a {1}, {2} returns the rows. Await {3} to get the native pool when you need MySQL's column metadata as well.
+mysql.10 In an API server, keep the pool open between requests. For a transaction, call {1}, use that connection for the whole transaction and release it in {2}. Finish native operations before closing the registry.
+mysql.11 If you use the {1} package, choose the {2}MariaDB adapter{3} instead. It also accepts {4} placeholders.
+api.title API reference
+api.desc Use the Rouga API in JavaScript and TypeScript. Create registries, query by name, access native clients and register custom adapters.
+api.1 The {1} package exports a callable registry. Look up a connection by name, run a parameterized query with {2} or await {3} to get the driver's own pool or client.
+api.2 Import Rouga
+api.3 For CommonJS use {1}. The default ESM import, the named {2} export and the CommonJS entry share a registry within the same package instance.
+api.4 Registry
+api.5 Call
+api.6 Result
+api.7 A cached connection handle. Lookup resolves the driver and can throw synchronously for invalid names or configuration.
+api.8 An array of normalized names. This reads configuration without opening clients.
+api.9 An independent registry with its own configuration and handles.
+api.10 Attempts to close every current handle. Rejects with an {1} if any close fails.
+api.11 {1} accepts {2}, {3}, {4} and {5}. Each entry in {6} can be a URL string or a {7} object. See {8}configuration precedence{9} before mixing sources.
+api.12 Connection handle
+api.13 sql(text, params?)
+api.14 Pass a nonempty SQL string and the driver's parameter format. Bind user values separately. Keep connection names, table names and column names under application control.
+api.15 Driver
+api.16 Parameters
+api.17 {1}PostgreSQL{2}
+api.18 {1}MySQL{2}
+api.19 {1}SQL Server{2}
+api.20 These reads return arrays of rows. Write results vary by driver. Check the {1}adapter list{2} for clients that only support native access.
+api.21 connect
+api.22 {1} resolves to the native client. The property is a promise. For a PostgreSQL pool, call {2} on that returned pool when you need a dedicated connection for a transaction.
+api.23 close()
+api.24 {1} waits for active managed queries and closes this handle's session. The next query can reopen it. Finish work on native clients yourself before calling {2}. See {3}pooling and shutdown{4}.
+api.25 Set the client type on the lookup and the result type on {1}. Both default to {2}. These types describe your expectations and provide no runtime validation.
+api.26 Configuration helpers
+api.27 {1} parses environment file text. Overrides default to an empty object.
+api.28 {1} reads a file. The defaults are {2} and {3}.
+api.29 Both helpers return configuration objects keyed by normalized name. They can contain secrets. Use {1} when you only need to list connections.
+api.30 Custom adapters
+api.31 Register a factory in application code. It receives the connection configuration and an optional-driver loader. A factory returns a session, directly or through a promise. This example wraps a client that implements {1} and {2}.
+api.32 Only {1} is required. Omit {2} for a native-only client. If you use the loader, supply a package name from trusted application code. See {3}troubleshooting{4} for {5} codes and driver failures.
+benchmarks.title Benchmarks
+benchmarks.desc Compare Rouga with direct driver calls across three SQL databases and with ORMs on PostgreSQL. Inspect the measurements and reproduce the tests.
+benchmarks.1 How much time does named routing add to a query? We tested a {1}specific Rouga source build{2} with live databases. The following results apply to that build and test setup. The published 0.2.2 release is a separate comparison entry.
+benchmarks.2 Three databases in parallel
+benchmarks.3 The benchmark ran 90,000 timed reads in five fresh Node.js 24.9 processes on Windows. Each batch fetched one indexed row per database from Linux containers. The two paths used the same warm pools, parameters and SQL. Each number is the median of five process measurements in milliseconds.
+benchmarks.4 Target
+benchmarks.5 Driver p50
+benchmarks.6 Rouga p50
+benchmarks.7 Driver p95
+benchmarks.8 Rouga p95
+benchmarks.9 SQL Server 2022
+benchmarks.10 MySQL 8.4
+benchmarks.11 PostgreSQL 17
+benchmarks.12 All three
+benchmarks.13 The difference in median batch time was 5 microseconds. Individual runs ranged from −0.99% to +1.21%. These timings exclude connection setup and depend on scheduling, network latency and database load.
+benchmarks.14 {1}Inspect the five run summaries{2}
+benchmarks.15 PostgreSQL and ORMs
+benchmarks.16 We measured raw SQL on PostgreSQL 17.12 over loopback using Node.js 26.15.1 on a Ryzen 5 7600. Each implementation ran in 12 fresh processes with one pooled connection. The first row includes module imports, connection setup and a parameterized query. Heap is the change in live JavaScript memory after warm-up and garbage collection.
+benchmarks.17 Implementation
+benchmarks.18 First row (ms)
+benchmarks.19 Warm p50 (µs)
+benchmarks.20 Heap (MiB)
+benchmarks.21 Direct pg
+benchmarks.22 Rouga source build
+benchmarks.23 Rouga 0.2.2 on npm
+benchmarks.24 Drizzle 0.45.4
+benchmarks.25 TypeORM 1.1.4
+benchmarks.26 Sequelize 6.37.8
+benchmarks.27 The comparison covers raw queries. Model hydration, relationships and migrations are outside its scope. In the separate four-connection tests, the difference in throughput between Rouga builds changed direction between runs.
+benchmarks.28 Run the benchmarks
+benchmarks.29 Use a disposable test environment and review the {1}Docker Compose setup and license notes{2} before starting SQL Server. From the repository root, run the following commands. The last command removes the test containers and their volumes.
+benchmarks.30 For startup, memory, package size and concurrency results, see the {1}PostgreSQL test instructions and data{2}.
+troubleshooting.title Troubleshooting
+troubleshooting.desc Diagnose Rouga errors in Node.js, test one connection, check configuration sources and find out why a query fails or a process stays open.
+troubleshooting.1 Start with the connection name, then check the driver and finally the server. Rouga reports configuration and usage errors through {1}. Native driver failures carry the driver's own error details.
+troubleshooting.2 Check a connection
+troubleshooting.3 For a PostgreSQL connection named {1}, run this as a standalone script from the directory containing {2}. The first check lists configured names without opening a database. The query then tests a round trip.
+troubleshooting.4 Inspect driver details privately. Raw errors, configuration objects and connection URLs may contain credentials.
+troubleshooting.5 Resolve an error code
+troubleshooting.6 Code
+troubleshooting.7 What to check
+troubleshooting.8 Use ASCII letters, digits and single internal underscores. Replace {1} with {2}.
+troubleshooting.9 Check {1} and the process working directory. Define {2} or {3} for a name like {4}.
+troubleshooting.10 Check the file path, field names, port range and JSON in {1}. Review overrides for every configured name.
+troubleshooting.11 Use a {1}supported driver{2} or register an adapter. Set {3} explicitly for HTTPS endpoints.
+troubleshooting.12 Install the optional driver package in your application and include it in the deployed dependencies.
+troubleshooting.13 Use an array for positional parameters or an object for named ones. See {1}parameter examples{2}.
+troubleshooting.14 Check for empty SQL, null characters or multiple statements in a SQLite call. For a native-only adapter use {1}.
+troubleshooting.15 Why is my configuration missing?
+troubleshooting.16 The default file is {1} in the working directory. A missing default file is allowed for environment-only deployments. A custom path must be readable. Check the two underscores before the field name and use {2} for login credentials.
+troubleshooting.17 If you passed {1} alone to {2}, the registry uses only those entries. An existing registry also keeps the settings it loaded on first use. See {3}configuration sources{4}.
+troubleshooting.18 Why does connect work but the query fail?
+troubleshooting.19 A lazy pool can return before the first network request. Test the connection from the same runtime as your service. Verify the host, port, credentials, database permissions and trusted certificate chain. Check that an environment override for {1} includes any required TLS settings.
+troubleshooting.20 If you see {1}, remove the parentheses from Rouga's promise property.
+troubleshooting.21 Why is the process still running?
+troubleshooting.22 Check for unfinished queries, checked-out clients and extra registries. Release any borrowed connections, then await {1} on each registry. An {2} from shutdown contains individual failures in {3}. See {4}pooling and shutdown{5}.
+troubleshooting.23 Report a reproducible problem
+troubleshooting.24 {1}Open a setup report{2} with the Node.js, Rouga and driver versions, a minimal example and the observed error code. Replace hostnames, credentials, connection URLs and private data with placeholders.

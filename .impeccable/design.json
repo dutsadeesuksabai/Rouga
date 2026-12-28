@@ -229,9 +229,9 @@
         "purpose": "Fade flecks after a pointer moves or taps."
       },
       {
-        "name": "can",
-        "value": "shake 5.4s ease-in-out infinite",
-        "purpose": "Shake the spray can."
+        "name": "stamp",
+        "value": "stamp .64s cubic-bezier(.25,.7,.15,1)",
+        "purpose": "Emphasize the wordmark as paint accelerates on hover."
       },
       {
         "name": "tag",
@@ -362,7 +362,7 @@
   ],
   "narrative": {
     "northStar": "Screen-printed graffiti",
-    "overview": "The Quickstart pairs a copyable demo command with the Rouga wordmark. Paint flows around the lettering in three sweeping strokes. A crown, halftone dots, drips and a spray can complete the print.\n\nGuides carry the same flecked paper and mint underline into a quieter layout. Readers can scan the headings and copy code without following the animation.",
+    "overview": "The Quickstart pairs a copyable demo command with the Rouga wordmark. Paint flows around the lettering in three sweeping strokes. A crown, halftone dots and drips complete the print.\n\nGuides carry the same flecked paper and mint underline into a quieter layout. Readers can scan the headings and copy code without following the animation.",
     "keyCharacteristics": [
       "Slanted uppercase titles on warm paper",
       "Pink and mint marker strokes",

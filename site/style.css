@@ -94,11 +94,19 @@ details[open] summary .lucide { transform: rotate(90deg) }
 details > * + * { margin-top: 12px }
 .network { position: relative; width: 107%; margin-left: -3.5%; user-select: none }
 .map { display: block; width: 100%; overflow: visible }
-.can, .sparks use, .tag { transform-box: fill-box; transform-origin: center }
-.can { animation: shake 5.4s ease-in-out infinite }
+.sparks use, .tag { transform-box: fill-box; transform-origin: center }
 .sparks use { animation: twinkle 3.5s ease-in-out infinite }
 .sparks use:nth-child(even) { animation-delay: -1.7s }
 .tag { animation: lift 5.4s ease-in-out infinite }
+.flow { pointer-events: none }
+.boost .flow > :first-child { opacity: 0 !important }
+.boost .tag { animation: stamp .64s cubic-bezier(.25,.7,.15,1) }
+@keyframes stamp {
+  from { transform: scale(1) }
+  26% { transform: translateY(-4px) rotate(-1deg) scale(1.04) }
+  70% { transform: rotate(.6deg) scale(.99) }
+  to { transform: scale(1) }
+}
 .mist use { animation: disperse .6s ease-out both }
 @keyframes disperse {
   from { opacity: 1; translate: 0 0; scale: .97 }
@@ -112,12 +120,6 @@ details > * + * { margin-top: 12px }
   100% { clip-path: polygon(-50% -10%,165% -10%,112% 110%,-80% 110%); transform: rotate(0) scale(1) }
 }
 @keyframes lift { 50% { transform: translateY(-5px) rotate(-.75deg) } }
-@keyframes shake {
-  0%, 100% { transform: translateY(-4px) rotate(0) }
-  42% { transform: translateY(5px) rotate(4deg) }
-  51%, 58% { transform: translateY(-4px) rotate(-5deg) }
-  55%, 62% { transform: translateY(2px) rotate(1deg) }
-}
 @keyframes twinkle { 55% { transform: rotate(14deg) scale(.52); opacity: .7 } }
 .motion-controls { position: absolute; bottom: 1%; right: 1.5%; display: flex; gap: 7px }
 .motion-controls button { width: 36px; height: 36px; border-radius: 50%; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink) }

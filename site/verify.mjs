@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
+import { languages } from './localize.mjs'
 
 const origin = 'https://rouga.app'
 const root = import.meta.dirname
@@ -9,9 +10,11 @@ const read = path => readFileSync(dist + path, 'utf8')
 const files = new Set(readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter(item => item.isFile())
   .map(item => '/' + relative(dist, join(item.parentPath, item.name)).split(sep).join('/')))
-const routes = readdirSync(root + '/content')
+const paths = readdirSync(root + '/content')
   .filter(name => name.endsWith('.md'))
   .map(name => name === 'quickstart.md' ? '/' : '/' + name.slice(0, -3) + '/')
+const locales = Object.keys(languages).map(lang => ({ lang, prefix: lang === 'en' ? '' : '/' + lang }))
+const routes = locales.flatMap(({ prefix }) => paths.map(path => prefix + path))
 
 const sitemap = read('/sitemap.xml')
 const locations = [...sitemap.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map(match => match[1])
@@ -33,6 +36,7 @@ function tags(html, name) {
 
 const titles = new Set()
 const documents = new Map()
+const snippets = html => [...html.matchAll(/<pre[^>]*><code>([\s\S]*?)<\/code><\/pre>/g)].map(m => m[1])
 for (const route of [...routes, '/404.html']) {
   const file = route.endsWith('/') ? route + 'index.html' : route
   const html = read(file)
@@ -54,9 +58,35 @@ for (const route of [...routes, '/404.html']) {
   const blocks = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
   assert.ok(blocks.length, `Missing JSON-LD on ${route}`)
   for (const [, source] of blocks) JSON.parse(source)
-  const markdown = '/' + (route === '/' ? 'quickstart' : route.slice(1, -1)) + '.md'
-  assert.ok(index.includes(origin + markdown), `Missing ${markdown} in llms.txt`)
-  assert.ok(full.includes(read(markdown).trim()), `Missing ${markdown} in llms-full.txt`)
+  const { lang, prefix } = locales.find(l => l.prefix && route.startsWith(l.prefix + '/')) ?? locales[0]
+  const path = route.slice(prefix.length)
+  assert.equal(tags(html, 'html')[0].lang, lang)
+  assert.deepEqual(snippets(html), snippets(read(path + 'index.html')), `Changed code on ${route}`)
+  assert.doesNotMatch(html, /\{\d+\}/, `Unresolved translation placeholder on ${route}`)
+  const languageLinks = tags(html, 'a').filter(tag => tag.hreflang)
+  assert.deepEqual(languageLinks.map(tag => tag.href), locales.map(alt => alt.prefix + path),
+    `The language menu must preserve the current page on ${route}`)
+  const alternates = tags(html, 'link').filter(tag => tag.hreflang)
+  assert.equal(alternates.find(tag => tag.hreflang === 'x-default')?.href, origin + path)
+  for (const alt of locales) {
+    assert.equal(alternates.find(tag => tag.hreflang === alt.lang)?.href, origin + alt.prefix + path)
+  }
+  const markdown = prefix + '/' + (path === '/' ? 'quickstart' : path.slice(1, -1)) + '.md'
+  if (!prefix) assert.ok(index.includes(origin + markdown), `Missing ${markdown} in llms.txt`)
+  assert.ok(read(prefix + '/llms-full.txt').includes(read(markdown).trim()), `Missing ${markdown} in llms-full.txt`)
+}
+
+const englishSearch = JSON.parse(read('/search.json'))
+for (const { prefix } of locales) {
+  const search = JSON.parse(read(prefix + '/search.json'))
+  assert.deepEqual(search.map(entry => entry.url), englishSearch.map(entry => prefix + entry.url),
+    `Search targets must match the original sections in ${prefix}/search.json`)
+  for (const { url, title, chapter } of search) {
+    const [path, section] = url.split('#')
+    const doc = documents.get(path + 'index.html')
+    assert.ok(title && chapter && doc && (!section || doc.ids.has(section)), `Invalid search result ${url}`)
+  }
+  assert.ok(index.includes(origin + prefix + '/llms-full.txt'), `Missing ${prefix}/llms-full.txt in llms.txt`)
 }
 
 for (const [file, { elements }] of documents) {

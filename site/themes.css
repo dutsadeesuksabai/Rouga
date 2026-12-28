@@ -1,0 +1,123 @@
+/* Keep the printed mark bright on either paper tone. */
+:root { color-scheme: light }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #151522;
+  --ink: #fffaf0;
+  --text: #e2e3eb;
+  --muted: #b2b5c6;
+  --teal: #71e4d2;
+  --indigo: #cacaf8;
+  --line: #424357;
+  --wash: #272737;
+}
+[data-theme="dark"] :is(header, .step) { border-color: #55566c }
+[data-theme="dark"] .search { background: #212131; border-color: #636579 }
+[data-theme="dark"] .search:hover { background: #343449 }
+[data-theme="dark"] .hero h1, [data-theme="dark"] footer { color: var(--ink) }
+[data-theme="dark"] .hero h1 path:last-child { fill: var(--paper) }
+[data-theme="dark"] .step h2::before { color: #141422 }
+[data-theme="dark"] .snippet { background: #0b0c16; border: 1px solid #414356 }
+[data-theme="dark"] .packages .command { background: #232437; border-color: #57596f }
+[data-theme="dark"] .chapters a[aria-current] { background: #204444; color: #b2fbef }
+[data-theme="dark"] article h1 + p { color: #d1d2e1 }
+[data-theme="dark"] .map .sparks { fill: #f9f8f2 }
+[data-theme="dark"] .motion-controls button:enabled:hover { color: #121422 }
+[data-theme="dark"] .notice:not(:empty), [data-theme="dark"] ::selection { color: #19182a }
+[data-theme="dark"] .skip { background: #151522 }
+[data-theme="dark"] :focus-visible { outline-color: var(--mint) }
+[data-theme="dark"] .copy { border: 0 }
+dialog { background: var(--paper) }
+
+.preferences { display: flex; align-items: center; gap: 5px }
+.picker { margin: 0; position: relative; color: var(--ink) }
+.picker summary {
+  display: flex; gap: 5px; padding: 2px 7px; min-height: 40px; min-width: 38px;
+  color: inherit; font: 650 .84rem "Public Sans", system-ui, sans-serif; border-radius: 5px;
+}
+.picker summary .lucide { height: 20px; width: 20px }
+.picker[open] summary .lucide { transform: none }
+.picker summary .lucide-chevron-down { height: 14px; width: 14px }
+.picker[open] summary .lucide-chevron-down { transform: rotate(180deg) }
+.picker[open] summary, .picker summary:hover { background: var(--wash) }
+[data-theme="dark"] .themes .lucide-sun, :root:not([data-theme="dark"]) .themes .lucide-moon { display: none }
+.picker > :is(nav,div) {
+  display: grid; margin: 0; position: absolute; z-index: 6; top: calc(100% + 7px); right: 0;
+  width: max-content; min-width: 165px; max-width: 85vw; max-height: min(65dvh, 495px); overflow: auto;
+  padding: 6px; border: 1.5px solid var(--ink); border-radius: 7px; background: var(--paper);
+  box-shadow: 0 8px 22px #0a0a231f;
+}
+.picker :is(a,button) { display: flex; align-items: center; justify-content: start; padding: 8px 12px; gap: 10px; font-size: .9rem; font-weight: 530; border-radius: 4px; min-height: 42px }
+.picker :is(a,button):is(:hover,:focus-visible) { background: var(--wash) }
+.picker :is(a,button):is([aria-current],[aria-pressed="true"]) { color: var(--teal); font-weight: 720 }
+.picker .lucide-check { visibility: hidden; width: 17px; margin-left: auto }
+.picker :is([aria-current],[aria-pressed="true"]) .lucide-check { visibility: visible }
+.bar { gap: clamp(12px, 1.4vw, 22px) }
+.bar .brand { margin-right: 0; white-space: nowrap }
+.bar .search { flex-shrink: 0; min-width: 0 }
+.bar .tabs { gap: clamp(14px, 1.75vw, 26px) }
+.bar .search kbd { margin-left: 14px }
+.picker > nav { min-width: 210px }
+
+html:not(:lang(en)) .hero h1 { font-size: min(5.15vw, 4.4rem); max-width: 89%; overflow-wrap: anywhere }
+html:is(:lang(zh),:lang(ja),:lang(ko),:lang(th),:lang(ru)) :is(h1,.step h2,.brand span) {
+  font-family: "Public Sans", system-ui, sans-serif; font-weight: 930; line-height: 1.2;
+}
+html:is(:lang(ja),:lang(ko),:lang(th),:lang(ru)) .step h2 { font-size: clamp(1.45rem,2.1vw,2.05rem) }
+html:not(:lang(en)) :is(.chapters,.outline,.pager) { overflow-wrap: anywhere }
+html:not(:lang(en)) .step h2::before { font-family: Anton, Impact, sans-serif; font-weight: 400 }
+html:is(:lang(th),:lang(ru)) .hero h1 { font-size: min(4.1vw,3.55rem) }
+html:lang(ru) .brand span { display: none }
+html:lang(ru) article h1 { font-size: clamp(1.72rem, 6.5vw, 2.6rem); text-transform: none }
+html:lang(ru) .hero h1 { font-size: min(3.3vw, 2.8rem) }
+html:lang(fr) .hero h1 { font-size: min(4.35vw, 3.75rem) }
+html:lang(th) :is(.hero h1, h2, .brand span) { line-height: 1.42 }
+html:lang(th) .hero h1::after { top: 3% }
+html:lang(th) .hero h1 svg { top: 87% }
+.hero h1::after { pointer-events: none }
+.hero small, .packages small { text-wrap: pretty }
+
+@media (max-width: 1410px) {
+  html:not(:lang(en)) .bar .search :is(span,kbd) { display: none }
+  html:not(:lang(en)) .bar .search { padding: 10px }
+  html:lang(ja) .bar .brand span { display: none }
+}
+@media (max-width: 1240px) {
+  .bar .search :is(span,kbd) { display: none }
+  .bar .search { padding: 10px }
+  html:not(:lang(en)) .repo { display: none }
+}
+@media (max-width: 1110px) {
+  .bar .repo { display: none }
+  html:not(:lang(en)) .bar .tabs { display: none }
+  html:not(:lang(en)) .menu { display: flex; min-width: 36px; height: 40px }
+}
+@media (max-width: 940px) {
+  .bar .search :is(span,kbd) { display: block }
+  .bar .brand { gap: 9px }
+}
+@media (max-width: 760px) {
+  html:not(:lang(en)) .hero h1 { font-size: min(10vw, 3.9rem) }
+  html:lang(th) .hero h1 { font-size: min(8.7vw, 3.4rem) }
+  html:lang(ru) .hero h1 { font-size: min(7.4vw, 3.3rem) }
+  .bar { gap: 8px }
+  .bar .search :is(span,kbd) { display: none }
+  .bar .search { padding: 8px; border: 0; background: none }
+  .languages .lucide-chevron-down { display: none }
+  .preferences { gap: 2px }
+  .picker summary { padding: 0 6px }
+  .picker > nav { right: -42px }
+  .bar .menu { width: 30px }
+  .step h2 { max-width: 96% }
+  .languages a { min-height: 44px }
+}
+@media (max-width: 470px) {
+  .bar.wrap { width: 94% }
+  .bar .brand img { width: 74px }
+  .bar .brand span { font-size: 1rem }
+  html:not(:lang(en)) .brand span { display: none }
+}
+@media (max-width: 355px) {
+  .bar .brand span, .languages summary span { display: none }
+  .bar { gap: 4px }
+}

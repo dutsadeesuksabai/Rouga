@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-English static documentation generated as HTML, CSS and JavaScript, hosted on Cloudflare Pages from sources maintained in the Rouga GitHub repository. The intended domain is rouga.app.
+Static documentation generated as HTML, CSS and JavaScript, hosted on Cloudflare Pages from sources maintained in the Rouga GitHub repository. The intended domain is rouga.app.
 
 ## Users
 
@@ -32,7 +32,7 @@ Keep site dependencies and deployment independent from npm consumers. Mark synth
 
 ## Brand Commitments
 
-Preserve Rouga's supplied wordmark and R icon. Use English for public documentation.
+Preserve Rouga's supplied wordmark and R icon. English is the default for public documentation. Keep commands, SQL and section links consistent when readers change languages.
 
 ## Evidence on Hand
 

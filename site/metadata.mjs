@@ -53,12 +53,12 @@ const website = {
 const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;')
 
-export function head(page) {
+export function head(page, { pages, lang, t, prefix }, editions) {
   const url = origin + page.path
-  const title = page.path === '/'
-    ? 'Rouga Quickstart | Multiple databases in Node.js'
-    : `${page.title} | Rouga documentation`
-  const trail = page.path === '/' ? [page] : [pages[0], page]
+  const title = page.slug === 'quickstart'
+    ? `Rouga ${page.title} | ${t.tagline}`
+    : `${page.title} | ${t.about}`
+  const trail = page.slug === 'quickstart' ? [page] : [pages[0], page]
   const breadcrumb = {
     '@type': 'BreadcrumbList',
     '@id': `${url}#breadcrumb`,
@@ -66,25 +66,28 @@ export function head(page) {
       '@type': 'ListItem', position: index + 1, name: title, item: origin + path,
     })),
   }
+  const site = { ...website, inLanguage: lang, name: t.about, url: origin + prefix + '/', '@id': origin + prefix + '/#website' }
   const article = {
     '@type': 'TechArticle',
     '@id': `${url}#article`,
     headline: page.title,
     description: page.description,
-    inLanguage: 'en',
+    inLanguage: lang,
     url,
     image: `${origin}/social.png`,
-    isPartOf: { '@id': website['@id'] },
+    isPartOf: { '@id': site['@id'] },
     about: { '@id': project['@id'] },
     mainEntityOfPage: { '@type': 'WebPage', '@id': url, breadcrumb: { '@id': breadcrumb['@id'] } },
   }
-  const data = { '@context': 'https://schema.org', '@graph': [website, project, breadcrumb, article] }
+  const data = { '@context': 'https://schema.org', '@graph': [site, project, breadcrumb, article] }
   return `<title>${escape(title)}</title>
 <meta name="description" content="${escape(page.description)}">
 <link rel="canonical" href="${escape(url)}">
-<link rel="alternate" type="text/markdown" href="${origin}/${escape(page.slug)}.md">
+<link rel="alternate" type="text/markdown" href="${origin}${prefix}/${page.slug}.md">
+${[...editions, { lang: 'x-default', prefix: '' }].map(alt =>
+  `<link rel="alternate" hreflang="${alt.lang}" href="${origin}${alt.prefix}${page.path.slice(prefix.length)}">`).join('\n')}
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="${website.name}">
+<meta property="og:site_name" content="${escape(site.name)}">
 <meta property="og:title" content="${escape(title)}">
 <meta property="og:description" content="${escape(page.description)}">
 <meta property="og:url" content="${escape(url)}">
@@ -96,38 +99,44 @@ export function head(page) {
 <script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`
 }
 
-function markdown(page, source) {
+function markdown(page, source, about) {
   const url = origin + page.path
   const body = source.trim().replace(/\]\(((?:\.\.?\/|\/|#)[^\s)]*)\)/g, (_, href) =>
     `](${new URL(href, url).href})`)
-  return `# ${page.title}\n\n[Rouga documentation](${url})\n\n${body}\n`
+  return `# ${page.title}\n\n[${about}](${url})\n\n${body}\n`
 }
 
-export function emitMetadata(content) {
+export function emitMetadata(editions) {
   const files = {}
   files['robots.txt'] = `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`
   files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map(({ path }) => `  <url><loc>${origin}${path}</loc></url>`).join('\n')}
+${editions.flatMap(({ pages }) => pages.map(({ path }) => `  <url><loc>${origin}${path}</loc></url>`)).join('\n')}
 </urlset>\n`
 
   const index = ['# Rouga', '', `> ${project.description}`, '',
     'Rouga keeps each driver’s parameter syntax. It does not translate SQL or coordinate transactions across databases.']
-  let group
-  for (const page of pages) {
-    if (page.group !== group) {
-      group = page.group
-      index.push('', `## ${group}`, '')
+  for (const { pages, prefix, t, content } of editions) {
+    const full = []
+    let group
+    for (const page of pages) {
+      if (prefix === '') {
+        if (page.group !== group) {
+          group = page.group
+          index.push('', `## ${group}`, '')
+        }
+        index.push(`- [${page.title}](${origin}/${page.slug}.md): ${page.description}`)
+      }
+      const md = markdown(page, content[page.slug], t.about)
+      files[`${prefix}/${page.slug}.md`] = md
+      full.push(md)
     }
-    index.push(`- [${page.title}](${origin}/${page.slug}.md): ${page.description}`)
-    files[`${page.slug}.md`] = markdown(page, content[page.slug])
+    files[`${prefix}/llms-full.txt`] = full.join('\n---\n\n')
   }
-  index.push('', '## Project', '',
-    `- [Complete documentation](${origin}/llms-full.txt)`,
-    `- [HTML documentation](${origin}/)`,
-    `- [Source code](${repository})`,
-    `- [npm package](${project.sameAs})`, '')
+  index.push('', '## Documentation by language', '',
+    ...editions.map(({ lang, prefix, t }) => `- [${t.about} (${lang})](${origin}${prefix}/llms-full.txt)`),
+    '', '## Project', '', `- [HTML documentation](${origin}/)`,
+    `- [Source code](${repository})`, `- [npm package](${project.sameAs})`, '')
   files['llms.txt'] = index.join('\n')
-  files['llms-full.txt'] = pages.map(({ slug }) => files[`${slug}.md`]).join('\n---\n\n')
   return files
 }
