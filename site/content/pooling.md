@@ -93,7 +93,7 @@ Each `.sql()`, entire `.transaction()` or `.withClient()` callback takes one slo
 
 ## Bound the queue
 
-In Rouga 0.3.1, `maxQueue` and `queueTimeoutMs` are optional. By default the queue has no size limit or timeout. Configure them per registry or override them per name.
+In Rouga 1.0.0, `maxQueue` and `queueTimeoutMs` are optional. By default the queue has no size limit or timeout. Configure them per registry or override them per name.
 
 With the settings above, each name can have 20 waiting jobs. The next job fails with `ERR_ROUGA_QUEUE_FULL`. After 500 ms in the queue, a waiting job fails with `ERR_ROUGA_QUEUE_TIMEOUT`. Neither rejected job reaches the driver. Running queries and transactions continue.
 

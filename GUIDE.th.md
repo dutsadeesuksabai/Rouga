@@ -86,7 +86,7 @@ const result = await pool.request().input('id', id).query('SELECT * FROM Test WH
 - `SELECT` คืนแถวข้อมูล ผลของคำสั่งเขียนขึ้นอยู่กับไดรเวอร์ ใช้ `.transaction()` เมื่อต้องการให้คำสั่งทั้งชุดอยู่บน connection เดียวกัน
 - SQLite ใช้ `node:sqlite` แบบ synchronous จึงอาจบล็อก event loop เมื่อรันงานใหญ่ ใช้ SQL หนึ่งคำสั่งต่อครั้ง หรือใช้ `exec` ของ client กับสคริปต์ที่เชื่อถือได้
 
-## Transaction และการจำกัดงานพร้อมกันใน 0.3.1
+## Transaction และการจำกัดงานพร้อมกัน
 
 ใช้ `.transaction()` กับ PostgreSQL, Neon, MySQL, MariaDB, SQL Server และ SQLite ได้ ตัวอย่าง PostgreSQL นี้สมมติว่า `stock.sku` ไม่ซ้ำกันและผู้ใช้มีสิทธิ์เขียน หากบันทึกการจองไม่สำเร็จ สต็อกจะกลับมาเท่าเดิม
 
@@ -124,6 +124,43 @@ ROUGA_BILLING__MAX_CONCURRENCY=4
 ตัวอย่างนี้ให้ CRM รอในคิวได้อีก 20 งาน หากคิวเต็ม งานถัดไปจะได้รับ `ERR_ROUGA_QUEUE_FULL` ทันที หากรอครบ 500 มิลลิวินาที จะได้รับ `ERR_ROUGA_QUEUE_TIMEOUT` ทั้งสองกรณี Rouga จะนำงานออกโดยไม่ส่ง SQL ให้ไดรเวอร์ งานและ transaction ที่เริ่มไปแล้วจะทำต่อจนจบ
 
 ตั้งในโค้ดได้ด้วย `createRouga({ maxConcurrency: 2, maxQueue: 20, queueTimeoutMs: 500 })` หรือระบุแยกต่อชื่อ หากไม่ตั้งจะไม่จำกัดคิวหรือเวลารอ ใช้ `maxQueue: 0` เพื่อปฏิเสธทันทีเมื่อไม่มีช่องว่าง และตั้ง `queueTimeoutMs` ได้ตั้งแต่ 1 ถึง 2,147,483,647 มิลลิวินาที ค่านี้ใช้กับเวลารอคิวของ Rouga เท่านั้น
+
+## เลือกฐานข้อมูลตามลูกค้าและแยกงานอ่านเขียนใน 1.0
+
+ตรวจเวอร์ชันที่ติดตั้งด้วย `npm ls rouga` ตัวอย่างนี้ใช้ `pg` กับ PostgreSQL สามปลายทาง ให้ส่ง URL ที่มีข้อมูลเข้าสู่ระบบผ่านตัวแปรสภาพแวดล้อม และกำหนดฐานสำรองเฉพาะเมื่อระบบรองรับการเขียนที่ปลายทางนั้นอย่างปลอดภัย
+
+```dotenv
+ROUGA_MAIN__URL=postgresql://primary.example.com/customers
+ROUGA_MAIN__CIRCUIT='{"failureThreshold":3,"resetTimeoutMs":30000}'
+ROUGA_BACKUP__URL=postgresql://standby.example.com/customers
+ROUGA_REPLICA__URL=postgresql://reader.example.com/customers
+ROUGA_CRM__PRIMARY=MAIN
+ROUGA_CRM__FAILOVER=BACKUP
+ROUGA_CRM__READ_REPLICAS=REPLICA
+ROUGA_CRM__PROBE_TIMEOUT_MS=1000
+ROUGA_CRM__TENANTS=company_001,company_002
+```
+
+```js
+import rouga from 'rouga'
+
+try {
+  const crm = rouga.tenant('company_001')
+  const rows = await crm.read('SELECT name FROM customers WHERE id = $1', [42])
+  console.log(rows, await crm.health(), rouga('MAIN').stats())
+} finally {
+  await rouga.closeAll()
+}
+```
+
+- ตรวจสิทธิ์ลูกค้าในแอปก่อนเรียก `.tenant(id)` ชื่อต้องตรงทุกตัวอักษร หากไม่พบจะได้ `ERR_ROUGA_TENANT` การใช้ฐานเดียวกันหลายรายยังต้องแยกสิทธิ์เข้าถึงข้อมูลในแอปหรือฐานข้อมูล
+- `.read()` สลับระหว่างฐานอ่านที่พร้อม หากไม่มีจะใช้เส้นทางเขียน เลือกใช้เฉพาะเมื่อยอมรับข้อมูลล่าช้าได้ ส่วน `.sql()`, `.write()` และ `.transaction()` ใช้ฝั่งเขียนเสมอ
+- เมื่อตั้ง `FAILOVER` ระบบจะตรวจความพร้อมก่อนส่งงาน ไม่มีการส่งคำสั่งหรือเรียก callback ซ้ำ หากฐานหลักงานเต็มจะรอคิวตามค่าที่ตั้งไว้ ระบบของคุณยังต้องจัดการการทำสำเนาและเลือกฐานหลักที่เขียนได้
+- `await rouga.health()` ตรวจทุกชื่อพร้อมกัน ระยะรอปกติ 5 วินาที การหมดเวลาไม่ยกเลิกงานของไดรเวอร์ ส่วน `rouga.stats()` แสดงจำนวนงานและคิวโดยไม่เปิดการเชื่อมต่อ
+- ตัวอย่างนี้พักการส่งงานไปยัง MAIN เมื่อการเชื่อมต่อล้มเหลวครบ 3 ครั้งตามเกณฑ์ แล้วลองอีก 1 งานเมื่อครบ 30 วินาที ปิดเฉพาะเส้นทางด้วย `crm.close()` หรือปิดพูลทั้งหมดด้วย `rouga.closeAll()`
+- แอปที่ใช้ OpenTelemetry ส่ง tracer เข้า `createRouga({ tracer })` ได้โดยตรง Rouga ไม่บันทึก SQL ค่าพารามิเตอร์ หรือรหัสลูกค้าลงใน span
+
+ดู[คู่มือการเลือกเส้นทาง](https://rouga.app/th/operations/) และ[ขอบเขตความเข้ากันได้ของ 1.x](CHANGELOG.md)
 
 ## ตั้งค่าผ่านโค้ด
 

@@ -34,13 +34,20 @@ const icon = name => read(`node_modules/lucide-static/icons/${name}.svg`).replac
 const originals = catalog(master, masterContent)
 const editions = Object.keys(languages).map(lang => {
   const strings = readCatalog(read(`i18n/${lang}.txt`), originals, lang)
-  return edition(lang, strings, master, masterContent)
+  const book = edition(lang, strings, master, masterContent)
+  const bySlug = Object.fromEntries(book.pages.map(page => [page.slug, page]))
+  const related = [bySlug.pooling, bySlug.operations].map(page => `[${page.title}](${page.path})`)
+  for (const slug of ['configuration', 'api']) {
+    book.content[slug] = book.content[slug].replace(/\n\n(?=## )/, () =>
+      `\n\n${[strings.related, ...related].join(' · ')}\n\n`)
+  }
+  return { ...book, bySlug }
 })
 for (const book of editions) renderEdition(book)
 for (const [file, data] of Object.entries(emitMetadata(editions))) write(file, data)
 
 function renderEdition(book) {
-  const { lang, pages, prefix, content } = book
+  const { lang, pages, prefix, content, bySlug } = book
   const t = Object.fromEntries(Object.entries(book.t).map(([key,value]) => [key, esc(value)]))
   let anchor
   const button = `<button class="copy" type="button" title="${t.copy}" aria-label="${t.copy}">${icon('copy')}${icon('check')}</button>`
@@ -76,7 +83,10 @@ function renderEdition(book) {
     return `<nav class="chapters" aria-label="${t.chapters}">${links.join('')}</nav>`
   }
 
-  const tabs = [[0, pages[0].title], [1, t.guides], [4, t.drivers], [8, lang === 'en' ? pages[8].title : 'API'], [9, pages[9].title]]
+  const tabs = [
+    ['quickstart', t['quickstart.title']], ['multi-database', t.guides], ['drivers', t.drivers],
+    ['api', lang === 'en' ? t['api.title'] : 'API'], ['benchmarks', t['benchmarks.title']],
+  ]
   function tools(page) {
     const suffix = page ? page.path.slice(prefix.length) : '/'
     return `<div class="preferences">
@@ -96,13 +106,14 @@ function renderEdition(book) {
     </div>`
   }
   function header(page) {
-    const index = pages.indexOf(page)
-    const selected = [0, 1, 1, 1, 4, 4, 4, 4, 8, 9, 1][index]
+    let selected = page?.slug
+    if (page?.group === bySlug.drivers.group) selected = 'drivers'
+    else if (page && !tabs.some(([slug]) => slug === page.slug)) selected = 'multi-database'
     return `<header>
       <div class="bar wrap">
         <a class="brand" href="${prefix}/" aria-label="${t.home}"><img width="184" height="96" src="/rouga.svg" alt="Rouga"><span>${t.docs}</span></a>
         <nav class="tabs" aria-label="${t.nav}">
-          ${tabs.map(([n, title]) => `<a href="${pages[n].path}"${n === selected ? ' class="selected"' : ''}>${title}</a>`).join('')}
+          ${tabs.map(([slug, title]) => `<a href="${bySlug[slug].path}"${slug === selected ? ' class="selected"' : ''}>${title}</a>`).join('')}
         </nav>
         <button class="search" aria-label="${t.search}" aria-haspopup="dialog">${icon('search')}<span>${t.search}</span><kbd>/</kbd></button>
         ${tools(page)}
@@ -205,7 +216,7 @@ function renderEdition(book) {
   ${header(page)}${body}
   <footer><div class="wrap"><span>Rouga · <a href="${github}/blob/main/LICENSE">${t.license}</a></span>
   <nav aria-label="${t.resources}"><a href="${npm}">npm</a><a href="${github}">GitHub</a><a href="/llms.txt">llms.txt</a>
-  <a href="${prefix}/troubleshooting/">${pages[10].title}</a></nav></div></footer>
+  <a href="${bySlug.troubleshooting.path}">${t['troubleshooting.title']}</a></nav></div></footer>
   ${dialogs(page)}
   </body></html>`
   }

@@ -33,6 +33,10 @@ try {
   assert.match(readme, /^```(?:sh|bash|shell)?\r?\nnpx rouga@latest\r?\n```$/m,
     'The packaged README should show npx rouga@latest as a standalone command')
   assert.match(readme, /90,000 verified reads/)
+  assert.match(readme, /db\.tenant\('company_001'\)/)
+  assert.match(readme, /OpenTelemetry/)
+  assert.ok(Object.values(pkg.peerDependenciesMeta).every(peer => peer.optional))
+  assert.ok(Object.keys(pkg.peerDependencies).every(name => pkg.peerDependenciesMeta[name]?.optional))
 
   // The source build also contains private modules. Type-check against only the shipped files.
   const project = fileURLToPath(new URL('../', import.meta.url))
@@ -49,10 +53,14 @@ try {
     input: `
       import assert from 'node:assert/strict'
       import { createRequire } from 'node:module'
-      import rouga, { createRouga } from 'rouga'
+      import rouga, * as esm from 'rouga'
+      const { createRouga } = esm
       const cjs = createRequire(import.meta.url)('rouga')
       assert.equal(cjs, rouga)
-      assert.equal(cjs.createRouga, createRouga)
+      for (const name of ['rouga', 'default', 'createRouga', 'loadConfig', 'parseConfig', 'RougaError']) {
+        assert.equal(typeof esm[name], 'function')
+        assert.equal(cjs[name], esm[name])
+      }
       const db = createRouga({ maxConcurrency: 1, maxQueue: 0, connections: { sample: ':memory:' } })
       try {
         const [row] = await db('sample').sql('SELECT ? AS value', [42])
@@ -66,6 +74,30 @@ try {
         await first
       } finally {
         await db.closeAll()
+      }
+      const spans = []
+      const app = cjs.createRouga({
+        connections: {
+          SOURCE: ':memory:', REPLICA: ':memory:',
+          STORE: { primary: 'SOURCE', readReplicas: ['REPLICA'] },
+        },
+        tenants: { company_001: 'STORE' },
+        circuit: { failureThreshold: 2, resetTimeoutMs: 5000 },
+        tracer: { startActiveSpan(name, options, start) { spans.push(name); start({ end() {} }) } },
+      })
+      try {
+        assert.equal(app.tenant('company_001'), app('store'))
+        assert.throws(() => app.tenant('STORE'), { code: 'ERR_ROUGA_TENANT' })
+        assert.equal(app.stats().SOURCE.state, 'idle')
+        const store = app.tenant('company_001')
+        await store.write('PRAGMA user_version = 42')
+        assert.equal((await store.sql('PRAGMA user_version'))[0].user_version, 42)
+        assert.equal((await store.read('PRAGMA user_version'))[0].user_version, 0)
+        assert.equal((await app.health()).STORE.status, 'up')
+        assert.equal(app('SOURCE').stats().circuit, 'closed')
+        assert.ok(spans.includes('rouga.write') && spans.includes('rouga.read'))
+      } finally {
+        await app.closeAll()
       }
     `,
   })

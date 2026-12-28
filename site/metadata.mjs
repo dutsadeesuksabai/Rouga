@@ -14,6 +14,8 @@ export const pages = [
     'Name connections in env.rouga, supply URLs or individual fields and control how environment variables and programmatic settings take precedence.'),
   page('Getting started', 'pooling', 'Connection pools',
     'Reuse driver pools across Node.js requests, set a connection budget, run a transaction on one client and close connections on shutdown.'),
+  page('Getting started', 'operations', 'Database routing',
+    'Configure failover, read replicas and tenant routing in Node.js with Rouga. Check database health, inspect pool usage and trace calls with OpenTelemetry.'),
   page('Drivers', 'drivers', 'Supported drivers',
     'Find the npm package, adapter name, SQL parameters and native client support for each of Rouga’s 15 database adapters.'),
   page('Drivers', 'sql-server', 'SQL Server',

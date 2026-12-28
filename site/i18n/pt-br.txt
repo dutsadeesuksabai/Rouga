@@ -145,7 +145,7 @@ pooling.20 Defina {1} uma vez por registro. Cada nome tem sua própria fila. Nes
 pooling.21 Se usar um arquivo de configuração, adicione {1} a {2}. Por padrão, não há limite, exceto no adaptador integrado do SQLite, que executa uma operação por vez.
 pooling.22 Cada chamada a {1} ocupa uma vaga. Em {2} e {3}, a vaga fica ocupada durante toda a execução do callback. As demais operações são atendidas por ordem de chegada. O acesso direto por {4} ignora a fila e o Rouga não aguarda a conclusão dessas operações durante o encerramento. Configure separadamente o número de conexões físicas de cada pool.
 pooling.23 Limite a fila
-pooling.24 No Rouga 0.3.1, {1} e {2} são opcionais. Por padrão, não há limite para o tamanho da fila nem para o tempo de espera. Defina esses valores por registro e ajuste-os por nome de conexão quando necessário.
+pooling.24 No Rouga 1.0.0, {1} e {2} são opcionais. Por padrão, não há limite para o tamanho da fila nem para o tempo de espera. Defina esses valores por registro e ajuste-os por nome de conexão quando necessário.
 pooling.25 Com as configurações acima, cada nome pode ter até 20 operações em espera. Se a fila estiver cheia, a próxima operação falha com o erro {1}. Após 500 ms na fila, a operação em espera falha com o erro {2}. Em ambos os casos, o Rouga descarta a operação antes de enviá-la ao driver. As consultas e transações em andamento continuam normalmente.
 drivers.title Drivers compatíveis
 drivers.desc Consulte o pacote npm, o nome do adaptador, os parâmetros SQL e o suporte ao cliente nativo de cada um dos 15 adaptadores de banco de dados do Rouga.
@@ -250,7 +250,7 @@ api.7 Uma referência de conexão em cache. A busca identifica o driver e pode l
 api.8 Um array de nomes normalizados. Lê a configuração sem abrir clientes.
 api.9 Um registro independente com configurações e referências próprias.
 api.10 Tenta fechar todas as referências atuais. Se algum fechamento falhar, a promessa é rejeitada com um {1}.
-api.11 {1} aceita {2}, {3}, {4}, {5}, {6}, {7} e {8}. Cada entrada de {9} pode ser uma string com uma URL ou um objeto do tipo {10}. Consulte a {11}prioridade das configurações{12} antes de combinar várias fontes.
+api.11 {1} aceita {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10} e {11}. Cada entrada de {12} pode ser uma string com uma URL ou um objeto do tipo {13}. Consulte a {14}prioridade das configurações{15} antes de combinar várias fontes.
 api.12 Referência de conexão
 api.13 sql(text, params?)
 api.14 Passe uma string SQL não vazia e use o formato de parâmetros do driver. Vincule os valores do usuário separadamente. O aplicativo deve controlar os nomes das conexões, tabelas e colunas.
@@ -261,7 +261,7 @@ api.18 {1}MySQL{2}
 api.19 {1}SQL Server{2}
 api.20 Essas leituras retornam arrays de linhas. Os resultados das gravações variam conforme o driver. Consulte a {1}lista de adaptadores{2} para identificar clientes que só oferecem acesso nativo.
 api.21 transaction(work)
-api.22 O Rouga 0.3.1 oferece suporte a transações no PostgreSQL, Neon, MySQL, MariaDB, SQL Server e SQLite. Cada callback usa uma única conexão com um único banco de dados. Use {1} para executar cada instrução. A sintaxe dos parâmetros continua sendo a do driver.
+api.22 O Rouga 1.0.0 oferece suporte a transações no PostgreSQL, Neon, MySQL, MariaDB, SQL Server e SQLite. Cada callback usa uma única conexão com um único banco de dados. Use {1} para executar cada instrução. A sintaxe dos parâmetros continua sendo a do driver.
 api.23 O Rouga executa as instruções em ordem e retorna o resultado do callback após o commit. Lance uma exceção para reverter a transação. Se uma instrução falhar, a transação será revertida mesmo que você capture o erro. A transação perde a validade quando o callback termina.
 api.24 Use tabelas transacionais, como as do InnoDB. Evite controlar a transação manualmente ou executar instruções que façam commit implícito. Se o commit falhar, verifique se as alterações foram gravadas antes de tentar novamente.
 api.25 withClient(work)
@@ -280,7 +280,7 @@ api.37 Registre uma função de fábrica no código do aplicativo. Ela recebe a 
 api.38 Apenas {1} é obrigatório. Omita {2} se o cliente oferecer apenas acesso nativo. Ao usar o carregador, forneça um nome de pacote a partir de código confiável do aplicativo. Consulte a {3}solução de problemas{4} para ver os códigos de {5} e as falhas dos drivers.
 benchmarks.title Testes de desempenho
 benchmarks.desc Compare o Rouga com chamadas diretas aos drivers de três bancos SQL e com ORMs no PostgreSQL. Examine as medições e reproduza os testes.
-benchmarks.1 Quanto tempo a seleção de uma conexão por nome acrescenta a uma consulta? Testamos {1}uma compilação específica do código-fonte do Rouga{2} com bancos de dados reais. Os resultados a seguir valem para essa compilação e esse ambiente de teste. A versão publicada 0.2.2 aparece separadamente na comparação.
+benchmarks.1 Os {1}resultados do Rouga 1.0.0{2} medem consultas pelo nome da conexão física. A comparação com ORMs usa uma versão anterior.
 benchmarks.2 Três bancos em paralelo
 benchmarks.3 O teste cronometrou 90.000 leituras em cinco processos novos do Node.js 24.9 no Windows. Cada lote buscou uma linha indexada por banco de dados em contêineres Linux. As duas abordagens usaram os mesmos pools já inicializados, parâmetros e instruções SQL. Cada número é a mediana das medições dos cinco processos, em milissegundos.
 benchmarks.4 Destino
@@ -292,7 +292,7 @@ benchmarks.9 SQL Server 2022
 benchmarks.10 MySQL 8.4
 benchmarks.11 PostgreSQL 17
 benchmarks.12 Os três
-benchmarks.13 A diferença entre as medianas do tempo por lote foi de 5 microssegundos. Nas execuções individuais, a diferença variou de −0,99% a +1,21%. Esses tempos excluem a abertura da conexão e dependem do escalonamento de processos, da latência da rede e da carga do banco de dados.
+benchmarks.13 Com o Rouga, o p50 por lote foi 0,30% menor e o p95 foi 3,67% maior. O teste exclui a criação do pool, verificações de failover, roteamento para réplicas e rastreamento.
 benchmarks.14 {1}Ver os resumos das cinco execuções{2}
 benchmarks.15 PostgreSQL e ORMs
 benchmarks.16 Medimos consultas SQL diretas no PostgreSQL 17.12 pela interface de loopback com o Node.js 26.15.1 em um Ryzen 5 7600. Cada implementação foi executada em 12 processos novos, cada um com uma conexão no pool. O tempo até a primeira linha inclui a importação dos módulos, a abertura da conexão e uma consulta parametrizada. O heap indica a variação da memória JavaScript em uso após o aquecimento e a coleta de lixo.
@@ -339,3 +339,25 @@ troubleshooting.24 Por que o processo continua em execução?
 troubleshooting.25 Verifique se há consultas pendentes, clientes reservados ou registros extras. Libere as conexões reservadas e aguarde a conclusão de {1} em cada registro. Se o encerramento gerar um {2}, as falhas individuais estarão em {3}. Consulte o guia de {4}pools e encerramento de conexões{5}.
 troubleshooting.26 Relate um problema reproduzível
 troubleshooting.27 {1}Abra um relatório de configuração{2} com as versões do Node.js, do Rouga e do driver, um exemplo mínimo e o código de erro observado. Substitua nomes de host, credenciais, URLs de conexão e dados privados por marcadores.
+operations.title Roteamento de consultas
+operations.desc Configure o failover, as réplicas de leitura e o roteamento por tenant no Node.js com o Rouga. Verifique a integridade dos bancos, monitore os pools e rastreie chamadas com o OpenTelemetry.
+operations.1 Direcione as atualizações de clientes para um banco de dados que aceite gravações e as consultas de relatórios para uma réplica. Os exemplos usam o PostgreSQL e o driver {1}.
+operations.2 Configure uma rota
+operations.3 Instale {1} e defina {2}, {3} e {4} com URLs para o mesmo driver. Só inclua um banco de reserva em {5} se a sua infraestrutura permitir gravações seguras nele.
+operations.4 Para carregar a mesma rota de {1}, remova {2} de {3} e defina os destinos abaixo. Forneça as URLs completas com as credenciais por meio do ambiente de implantação.
+operations.5 Verifique a integridade das conexões e o uso dos pools
+operations.6 Chame {1} em uma conexão para verificar o estado dela ou no registro para verificar todos os nomes em paralelo. Cada relatório inclui o nome, o driver, o estado e a latência em milissegundos.
+operations.7 A verificação pode retornar {1}, {2}, {3}, {4} ou {5}. Por padrão, a espera é de até cinco segundos. O driver pode concluir a verificação depois desse prazo.
+operations.8 Para o DynamoDB e o Supabase, defina {1} com o nome de uma tabela que a aplicação possa consultar. Sem essa configuração, os adaptadores retornam {2}.
+operations.9 {1} mostra as operações em andamento e na fila, as rejeições por fila cheia e os tempos de espera esgotados sem abrir uma conexão. O campo opcional {2} inclui os contadores disponíveis no driver.
+operations.10 Escolha onde executar as consultas
+operations.11 Com o failover configurado, o Rouga verifica a disponibilidade antes de encaminhar as chamadas a {1}, {2}, {3}, {4} ou {5}. Um banco primário ocupado não aciona o failover.
+operations.12 O Rouga nunca repete uma operação já iniciada. A sua infraestrutura cuida da replicação e da eleição do nó primário.
+operations.13 Use {1} para consultas que tolerem atraso na replicação. O Rouga alterna entre as réplicas saudáveis e usa a rota de escrita se nenhuma delas estiver disponível.
+operations.14 O Rouga escolhe o destino com base no método que você chama, sem analisar o SQL. Agrupe as leituras e gravações relacionadas em {1}uma transação{2}.
+operations.15 Suspenda as solicitações durante falhas
+operations.16 Neste exemplo, após contabilizar três falhas de conexão, o circuit breaker rejeita as operações nessa conexão com o erro {1}. Depois de 30 segundos, ele permite uma única solicitação de teste e retoma o tráfego normal se ela for bem-sucedida.
+operations.17 Selecione um tenant
+operations.18 Verifique as permissões do tenant na sua aplicação antes de chamar {1}. O Rouga exige uma correspondência exata com uma chave de {2} e rejeita chaves desconhecidas sem escolher um banco de dados padrão.
+operations.19 Rastreie as chamadas ao banco de dados
+operations.20 Se a aplicação já usa o OpenTelemetry, substitua a criação do registro acima pela chamada a seguir para incluir seu tracer. O Rouga não exige dependências adicionais de telemetria e omite o SQL, os valores dos parâmetros e os identificadores de tenant dos spans.

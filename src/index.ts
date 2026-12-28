@@ -99,7 +99,7 @@ export function createRouga(options: RougaOptions = {}): Rouga {
           if (configured().get(key)?.primary)
             throw new RougaError('ERR_ROUGA_CONFIG', 'Routes can only target physical connections.')
           return lookup(key)
-        }, () => shutdown)
+        }, () => shutdown, inCallback)
         routes.add(handle)
       } else {
         handle = createConnection(name, config, adapters, defaults, config.circuit ?? circuit, tracer)
@@ -138,11 +138,14 @@ export function createRouga(options: RougaOptions = {}): Rouga {
     if (failures.length) throw new AggregateError(failures, 'Failed to close one or more Rouga connections.')
   }
 
+  function inCallback() {
+    for (const handle of handles.values()) if (inside(handle)) return true
+    return false
+  }
+
   function closeAll() {
-    for (const handle of handles.values()) {
-      if (inside(handle)) return Promise.reject(new RougaError('ERR_ROUGA_TRANSACTION',
-        'Cannot close the registry inside a managed callback.'))
-    }
+    if (inCallback()) return Promise.reject(new RougaError('ERR_ROUGA_TRANSACTION',
+      'Cannot close the registry inside a managed callback.'))
     return (shutdown ??= drain().finally(() => { shutdown = undefined }))
   }
 

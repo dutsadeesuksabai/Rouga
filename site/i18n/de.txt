@@ -145,7 +145,7 @@ pooling.20 Lege {1} einmal pro Registry fest. Jeder Name hat eine eigene Wartesc
 pooling.21 Bei der Konfiguration per Datei trägst du {1} in {2} ein. Standardmäßig gibt es keine Begrenzung. Eine Ausnahme ist der integrierte SQLite-Adapter, der immer nur einen Vorgang ausführt.
 pooling.22 Jeder Aufruf von {1} belegt einen Platz. Bei {2} und {3} bleibt der Platz für die gesamte Dauer des Callbacks belegt. Rouga bearbeitet weitere Vorgänge in der Reihenfolge ihres Eingangs. Direkte Zugriffe über {4} umgehen die Warteschlange. Beim Herunterfahren wartet Rouga nicht auf diese Zugriffe. Lege die Anzahl der physischen Verbindungen pro Pool separat fest.
 pooling.23 Warteschlange begrenzen
-pooling.24 In Rouga 0.3.1 sind {1} und {2} optional. Standardmäßig sind weder die Länge der Warteschlange noch die Wartezeit begrenzt. Lege die Werte pro Registry fest und überschreibe sie bei Bedarf für einzelne Verbindungsnamen.
+pooling.24 In Rouga 1.0.0 sind {1} und {2} optional. Standardmäßig sind weder die Länge der Warteschlange noch die Wartezeit begrenzt. Lege die Werte pro Registry fest und überschreibe sie bei Bedarf für einzelne Verbindungsnamen.
 pooling.25 Mit diesen Einstellungen können pro Name bis zu 20 Vorgänge warten. Ist die Warteschlange voll, schlägt der nächste Vorgang mit {1} fehl. Nach 500 ms in der Warteschlange schlägt ein wartender Vorgang mit {2} fehl. In beiden Fällen erreicht der Vorgang den Treiber nicht. Laufende Abfragen und Transaktionen werden fortgesetzt.
 drivers.title Unterstützte Treiber
 drivers.desc Finde für jeden der 15 Datenbankadapter von Rouga das npm-Paket, den Adapternamen, die SQL-Parameter und die Angaben zur Unterstützung nativer Clients.
@@ -250,7 +250,7 @@ api.7 Ein zwischengespeichertes Verbindungsobjekt. Die Suche ermittelt den Treib
 api.8 Ein Array normalisierter Namen. Die Konfiguration wird gelesen, ohne Clients zu öffnen.
 api.9 Eine unabhängige Registry mit eigener Konfiguration und eigenen Verbindungsobjekten.
 api.10 Versucht, alle aktuellen Verbindungsobjekte zu schließen. Schlägt ein Schließvorgang fehl, wird das Promise mit einem {1} abgelehnt.
-api.11 {1} akzeptiert {2}, {3}, {4}, {5}, {6}, {7} und {8}. Jeder Eintrag in {9} kann eine URL als Zeichenkette oder ein Objekt vom Typ {10} sein. Prüfe die {11}Priorität der Einstellungen{12}, bevor du mehrere Quellen kombinierst.
+api.11 {1} akzeptiert {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10} und {11}. Jeder Eintrag in {12} kann eine URL als Zeichenkette oder ein Objekt vom Typ {13} sein. Prüfe die {14}Priorität der Einstellungen{15}, bevor du mehrere Quellen kombinierst.
 api.12 Verbindungsobjekt
 api.13 sql(text, params?)
 api.14 Übergib eine nicht leere SQL-Zeichenfolge und nutze das Parameterformat des Treibers. Binde Benutzereingaben separat. Die Anwendung muss die Namen von Verbindungen, Tabellen und Spalten vorgeben.
@@ -261,7 +261,7 @@ api.18 {1}MySQL{2}
 api.19 {1}SQL Server{2}
 api.20 Diese Leseabfragen liefern Arrays von Ergebniszeilen. Die Ergebnisse von Schreibvorgängen hängen vom Treiber ab. In der {1}Adapterliste{2} findest du Clients, die nur nativen Zugriff unterstützen.
 api.21 transaction(work)
-api.22 Rouga 0.3.1 unterstützt Transaktionen mit PostgreSQL, Neon, MySQL, MariaDB, SQL Server und SQLite. Jeder Callback verwendet genau eine Verbindung zu einer Datenbank. Führe jede Anweisung mit {1} aus. Die Parametersyntax des Treibers bleibt unverändert.
+api.22 Rouga 1.0.0 unterstützt Transaktionen mit PostgreSQL, Neon, MySQL, MariaDB, SQL Server und SQLite. Jeder Callback verwendet genau eine Verbindung zu einer Datenbank. Führe jede Anweisung mit {1} aus. Die Parametersyntax des Treibers bleibt unverändert.
 api.23 Rouga führt die Anweisungen der Reihe nach aus und gibt das Ergebnis des Callbacks nach dem Commit zurück. Löse eine Ausnahme aus, um die Transaktion zurückzurollen. Eine fehlgeschlagene Anweisung löst auch dann einen Rollback aus, wenn du den Fehler abfängst. Sobald der Callback endet, ist die Transaktion nicht mehr gültig.
 api.24 Verwende Tabellen, die Transaktionen unterstützen, etwa InnoDB-Tabellen. Vermeide die manuelle Transaktionssteuerung und Anweisungen mit implizitem Commit. Prüfe nach einem fehlgeschlagenen Commit, ob die Änderungen übernommen wurden, bevor du es erneut versuchst.
 api.25 withClient(work)
@@ -280,7 +280,7 @@ api.37 Registriere eine Factory-Funktion im Anwendungscode. Sie erhält die Verb
 api.38 Nur {1} ist erforderlich. Lass {2} bei einem rein nativen Client weg. Übergib der Ladefunktion nur Paketnamen aus vertrauenswürdigem Anwendungscode. Hinweise zu Fehlercodes von {5} und Treiberproblemen findest du in der {3}Fehlerbehebung{4}.
 benchmarks.title Benchmarks
 benchmarks.desc Vergleiche Rouga mit direkten Treiberaufrufen für drei SQL-Datenbanken und mit ORMs für PostgreSQL. Prüfe die Messwerte und wiederhole die Tests.
-benchmarks.1 Wie viel zusätzliche Zeit benötigt die Zuordnung per Name bei einer Abfrage? Wir haben einen {1}bestimmten Build aus dem Rouga-Quellcode{2} mit laufenden Datenbanken getestet. Die folgenden Ergebnisse gelten für diesen Build und diesen Testaufbau. Die veröffentlichte Version 0.2.2 ist separat aufgeführt.
+benchmarks.1 Die {1}Ergebnisse für Rouga 1.0.0{2} beziehen sich auf Abfragen über den Namen der physischen Verbindung. Der ORM-Vergleich verwendet eine frühere Version.
 benchmarks.2 Drei Datenbanken parallel
 benchmarks.3 Der Benchmark erfasste die Dauer von 90.000 Lesevorgängen in fünf neu gestarteten Prozessen mit Node.js 24.9 unter Windows. Jeder Durchlauf rief pro Datenbank eine indizierte Zeile aus Linux-Containern ab. Beide Varianten nutzten dieselben bereits aktiven Pools, Parameter und SQL-Anweisungen. Jeder Wert ist der Median der fünf Prozessmessungen in Millisekunden.
 benchmarks.4 Ziel
@@ -292,7 +292,7 @@ benchmarks.9 SQL Server 2022
 benchmarks.10 MySQL 8.4
 benchmarks.11 PostgreSQL 17
 benchmarks.12 Alle drei
-benchmarks.13 Die mediane Dauer pro Abfragegruppe unterschied sich um 5 Mikrosekunden. Je nach Testlauf lag die Abweichung zwischen −0,99 % und +1,21 %. Die Messzeiten schließen den Verbindungsaufbau aus und hängen von der Prozessplanung, der Netzwerklatenz und der Datenbanklast ab.
+benchmarks.13 Mit Rouga war der p50 pro Abfragegruppe um 0,30 % niedriger und der p95 um 3,67 % höher. Poolaufbau, Failover-Prüfungen, Replikatauswahl und Tracing wurden ausgeklammert.
 benchmarks.14 {1}Zusammenfassungen der fünf Testläufe ansehen{2}
 benchmarks.15 PostgreSQL und ORMs
 benchmarks.16 Wir haben reine SQL-Abfragen auf PostgreSQL 17.12 über die Loopback-Schnittstelle mit Node.js 26.15.1 auf einem Ryzen 5 7600 gemessen. Jede Implementierung lief in 12 neu gestarteten Prozessen mit je einer Poolverbindung. Die Zeit bis zur ersten Zeile umfasst Modulimporte, Verbindungsaufbau und eine parametrisierte Abfrage. Der Heap-Wert zeigt die Änderung des noch belegten JavaScript-Speichers nach Aufwärmphase und Garbage Collection.
@@ -339,3 +339,25 @@ troubleshooting.24 Warum läuft der Prozess noch?
 troubleshooting.25 Suche nach offenen Abfragen, ausgeliehenen Clients und weiteren Registrys. Gib alle ausgeliehenen Verbindungen frei und warte dann bei jeder Registry auf {1}. Ein {2} beim Herunterfahren enthält die einzelnen Fehler in {3}. Siehe {4}Verbindungspools und Herunterfahren{5}.
 troubleshooting.26 Reproduzierbares Problem melden
 troubleshooting.27 {1}Erstelle einen Einrichtungsbericht{2} mit den Versionen von Node.js, Rouga und dem Treiber, einem Minimalbeispiel und dem beobachteten Fehlercode. Ersetze Hostnamen, Zugangsdaten, Verbindungs-URLs und private Daten durch Platzhalter.
+operations.title Datenbank-Routing
+operations.desc Konfiguriere Failover, Lesereplikate und mandantenbasiertes Routing mit Rouga in Node.js. Prüfe den Datenbankstatus und die Poolauslastung und verfolge Aufrufe mit OpenTelemetry.
+operations.1 Leite Änderungen an Kundendaten an eine beschreibbare Datenbank und Abfragen für Berichte an ein Replikat. Die Beispiele verwenden PostgreSQL und den Treiber {1}.
+operations.2 Route konfigurieren
+operations.3 Installiere {1} und trage für {2}, {3} und {4} URLs für denselben Treiber ein. Nimm eine Ersatzdatenbank nur dann in {5} auf, wenn deine Infrastruktur dort sichere Schreibzugriffe ermöglicht.
+operations.4 Um dieselbe Route aus {1} zu laden, entferne {2} aus {3} und definiere die folgenden Ziele. Stelle die vollständigen URLs samt Zugangsdaten über deine Bereitstellungsumgebung bereit.
+operations.5 Verbindungsstatus und Poolauslastung prüfen
+operations.6 Rufe {1} für eine einzelne Verbindung auf oder prüfe über die Registry alle Verbindungsnamen parallel. Jeder Bericht enthält den Namen, den Treiber, den Status und die Latenz in Millisekunden.
+operations.7 Die Prüfung kann {1}, {2}, {3}, {4} oder {5} zurückgeben. Standardmäßig wartest du höchstens fünf Sekunden auf das Ergebnis. Der Treiber kann die Prüfung auch später abschließen.
+operations.8 Gib bei DynamoDB und Supabase für {1} den Namen einer Tabelle an, die die Anwendung abfragen darf. Ohne diese Angabe melden die Adapter {2}.
+operations.9 {1} zeigt laufende und wartende Vorgänge, abgewiesene Anfragen und Zeitüberschreitungen in der Warteschlange an, ohne eine Verbindung zu öffnen. Das optionale Feld {2} enthält die Zähler des Treibers.
+operations.10 Ausführungsort für Abfragen festlegen
+operations.11 Bei konfiguriertem Failover prüft Rouga die Verfügbarkeit, bevor es Aufrufe von {1}, {2}, {3}, {4} oder {5} weiterleitet. Eine ausgelastete Primärdatenbank löst kein Failover aus.
+operations.12 Rouga wiederholt bereits gestartete Vorgänge nie. Deine Infrastruktur übernimmt die Replikation und die Wahl des primären Knotens.
+operations.13 Verwende {1} für Abfragen, die eine verzögerte Replikation tolerieren. Rouga wählt reihum ein funktionsfähiges Replikat und nutzt die Schreibroute, wenn kein Replikat verfügbar ist.
+operations.14 Rouga wählt das Ziel anhand der aufgerufenen Methode, ohne dein SQL zu analysieren. Fasse zusammengehörige Lese- und Schreibvorgänge in {1}einer Transaktion{2} zusammen.
+operations.15 Anfragen bei Ausfällen aussetzen
+operations.16 Nach drei gewerteten Verbindungsfehlern weist der Circuit Breaker in diesem Beispiel weitere Anfragen für diese Verbindung mit dem Fehler {1} ab. Nach 30 Sekunden lässt er eine einzelne Testanfrage zu. Ist sie erfolgreich, läuft der Datenverkehr normal weiter.
+operations.17 Mandanten auswählen
+operations.18 Prüfe in deiner Anwendung vor dem Aufruf von {1} die Zugriffsrechte des Mandanten. Rouga verlangt eine exakte Übereinstimmung mit einem Schlüssel in {2} und lehnt unbekannte Schlüssel ab, ohne auf eine Standarddatenbank auszuweichen.
+operations.19 Datenbankaufrufe nachverfolgen
+operations.20 Wenn deine Anwendung bereits OpenTelemetry verwendet, erstelle die Registry mit dem folgenden Aufruf, um deinen Tracer zu übergeben. Rouga benötigt keine zusätzlichen Telemetriepakete. Die Spans enthalten weder SQL noch Parameterwerte oder Mandanten-IDs.

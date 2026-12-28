@@ -145,7 +145,7 @@ pooling.20 Définissez {1} une fois par registre. Chaque nom dispose de sa propr
 pooling.21 Si vous utilisez un fichier de configuration, ajoutez {1} à {2}. Par défaut, le nombre d’opérations simultanées est illimité, sauf pour l’adaptateur SQLite intégré, qui exécute une seule opération à la fois.
 pooling.22 Chaque appel à {1} occupe une place. Pour {2} et {3}, la place reste occupée pendant toute l’exécution de la fonction de rappel. Les opérations supplémentaires sont traitées par ordre d’arrivée. L’accès direct via {4} contourne la file d’attente et Rouga n’attend pas la fin de ces opérations lors de l’arrêt. Réglez séparément le nombre de connexions physiques par pool.
 pooling.23 Limiter la file d’attente
-pooling.24 Dans Rouga 0.3.1, {1} et {2} sont facultatifs. Par défaut, la taille de la file et le temps d’attente sont illimités. Définissez ces paramètres pour chaque registre et ajustez-les au besoin pour certains noms de connexion.
+pooling.24 Dans Rouga 1.0.0, {1} et {2} sont facultatifs. Par défaut, la taille de la file et le temps d’attente sont illimités. Définissez ces paramètres pour chaque registre et ajustez-les au besoin pour certains noms de connexion.
 pooling.25 Avec les paramètres ci-dessus, la file de chaque nom peut contenir jusqu’à 20 opérations. Si elle est pleine, l’opération suivante échoue avec l’erreur {1}. Une opération qui attend 500 ms dans la file échoue avec l’erreur {2}. Dans les deux cas, Rouga ne transmet pas l’opération au pilote. Les requêtes et les transactions en cours se poursuivent.
 drivers.title Pilotes pris en charge
 drivers.desc Retrouvez le paquet npm, le nom de l’adaptateur, les paramètres SQL et les possibilités d’accès au client natif pour chacun des 15 adaptateurs de Rouga.
@@ -250,7 +250,7 @@ api.7 Un objet de connexion mis en cache. La recherche détermine le pilote et p
 api.8 Un tableau de noms normalisés. La configuration est lue sans ouvrir de clients.
 api.9 Un registre indépendant avec sa propre configuration et ses propres objets de connexion.
 api.10 Tente de fermer chaque objet de connexion existant. Si une fermeture échoue, la promesse est rejetée avec une erreur {1}.
-api.11 {1} accepte {2}, {3}, {4}, {5}, {6}, {7} et {8}. Chaque entrée de {9} peut être une URL sous forme de chaîne de caractères ou un objet de type {10}. Consultez les {11}règles de priorité des paramètres{12} avant de combiner plusieurs sources.
+api.11 {1} accepte {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10} et {11}. Chaque entrée de {12} peut être une URL sous forme de chaîne de caractères ou un objet de type {13}. Consultez les {14}règles de priorité des paramètres{15} avant de combiner plusieurs sources.
 api.12 Objet de connexion
 api.13 sql(text, params?)
 api.14 Passez une chaîne SQL non vide et respectez le format des paramètres du pilote. Liez séparément les valeurs fournies par l’utilisateur. L’application doit garder le contrôle des noms de connexions, de tables et de colonnes.
@@ -261,7 +261,7 @@ api.18 {1}MySQL{2}
 api.19 {1}SQL Server{2}
 api.20 Ces lectures renvoient des tableaux de lignes. Le résultat des écritures varie selon le pilote. Consultez la {1}liste des adaptateurs{2} pour repérer les clients qui n’acceptent que l’accès natif.
 api.21 transaction(work)
-api.22 Rouga 0.3.1 prend en charge les transactions avec PostgreSQL, Neon, MySQL, MariaDB, SQL Server et SQLite. Chaque fonction de rappel utilise une seule connexion à une seule base de données. Exécutez chaque instruction avec {1}. La syntaxe des paramètres reste celle du pilote.
+api.22 Rouga 1.0.0 prend en charge les transactions avec PostgreSQL, Neon, MySQL, MariaDB, SQL Server et SQLite. Chaque fonction de rappel utilise une seule connexion à une seule base de données. Exécutez chaque instruction avec {1}. La syntaxe des paramètres reste celle du pilote.
 api.23 Rouga exécute les instructions dans l’ordre et renvoie le résultat de la fonction de rappel après validation de la transaction. Pour annuler la transaction, levez une exception. L’échec d’une instruction entraîne aussi l’annulation de la transaction, même si vous interceptez l’erreur. La transaction expire à la fin de la fonction de rappel.
 api.24 Utilisez des tables transactionnelles, par exemple des tables InnoDB. Évitez de gérer les transactions manuellement ou d’exécuter des instructions qui entraînent une validation implicite. Si la validation échoue, vérifiez si les modifications ont été enregistrées avant de réessayer.
 api.25 withClient(work)
@@ -280,7 +280,7 @@ api.37 Enregistrez une fonction de création dans le code de votre application. 
 api.38 Seul {1} est obligatoire. Omettez {2} pour un client qui n’offre qu’un accès natif. Si vous utilisez le chargeur, fournissez un nom de paquet provenant du code de confiance de l’application. Consultez le {3}guide de dépannage{4} pour les codes {5} et les erreurs de pilote.
 benchmarks.title Tests de performance
 benchmarks.desc Comparez Rouga aux appels directs aux pilotes sur trois bases SQL et aux ORM sur PostgreSQL. Examinez les mesures et reproduisez les tests.
-benchmarks.1 Combien de temps le routage par nom ajoute-t-il à une requête ? Nous avons testé une {1}version précise de Rouga compilée à partir des sources{2} sur des bases de données en service. Les résultats suivants concernent cette version et cet environnement de test. La version publiée 0.2.2 figure séparément dans la comparaison.
+benchmarks.1 Les {1}résultats de Rouga 1.0.0{2} mesurent les requêtes par nom de connexion physique. La comparaison avec les ORM utilise une version antérieure.
 benchmarks.2 Trois bases en parallèle
 benchmarks.3 Le test a chronométré 90 000 lectures réparties sur cinq nouveaux processus Node.js 24.9 sous Windows. Chaque lot récupérait une ligne indexée par base depuis des conteneurs Linux. Les deux méthodes utilisaient les mêmes pools déjà initialisés, les mêmes paramètres et le même SQL. Chaque chiffre représente la médiane des cinq mesures par processus, en millisecondes.
 benchmarks.4 Cible
@@ -292,7 +292,7 @@ benchmarks.9 SQL Server 2022
 benchmarks.10 MySQL 8.4
 benchmarks.11 PostgreSQL 17
 benchmarks.12 Les trois bases
-benchmarks.13 L’écart entre les temps médians par lot était de 5 microsecondes. Selon l’exécution, il allait de −0,99 % à +1,21 %. Ces mesures excluent l’établissement des connexions et dépendent de l’ordonnancement, de la latence réseau et de la charge des bases.
+benchmarks.13 Avec Rouga, le p50 par lot a diminué de 0,30 % et le p95 a augmenté de 3,67 %. Le test exclut la création du pool, les contrôles de basculement, le routage vers les réplicas et le traçage.
 benchmarks.14 {1}Consulter les résumés des cinq exécutions{2}
 benchmarks.15 PostgreSQL et les ORM
 benchmarks.16 Nous avons mesuré les requêtes SQL brutes sur PostgreSQL 17.12 via l’interface de bouclage avec Node.js 26.15.1 sur un Ryzen 5 7600. Chaque implémentation a été testée dans 12 nouveaux processus avec une connexion en pool. Le délai avant la première ligne inclut l’import des modules, l’établissement de la connexion et une requête paramétrée. Le tas indique la variation de la mémoire JavaScript encore utilisée après la phase de chauffe et le passage du ramasse-miettes.
@@ -339,3 +339,25 @@ troubleshooting.24 Pourquoi le processus reste-t-il actif ?
 troubleshooting.25 Recherchez les requêtes inachevées, les clients non libérés et les registres supplémentaires. Libérez toutes les connexions empruntées, puis attendez la résolution de {1} sur chaque registre. Une erreur {2} à l’arrêt regroupe les erreurs individuelles dans {3}. Consultez le guide sur les {4}pools et l’arrêt du service{5}.
 troubleshooting.26 Signaler un problème reproductible
 troubleshooting.27 {1}Ouvrez un rapport de configuration{2} en indiquant les versions de Node.js, de Rouga et du pilote, un exemple minimal et le code d’erreur observé. Remplacez les noms d’hôtes, les identifiants, les URL de connexion et les données privées par des valeurs fictives.
+operations.title Routage des requêtes
+operations.desc Configurez le basculement, les réplicas de lecture et le routage par locataire dans Node.js avec Rouga. Vérifiez les bases, surveillez les pools et tracez les appels avec OpenTelemetry.
+operations.1 Dirigez les mises à jour des fiches clients vers une base accessible en écriture et les requêtes de rapport vers un réplica. Les exemples utilisent PostgreSQL et le pilote {1}.
+operations.2 Configurer une route
+operations.3 Installez {1} et affectez à {2}, {3} et {4} des URL compatibles avec le même pilote. N’ajoutez une base de secours à {5} que si votre infrastructure permet d’y écrire en toute sécurité.
+operations.4 Pour charger la même route depuis {1}, retirez {2} de {3} et définissez les cibles ci-dessous. Fournissez les URL complètes avec les identifiants dans votre environnement de déploiement.
+operations.5 Vérifier l’état des connexions et l’utilisation des pools
+operations.6 Appelez {1} sur une connexion pour en vérifier l’état ou sur le registre pour vérifier tous les noms en parallèle. Chaque rapport indique le nom, le pilote, l’état et la latence en millisecondes.
+operations.7 Le contrôle peut renvoyer {1}, {2}, {3}, {4} ou {5}. Par défaut, l’attente est limitée à cinq secondes. Le pilote peut terminer le contrôle au-delà de ce délai.
+operations.8 Pour DynamoDB et Supabase, donnez à {1} le nom d’une table que l’application peut interroger. Sans ce réglage, ces adaptateurs renvoient {2}.
+operations.9 {1} indique les opérations en cours et en attente, les refus de mise en file et les délais dépassés sans ouvrir de connexion. Le champ facultatif {2} contient les compteurs fournis par le pilote.
+operations.10 Choisir où exécuter les requêtes
+operations.11 Si le basculement est configuré, Rouga vérifie la disponibilité des cibles avant d’acheminer les appels à {1}, {2}, {3}, {4} ou {5}. Une base principale occupée ne déclenche pas de basculement.
+operations.12 Rouga ne relance jamais une opération qui a déjà commencé. Votre infrastructure assure la réplication et l’élection du nœud principal.
+operations.13 Utilisez {1} pour les requêtes qui tolèrent un retard de réplication. Rouga sollicite à tour de rôle les réplicas opérationnels et utilise la route d’écriture si aucun n’est disponible.
+operations.14 Rouga choisit la cible selon la méthode appelée, sans analyser votre SQL. Regroupez les lectures et écritures liées dans {1}une transaction{2}.
+operations.15 Suspendre les requêtes en cas de panne
+operations.16 Dans cet exemple, après trois échecs de connexion pris en compte, le disjoncteur refuse les opérations sur cette connexion avec l’erreur {1}. Au bout de 30 secondes, il autorise une seule requête d’essai. Si elle réussit, le trafic reprend normalement.
+operations.17 Sélectionner un locataire
+operations.18 Vérifiez les droits d’accès du locataire dans votre application avant d’appeler {1}. Rouga exige une correspondance exacte avec une clé de {2} et rejette toute clé inconnue sans choisir de base par défaut.
+operations.19 Tracer les appels aux bases de données
+operations.20 Si votre application utilise déjà OpenTelemetry, remplacez la création du registre ci-dessus par cet appel pour transmettre votre traceur à Rouga. La télémétrie n’ajoute aucune dépendance obligatoire. Les spans de Rouga excluent le SQL, les valeurs des paramètres et les identifiants des locataires.

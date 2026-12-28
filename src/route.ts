@@ -9,6 +9,7 @@ import {
 export function createRoute(
   name: string, config: ConnectionConfig, defaults: QueueOptions,
   target: (name: string) => Connection, shutdown: () => Promise<void> | undefined,
+  inCallback: () => boolean,
 ): Connection {
   const writers = [config.primary!, ...(config.failover ?? [])].map(target)
   const readers = (config.readReplicas ?? []).map(target)
@@ -19,12 +20,20 @@ export function createRoute(
     throw new RougaError('ERR_ROUGA_CONFIG', 'Route targets must be distinct and use the same driver.')
 
   const queue = createQueue(name, { ...defaults, ...config })
+  const acquisitions = new Set<Promise<unknown>>()
   let closing: Promise<void> | undefined
   let ready = false
   const timeoutMs = config.probeTimeoutMs ?? 5000
 
   function reentry() {
     return new RougaError('ERR_ROUGA_TRANSACTION', 'Use the transaction or client supplied to the callback.')
+  }
+
+  // A drain may itself depend on the caller releasing a managed slot.
+  function pendingClose() {
+    const stop = shutdown()
+    if ((stop && inCallback()) || (closing && all.some(inside))) throw reentry()
+    return stop ?? closing
   }
 
   // Only probes are attempted on multiple servers. The callback or statement
@@ -50,7 +59,9 @@ export function createRoute(
   async function dispatch<T>(work: (h: Connection) => Promise<T>, read = false): Promise<T> {
     if (inside(handle)) throw reentry()
     let pending
-    while ((pending = closing ?? shutdown())) await pending
+    while ((pending = pendingClose())) await pending
+    // A saturated route can be waiting for a physical slot held by this callback.
+    if (queue.busy() && all.some(inside)) throw reentry()
     const wait = queue.enter()
     if (wait) await wait
     try {
@@ -65,8 +76,16 @@ export function createRoute(
   async function connect(): Promise<unknown> {
     if (inside(handle)) throw reentry()
     let pending
-    while ((pending = closing ?? shutdown())) await pending
-    return (await select()).connect
+    while ((pending = pendingClose())) await pending
+    // Track selection and acquisition without consuming a managed slot. Once
+    // returned, the native client remains the caller's responsibility.
+    const acquisition = select().then(destination => destination.connect)
+    acquisitions.add(acquisition)
+    try {
+      return await acquisition
+    } finally {
+      acquisitions.delete(acquisition)
+    }
   }
 
   async function sql<T>(text: string, params?: Params) {
@@ -117,11 +136,11 @@ export function createRoute(
     return { name, driver, state, ...counts }
   }
 
-  // A logical route owns its queue only. Physical pools may be shared with
-  // other routes. Registry shutdown drains all routes before closing any pool.
+  // Drain route work before shutting down the shared physical pools.
   function close(): Promise<void> {
-    if (inside(handle)) return Promise.reject(reentry())
-    return (closing ??= Promise.resolve(queue.drain()).finally(() => {
+    if (inside(handle) || (shutdown() && inCallback()) ||
+      ((queue.stats().active || acquisitions.size) && all.some(inside))) return Promise.reject(reentry())
+    return (closing ??= Promise.allSettled([queue.drain(), ...acquisitions]).then(() => {
       ready = false
       closing = undefined
     }))

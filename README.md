@@ -6,7 +6,7 @@
 [![CI status](https://github.com/dutsadeesuksabai/Rouga/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dutsadeesuksabai/Rouga/actions/workflows/ci.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-16766f)](https://github.com/dutsadeesuksabai/Rouga/blob/main/LICENSE)
 
-[Quickstart](https://rouga.app/) · [Transactions](#transactions) · [Concurrency limits](#concurrency-limits) · [Database drivers](https://rouga.app/drivers/) · [API reference](https://rouga.app/api/) · [Benchmarks](https://rouga.app/benchmarks/)
+[Quickstart](https://rouga.app/) · [Transactions](#transactions) · [Concurrency limits](#concurrency-limits) · [Routing](https://rouga.app/operations/) · [Database drivers](https://rouga.app/drivers/) · [API reference](https://rouga.app/api/) · [Benchmarks](https://rouga.app/benchmarks/)
 
 Your orders live in SQL Server, customer profiles in PostgreSQL, and balances in MySQL. Fetch all three for one customer in parallel.
 
@@ -22,7 +22,7 @@ const [orders, customers, balances] = await Promise.all([
 
 Define `ERP`, `CRM` and `BILLING` in `env.rouga`. Each name gets its own pool or client on first use. Concurrent calls share the same opening attempt. You choose the driver and keep its parameter syntax.
 
-**Using transactions and queue limits together?** Use Rouga 0.3.1 or later. Check your installed version with `npm ls rouga`. To try the source build, run `npm ci` and `npm pack` in a [checkout](https://github.com/dutsadeesuksabai/Rouga), then install the resulting `.tgz` in your app.
+**Rouga 1.0** adds [health checks, read replicas, failover, tenant routing and tracing](#database-routing-in-10). Check your installed version with `npm ls rouga`. To test the source build, run `npm ci` and `npm pack` in a [checkout](https://github.com/dutsadeesuksabai/Rouga), then install the resulting `.tgz` in your app.
 
 For these three engines, run a small query on startup if the first user request should avoid the cost of opening a connection. Awaiting `.connect` alone can return a lazy pool before it has contacted the server. This checks one connection per name. Skip it for databases you use rarely.
 
@@ -134,9 +134,9 @@ ROUGA_BILLING__MAX_CONCURRENCY=4
 
 In code, `createRouga({ maxConcurrency: 4 })` sets a default for each name. A connection's own `maxConcurrency` overrides it. The default is unlimited, except for built-in SQLite which always runs one managed operation at a time per handle.
 
-Each `.sql()` call, whole `.transaction()` or `.withClient()` callback uses one slot. Waiting jobs start in arrival order. Set driver pool sizes separately. Raw `.connect` bypasses the limit and shutdown tracking.
+Each `.sql()`, `.read()` or `.write()` call, whole `.transaction()` or `.withClient()` callback uses one slot. Waiting jobs start in arrival order. Set driver pool sizes separately. Work on a raw client from `.connect` bypasses the limit and shutdown tracking.
 
-### Bound the queue in 0.3.1
+### Bound the queue
 
 The example above allows two active CRM jobs and up to 20 more waiting in line. The next job fails immediately with `ERR_ROUGA_QUEUE_FULL`. A job waiting for 500 ms fails with `ERR_ROUGA_QUEUE_TIMEOUT`. In both cases Rouga discards the job before sending SQL to the driver.
 
@@ -148,26 +148,77 @@ const db = createRouga({ maxConcurrency: 2, maxQueue: 20, queueTimeoutMs: 500 })
 
 Both queue controls are optional and can be overridden per name. Omit them for unlimited waiting. Use `maxQueue: 0` to reject work as soon as all slots are busy. The timeout accepts 1–2,147,483,647 milliseconds and covers only the wait for a Rouga slot. Configure connection and statement timeouts on the driver. Running transactions keep their slot until commit or rollback.
 
+## Database routing in 1.0
+
+Use a physical name for direct access, or define a route that points to existing connections. This PostgreSQL example expects three URLs and the `pg` driver. Only add a fallback that your infrastructure can safely use for writes.
+
+```js
+import { createRouga } from 'rouga'
+
+const db = createRouga({
+  connections: {
+    MAIN: process.env.MAIN_URL,
+    STANDBY: process.env.STANDBY_URL,
+    REPORTS: process.env.REPORTS_URL,
+    CRM: {
+      primary: 'MAIN',
+      failover: ['STANDBY'],
+      readReplicas: ['REPORTS'],
+      probeTimeoutMs: 1000,
+    },
+  },
+  tenants: { company_001: 'CRM' },
+  circuit: { failureThreshold: 3, resetTimeoutMs: 30000 },
+})
+
+try {
+  const crm = db.tenant('company_001')
+  const [profile] = await crm.read('SELECT name FROM customers WHERE id = $1', [42])
+  const [current] = await crm.sql('SELECT name FROM customers WHERE id = $1', [42])
+  console.log(profile, current, await crm.health(), db('MAIN').stats())
+} finally {
+  await db.closeAll()
+}
+```
+
+| Call | Behavior |
+| --- | --- |
+| `db.tenant(id)` | Returns the mapped handle. IDs are case-sensitive. An unknown ID raises `ERR_ROUGA_TENANT`. Authorize the caller in your app first. Tenants sharing a pool still need application or database access controls. |
+| `.read()` | Rotates across available read replicas, then falls back to the writer. Only use it for reads that tolerate stale data. Rouga never parses the SQL. |
+| `.sql()`, `.write()`, `.transaction()`, `.withClient()`, `.connect` | Use the writer. With failover configured, Rouga probes candidates in order **before** dispatch. A busy writer stays selected. A transaction stays on its original connection. |
+| `await db.health()` | Checks all names in parallel. Each report includes name, driver, latency in ms and one of `up`, `busy`, `down`, `timeout` or `unsupported`. Use `await db('MAIN').health({ timeoutMs: 1000 })` to check one name. |
+| `db.stats()` | Returns snapshots without opening a connection. See active jobs, queue length, limits, rejections, timeouts and optional circuit state and driver pool counters. |
+
+**Failover does not replay a statement or callback.** A failed or timed-out probe can move traffic to a configured fallback. A successful probe proves reachability only. Your infrastructure must handle replication, writer election and fencing. Preflight adds a round trip per candidate. The default health deadline is 5 seconds and does not cancel driver work. Configure driver timeouts too.
+
+The optional circuit breaker tracks connection failures separately for each physical name. In this example it rejects work with `ERR_ROUGA_CIRCUIT_OPEN` after three qualifying failures and admits one trial after 30 seconds. Override it with `circuit: false` on a physical connection. On a route, `.close()` drains that route. Use `db.closeAll()` to close shared pools.
+
+For **OpenTelemetry**, pass your existing tracer as `createRouga({ ...settings, tracer: trace.getTracer('app') })`. Rouga records operations and driver families, omitting SQL, parameter values, connection names, tenant IDs and raw error text. No telemetry SDK is required by the core.
+
+[Routing with env.rouga](https://rouga.app/operations/) · [1.x compatibility and upgrade notes](https://github.com/dutsadeesuksabai/Rouga/blob/main/CHANGELOG.md)
+
 ## How much time does Rouga add?
 
 We ran **90,000 verified reads** across three Docker containers. Each batch fetched one indexed row from each database in parallel. Both paths used the same warmed pools, bound values and SQL. Each column shows the median of five runs in milliseconds.
 
 | Database | Driver median | Rouga median | Driver p95 | Rouga p95 |
 | --- | ---: | ---: | ---: | ---: |
-| SQL Server 2022 | 1.0819 | 1.0841 | 1.3683 | 1.3605 |
-| MySQL 8.4 | 0.3180 | 0.3217 | 0.4387 | 0.4408 |
-| PostgreSQL 17 | 0.3603 | 0.3667 | 0.5134 | 0.5116 |
-| **Wait for all three** | **1.0939** | **1.0989** | **1.3817** | **1.3833** |
+| SQL Server 2022 | 1.15345 | 1.15005 | 1.5025 | 1.5548 |
+| MySQL 8.4 | 0.33850 | 0.34285 | 0.4808 | 0.4819 |
+| PostgreSQL 17 | 0.38460 | 0.39010 | 0.5712 | 0.5918 |
+| **Wait for all three** | **1.0939** | **1.0989** | **1.3817** | **1.3833** | | 1.16795 | 1.16440 | 1.5213 | 1.5772 |
 
-The median batch took 5 µs longer through Rouga (+0.46%). Across the five runs the difference varied from −0.99% to +1.21%. Throughput averaged 2,600 reads/s through Rouga and 2,601 directly.
+The overall batch median was 0.30% lower through Rouga. Individual runs varied from −0.30% to +1.32%. Batch p95 was 3.67% higher through Rouga. Throughput was 2,425 reads/s through Rouga and 2,437 directly. These small differences do not establish a consistent speed advantage.
 
-This local test used [Rouga at 42e71d3](https://github.com/dutsadeesuksabai/Rouga/commit/42e71d34d9e52791cb0bd1713c93c33b802c90b6), Node 24.9, a Linux VM on Windows, 32 rows per database and one request in flight per engine. It excludes connection setup. Results will vary with your queries, network and concurrency.
+This test used Rouga 1.0.0, Node 24.9, a Linux VM on Windows, 32 rows per database and one request in flight per engine. It measures physical connection names on warm pools. Connection setup, failover probes, replica selection, circuit breakers and tracing are outside this measurement.
 
-[Reproduce with Docker Compose](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/README.md#three-database-benchmark) · [Inspect all five run summaries](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/results/compose-bundle-win32.json)
+[Reproduce with Docker Compose](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/README.md#three-database-benchmark) · [Inspect all five run summaries](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/results/compose-1.0.0-win32.json)
 
 ### How does Rouga compare with an ORM?
 
-The [PostgreSQL comparison](https://github.com/dutsadeesuksabai/Rouga/tree/main/bench/orm) uses the same parameterized SQL and checks backend IDs to verify connection reuse. First row includes import, pool setup and one query. Heap measures live JavaScript memory added after warm-up. Installs include `pg` and its dependencies.
+Rouga manages named connections and routes SQL. The closest baseline is a hand-written registry of driver pools. Use an ORM when you need model mapping or relationships. You can keep an existing ORM for those jobs and use Rouga for other data sources.
+
+The [PostgreSQL comparison](https://github.com/dutsadeesuksabai/Rouga/tree/main/bench/orm) uses the same parameterized SQL and checks backend IDs to verify connection reuse. First row includes import, pool setup and one query. Heap measures live JavaScript memory added after warm-up. Installs include `pg` and its dependencies. This earlier source build predates 1.0.0.
 
 | Node.js 26, PostgreSQL 17 | First row (ms) | Heap (MiB) | Install (MB) |
 | --- | ---: | ---: | ---: |
@@ -184,7 +235,7 @@ These results cover raw SQL with one pooled connection. Rouga leaves models, mig
 | Check | Evidence |
 | --- | --- |
 | Core and adapters | Tests cover concurrent opening, retry, draining active queries on shutdown, SQLite and simulated driver APIs. |
-| Three live databases | [Integration tests](https://github.com/dutsadeesuksabai/Rouga/actions/workflows/transactions.yml) hold six transactions open across SQL Server, MySQL and PostgreSQL, check connection IDs, commit and rollback, drain queued work before reopening and verify that rejected writes never reach the database. |
+| Three live databases | [Integration tests](https://github.com/dutsadeesuksabai/Rouga/actions/workflows/transactions.yml) hold six transactions open across SQL Server, MySQL and PostgreSQL, check connection IDs, commit and rollback, drain queued work before reopening and verify that rejected writes never reach the database. They also check tenant selection, fallback writes, read replicas and circuit isolation. |
 | Published format | The [package check](https://github.com/dutsadeesuksabai/Rouga/blob/main/scripts/check-package.mjs) installs the tarball in a clean directory, checks types and both module formats, and runs the installed demo. |
 | Linux | [Live CI runs on Node 22, 24 and 26](https://github.com/dutsadeesuksabai/Rouga/actions/workflows/ci.yml) |
 
@@ -197,7 +248,8 @@ The separate Docker benchmark exercised three live database engines. Cloud adapt
 Use [Node's environment file syntax](https://nodejs.org/api/util.html#utilparseenvcontent). Separate the connection name and field with **two underscores**. See [env.rouga.example](https://github.com/dutsadeesuksabai/Rouga/blob/main/env.rouga.example) for MySQL, MongoDB, Redis and cloud configuration.
 
 - Names use ASCII letters, digits and single internal underscores. Lookup trims surrounding whitespace and ignores case. `sales_eu` and ` SALES_EU ` are the same connection.
-- Available fields are `DRIVER`, `URL`, `HOST`, `PORT`, `USERNAME`, `PASSWORD`, `DATABASE`, `MAX_CONCURRENCY`, `MAX_QUEUE`, `QUEUE_TIMEOUT_MS` and `OPTIONS`. The last accepts a JSON object of native driver settings. Use numeric ports from 1 to 65535. Quote values containing `#` or spaces and percent-encode URL credentials.
+- Physical connection fields include `DRIVER`, `URL`, `HOST`, `PORT`, `USERNAME`, `PASSWORD`, `DATABASE`, `MAX_CONCURRENCY`, `MAX_QUEUE`, `QUEUE_TIMEOUT_MS` and `OPTIONS`. The last accepts a JSON object of native driver settings. Use numeric ports from 1 to 65535. Quote values containing `#` or spaces and percent-encode URL credentials.
+- Use `PRIMARY`, `FAILOVER`, `READ_REPLICAS` and `PROBE_TIMEOUT_MS` for routes. Each target must be a distinct physical name using the same driver. Set `TENANTS` on a route or physical connection. Supply name and tenant lists as comma-separated values. `CIRCUIT` accepts `false` or a JSON object on physical connections.
 - An explicit driver takes priority. Common schemes include `postgres:`, `postgresql:`, `mysql:`, `mariadb:`, `mssql:`, `sqlserver:`, `oracle:`, `sqlite:`, `file:`, `libsql:`, `mongodb:`, `mongodb+srv:`, `redis:` and `rediss:`. For HTTP endpoints set the driver. Avoid conflicting credentials or hosts across URLs, fields and options. Each SDK has its own precedence.
 - Configuration is read once per registry, on the first lookup or `names()`. The default file is optional. Matching `process.env` keys replace individual fields, including the entire `OPTIONS` object. Rouga never writes to `process.env`. Create a fresh registry when rotating credentials.
 - Add `env.rouga` to your application's `.gitignore`. Keep credentials in the deployment environment or a secrets manager. Treat configuration, raw clients and driver errors as sensitive. Only let trusted code choose connection names, adapter settings and SQL identifiers. Pass user values as parameters.
@@ -275,7 +327,7 @@ const [eu, us] = await Promise.all([
 ])
 ```
 
-In 0.3.x, `.sql()` copies the outer parameter list or named object at call time, even while a pool is opening or closing. The registry also copies top-level driver options on first use. Nested objects, arrays and buffers are shared by reference. Keep them unchanged until the work settles.
+`.sql()`, `.read()` and `.write()` copy the outer parameter list or named object at call time, even while a pool is opening or closing. The registry also copies top-level driver options on first use. Nested objects, arrays and buffers are shared by reference. Keep them unchanged until the work settles.
 
 Use `.withClient()` to let Rouga wait for native operations during shutdown. The callback receives the same native pool or SDK client as `.connect`.
 
@@ -312,7 +364,7 @@ export function withWarehouse(openWarehouse) {
 }
 ```
 
-Omit `sql` for client-only APIs. The adapter also receives a second argument, an async module loader. Use it with a code-defined package name for optional drivers. Rouga configuration and usage errors expose a `RougaError.code`. Native driver errors propagate unchanged.
+Omit `sql` for client-only APIs. The adapter also receives a second argument, an async module loader. Use it with a code-defined package name for optional drivers. Rouga configuration and usage errors expose a `RougaError.code`. Native driver errors propagate unchanged. Add `ping()` to perform a read-only health check. Return `false` or throw to report an outage. Without `ping()`, Rouga uses `SELECT 1` where SQL is available. An optional `poolStats()` can return `total`, `idle`, `busy` and `waiting` counters.
 
 ## Development
 

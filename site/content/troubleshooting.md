@@ -37,6 +37,9 @@ Inspect driver details privately. Raw errors, configuration objects and connecti
 | `ERR_ROUGA_TRANSACTION` | Check driver support and server rollbacks. Inside a callback, use the supplied transaction or client. Calling the same handle again or using an expired transaction fails. |
 | `ERR_ROUGA_QUEUE_FULL` | All slots and waiting places are taken. Reduce incoming work or review `maxQueue`. |
 | `ERR_ROUGA_QUEUE_TIMEOUT` | The job expired before it started. Review slow operations and `queueTimeoutMs`. |
+| `ERR_ROUGA_TENANT` | [`db.tenant(id)` · `tenants`](../operations/#select-a-tenant) |
+| `ERR_ROUGA_UNAVAILABLE` | [`primary` · `failover` · `health()`](../operations/#choose-where-queries-run) |
+| `ERR_ROUGA_CIRCUIT_OPEN` | [`circuit` · `resetTimeoutMs` · `stats()`](../operations/#pause-requests-during-outages) |
 
 ## Why is my configuration missing?
 

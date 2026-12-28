@@ -64,6 +64,12 @@ for (const route of [...routes, '/404.html']) {
   for (const [, source] of blocks) JSON.parse(source)
   const { lang, prefix } = locales.find(l => l.prefix && route.startsWith(l.prefix + '/')) ?? locales[0]
   const path = route.slice(prefix.length)
+  const tabs = tags(html.match(/<nav class="tabs"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '', 'a')
+  assert.deepEqual(tabs.map(tab => tab.href),
+    ['/', '/multi-database/', '/drivers/', '/api/', '/benchmarks/'].map(path => prefix + path),
+    `Unexpected navigation on ${route}`)
+  assert.equal(tabs.filter(tab => tab.class === 'selected').length, 1, `Missing current tab on ${route}`)
+  assert.ok(elements.some(tag => tag.href === prefix + '/operations/'), `Missing routing guide on ${route}`)
   assert.equal(tags(html, 'html')[0].lang, lang)
   assert.deepEqual(snippets(html), snippets(read(path + 'index.html')), `Changed code on ${route}`)
   assert.doesNotMatch(html, /\{\d+\}/, `Unresolved translation placeholder on ${route}`)
@@ -108,7 +114,12 @@ assert.deepEqual(visit(['zh-Hans'], '/stale/'), ['/zh-cn' + article, '/zh-cn/'])
 assert.deepEqual(visit([], null, 'pt-PT'), ['/pt-br' + article, '/pt-br/'])
 
 const englishSearch = JSON.parse(read('/search.json'))
+assert.ok(englishSearch.some(entry => entry.url === '/operations/#choose-where-queries-run'))
 for (const { prefix } of locales) {
+  for (const slug of ['api', 'configuration']) {
+    assert.ok(read(prefix + '/' + slug + '.md').includes(origin + prefix + '/operations/'),
+      `Missing routing guide in ${prefix}/${slug}.md`)
+  }
   const search = JSON.parse(read(prefix + '/search.json'))
   assert.deepEqual(search.map(entry => entry.url), englishSearch.map(entry => prefix + entry.url),
     `Search targets must match the original sections in ${prefix}/search.json`)

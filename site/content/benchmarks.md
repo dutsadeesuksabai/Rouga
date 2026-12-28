@@ -1,4 +1,4 @@
-How much time does named routing add to a query? We tested a [specific Rouga source build](https://github.com/dutsadeesuksabai/Rouga/commit/42e71d34d9e52791cb0bd1713c93c33b802c90b6) with live databases. The following results apply to that build and test setup. The published 0.2.2 release is a separate comparison entry.
+The [Rouga 1.0.0 results](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/results/compose-1.0.0-win32.json) measure queries by physical connection name. The ORM comparison below uses an earlier source build.
 
 ## Three databases in parallel
 
@@ -6,14 +6,14 @@ The benchmark ran 90,000 timed reads in five fresh Node.js 24.9 processes on Win
 
 | Target | Driver p50 | Rouga p50 | Driver p95 | Rouga p95 |
 | --- | ---: | ---: | ---: | ---: |
-| SQL Server 2022 | 1.0819 | 1.0841 | 1.3683 | 1.3605 |
-| MySQL 8.4 | 0.3180 | 0.3217 | 0.4387 | 0.4408 |
-| PostgreSQL 17 | 0.3603 | 0.3667 | 0.5134 | 0.5116 |
-| All three | 1.0939 | 1.0989 | 1.3817 | 1.3833 |
+| SQL Server 2022 | 1.15345 | 1.15005 | 1.5025 | 1.5548 |
+| MySQL 8.4 | 0.33850 | 0.34285 | 0.4808 | 0.4819 |
+| PostgreSQL 17 | 0.38460 | 0.39010 | 0.5712 | 0.5918 |
+| All three | 1.16795 | 1.16440 | 1.5213 | 1.5772 |
 
-The difference in median batch time was 5 microseconds. Individual runs ranged from −0.99% to +1.21%. These timings exclude connection setup and depend on scheduling, network latency and database load.
+Batch p50 was 0.30% lower with Rouga and p95 was 3.67% higher. The test excludes pool creation, failover checks, replica routing and tracing.
 
-[Inspect the five run summaries](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/results/compose-bundle-win32.json)
+[Inspect the five run summaries](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/results/compose-1.0.0-win32.json)
 
 ## PostgreSQL and ORMs
 
