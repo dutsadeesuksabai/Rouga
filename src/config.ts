@@ -8,7 +8,7 @@ const textFields = ['driver', 'url', 'host', 'username', 'password', 'database']
 const limitFields = ['maxConcurrency', 'maxQueue', 'queueTimeoutMs'] as const
 const routeFields = ['primary', 'failover', 'readReplicas', 'probeTimeoutMs'] as const
 const specialFields = [...limitFields, ...routeFields]
-const fields = new Set<string>([...textFields, 'port', 'options', 'circuit', ...limitFields, ...routeFields])
+const fields = new Set<string>([...textFields, 'port', 'options', 'circuit', 'tenants', ...specialFields])
 const unsafeKeys = new Set(['__proto__', 'constructor', 'prototype'])
 type Env = Record<string, string | undefined>
 type RawConfig = Partial<Record<keyof ConnectionConfig, string>>
@@ -49,12 +49,21 @@ export function normalizeName(name: string): string {
   return trimmed.toUpperCase()
 }
 
+export function tenantId(id: string): string {
+  if (typeof id !== 'string' || !id || id !== id.trim()) invalid('Expected an exact non-empty tenant ID.')
+  return id
+}
+
 export function normalizeConfig(config: ConnectionConfig | string): ConnectionConfig {
   const raw = typeof config === 'string' ? { url: config } : config
   if (!isRecord(raw) || Object.keys(raw).some((key) => !fields.has(key))) {
     invalid('Expected a database URL or a connection object. Put driver-specific settings in options.')
   }
   const result: ConnectionConfig = readLimits(raw)
+  if (raw.tenants !== undefined) {
+    if (!Array.isArray(raw.tenants)) invalid('Expected a list of tenant IDs.')
+    result.tenants = Array.from(raw.tenants, tenantId)
+  }
   if (routeFields.some(key => Object.hasOwn(raw, key))) {
     if (typeof raw.primary !== 'string' || [...textFields, 'port', 'options', 'circuit'].some(k => Object.hasOwn(raw, k)))
       invalid('A route requires a primary name and cannot contain physical connection settings.')
@@ -143,8 +152,9 @@ export function parseConfig(source: string, overrides: Env = {}): Record<string,
 
   const result: Record<string, ConnectionConfig> = {}
   for (const [name, raw] of groups) {
-    const { port, options, circuit, maxConcurrency, maxQueue, queueTimeoutMs, failover, readReplicas, probeTimeoutMs, ...config } = raw
+    const { port, options, circuit, maxConcurrency, maxQueue, queueTimeoutMs, failover, readReplicas, probeTimeoutMs, tenants, ...config } = raw
     const entry: ConnectionConfig = config
+    if (tenants !== undefined) entry.tenants = tenants.split(',').map(id => id.trim())
     if (failover !== undefined) entry.failover = failover.split(',')
     if (readReplicas !== undefined) entry.readReplicas = readReplicas.split(',')
     if (probeTimeoutMs !== undefined) {

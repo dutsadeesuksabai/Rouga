@@ -16,6 +16,8 @@ export interface QueueOptions {
 
 /** Driver-specific properties, e.g. pool size, TLS or an SDK credential provider, go in options. */
 export interface ConnectionConfig extends QueueOptions {
+  /** Exact tenant IDs assigned to this physical connection or logical route. */
+  tenants?: readonly string[]
   /** Override the default breaker on this physical connection, or disable with false. */
   circuit?: CircuitOptions | false
   /** Reference a physical writer by name to define a logical route. */
@@ -94,6 +96,8 @@ export type Adapter<Client = any> = (
 ) => Session<Client> | Promise<Session<Client>>
 
 export interface RougaOptions extends QueueOptions {
+  /** Explicit mapping of authorized tenant IDs to configured names. */
+  tenants?: Readonly<Record<string, string>>
   /** Opt in to an independent circuit breaker per physical connection. */
   circuit?: CircuitOptions | false
   /** Read a different env.rouga file, or false to skip file access. */
@@ -129,6 +133,8 @@ export interface Connection<Client = unknown> {
 
 export interface Rouga {
   <Client = unknown>(name: string): Connection<Client>
+  /** Exact lookup without fallback. The application must authorize access first. */
+  tenant<Client = unknown>(id: string): Connection<Client>
   names(): string[]
   health(options?: HealthOptions): Promise<Record<string, HealthReport>>
   stats(): Record<string, ConnectionStats>
@@ -139,6 +145,7 @@ export type RougaErrorCode =
   | 'ERR_ROUGA_CONFIG'
   | 'ERR_ROUGA_NAME'
   | 'ERR_ROUGA_NOT_FOUND'
+  | 'ERR_ROUGA_TENANT'
   | 'ERR_ROUGA_DRIVER'
   | 'ERR_ROUGA_DEPENDENCY'
   | 'ERR_ROUGA_PARAMS'

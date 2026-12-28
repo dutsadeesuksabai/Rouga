@@ -1,4 +1,4 @@
-import { loadConfig, normalizeConfig, normalizeName, parseConfig, readLimits } from './config.js'
+import { loadConfig, normalizeConfig, normalizeName, parseConfig, readLimits, tenantId } from './config.js'
 import { createConnection } from './connection.js'
 import { createRoute } from './route.js'
 import { readCircuit } from './circuit.js'
@@ -53,6 +53,10 @@ function readConnections(options: RougaOptions) {
 export function createRouga(options: RougaOptions = {}): Rouga {
   const defaults = readLimits(options)
   const circuit = readCircuit(options.circuit)
+  if (options.tenants !== undefined &&
+    (!options.tenants || typeof options.tenants !== 'object' || Array.isArray(options.tenants)))
+    throw new RougaError('ERR_ROUGA_CONFIG', 'Expected a tenant mapping.')
+  const tenants = new Map(Object.entries(options.tenants ?? {}).map(([id, name]) => [tenantId(id), normalizeName(name)]))
   const adapters = new Map(
     Object.entries(options.adapters ?? {}).map(([key, value]) => [key.trim().toLowerCase(), value]),
   )
@@ -60,7 +64,24 @@ export function createRouga(options: RougaOptions = {}): Rouga {
   const routes = new Set<Connection>()
   let shutdown: Promise<void> | undefined
   let configs: Map<string, ConnectionConfig> | undefined
-  const configured = () => (configs ??= readConnections(options))
+  function configured() {
+    if (configs) return configs
+    const entries = readConnections(options)
+    for (const target of tenants.values()) {
+      if (!entries.has(target))
+        throw new RougaError('ERR_ROUGA_CONFIG', 'A tenant references an unknown connection.')
+    }
+    const extra = new Map<string, string>()
+    for (const [name, config] of entries) {
+      for (const id of config.tenants ?? []) {
+        if (tenants.has(id) || extra.has(id))
+          throw new RougaError('ERR_ROUGA_CONFIG', 'A tenant ID may be configured only once.')
+        extra.set(id, name)
+      }
+    }
+    for (const [id, name] of extra) tenants.set(id, name)
+    return (configs = entries)
+  }
 
   function lookup<Client>(key: string): Connection<Client> {
     const cached = handles.get(key)
@@ -87,6 +108,13 @@ export function createRouga(options: RougaOptions = {}): Rouga {
   }
 
   const names = () => Array.from(configured().keys())
+
+  function tenant<Client>(id: string): Connection<Client> {
+    configured()
+    const name = tenants.get(id)
+    if (!name) throw new RougaError('ERR_ROUGA_TENANT', 'No connection configured for this tenant.')
+    return lookup<Client>(name)
+  }
 
   async function health(options?: HealthOptions): Promise<Record<string, HealthReport>> {
     const timeoutMs = deadline(options)
@@ -117,7 +145,7 @@ export function createRouga(options: RougaOptions = {}): Rouga {
   }
 
   const stats = () => Object.fromEntries(names().map(name => [name, lookup(name).stats()]))
-  return Object.assign(lookup, { names, health, stats, closeAll })
+  return Object.assign(lookup, { names, tenant, health, stats, closeAll })
 }
 
 export const rouga = createRouga()
