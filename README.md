@@ -207,6 +207,30 @@ Generics describe the expected result or client. They do not validate rows. Prog
 
 Reuse a registry for the life of a process. Size each pool with your worker count in mind. Failed opens can be retried by a later call. Rouga never replays a query. Stop accepting new work and finish operations on raw clients before closing. For transactions, check out one native connection and release it in a `finally` block. Separate `.sql()` calls can run on different pooled connections, and separate databases do not share a transaction.
 
+## Concurrent requests
+
+Choose a configured name for each request. For example, keep `EU` and `US` as separate PostgreSQL pools and run both queries in parallel. Avoid changing the database or session settings on a shared pool.
+
+```js
+const [eu, us] = await Promise.all([
+  rouga('EU').sql('SELECT status FROM orders WHERE id = $1', [euOrderId]),
+  rouga('US').sql('SELECT status FROM orders WHERE id = $1', [usOrderId]),
+])
+```
+
+Use a fresh array or object for each call, especially on npm 0.2.3. **On main, pending release**, `.sql()` copies the outer parameter list or named object at call time, even while a pool is opening or closing. The registry also copies top-level driver options on first use. Nested objects, arrays and buffers are shared by reference. Keep them unchanged until the work settles.
+
+The new `.withClient()` method on main lets Rouga wait for native operations during shutdown. The callback receives the same native pool or SDK client as `.connect`.
+
+```js
+const rows = await rouga('CRM').withClient(async pool => {
+  const result = await pool.query('SELECT $1::int AS id', [42])
+  return result.rows
+})
+```
+
+Return or await all work inside the callback. Use the supplied client directly. Waiting for the same handle to close from inside the callback would deadlock. `.withClient()` tracks the callback lifetime. It does not reserve a dedicated connection or start a transaction.
+
 ## Add a driver
 
 Adapters are registered in application code. Configuration values cannot import arbitrary modules. This example wraps a supplied client factory that implements `query(text, params)` and `close()`.

@@ -28,7 +28,11 @@ function readConnections(options: RougaOptions) {
     const name = normalizeName(key)
     if (seen.has(name)) throw new RougaError('ERR_ROUGA_CONFIG', `Duplicate connection name: ${name}.`)
     seen.add(name)
-    configs.set(name, normalizeConfig(value))
+    const config = normalizeConfig(value)
+    // A later change to options.database must not redirect a lazy open or reopen.
+    // Retain driver objects (credential providers, buffers, etc.) as option values.
+    if (config.options) config.options = { ...config.options }
+    configs.set(name, config)
   }
   return configs
 }

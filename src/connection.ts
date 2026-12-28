@@ -48,13 +48,34 @@ export function createConnection(
     return (native ??= open().then((session) => session.client))
   }
 
+  function finished() {
+    if (--active === 0) drained?.()
+  }
+
+  async function withClient<Result>(work: (client: unknown) => Result | PromiseLike<Result>): Promise<Result> {
+    if (typeof work !== 'function') throw new TypeError('Expected a native client callback.')
+    // Account for the callback before awaiting the shared open, just like sql().
+    while (closing) await closing
+    active++
+    try {
+      const session = ready ?? (await open())
+      return await work(session.client)
+    } finally {
+      finished()
+    }
+  }
+
   async function sql<Result>(text: string, params?: Params): Promise<Result> {
     if (clientOnly) throw unsupported()
     if (typeof text !== 'string' || !text.trim() || text.includes('\0')) {
       throw new RougaError('ERR_ROUGA_SQL', 'Expected a non-empty SQL statement.')
     }
-    if (params !== undefined && (params === null || typeof params !== 'object')) {
-      throw new RougaError('ERR_ROUGA_PARAMS', 'Pass parameters as an array or named object.')
+    if (params !== undefined) {
+      if (params === null || typeof params !== 'object') {
+        throw new RougaError('ERR_ROUGA_PARAMS', 'Pass parameters as an array or named object.')
+      }
+      // Take ownership before any await, including the close gate. Driver values keep their identity.
+      params = Array.isArray(params) ? [...params] : { ...params }
     }
     while (closing) await closing
     active++
@@ -63,7 +84,7 @@ export function createConnection(
       if (!session.sql) throw unsupported()
       return (await session.sql(text, params)) as Result
     } finally {
-      if (--active === 0) drained?.()
+      finished()
     }
   }
 
@@ -95,6 +116,7 @@ export function createConnection(
     get connect() {
       return connect()
     },
+    withClient,
     sql,
     close,
   }

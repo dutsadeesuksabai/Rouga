@@ -57,6 +57,8 @@ try {
       try {
         const [row] = await db('sample').sql('SELECT ? AS value', [42])
         assert.equal(row.value, 42)
+        const value = await db('sample').withClient(client => client.prepare('SELECT 7 AS v').get().v)
+        assert.equal(value, 7)
       } finally {
         await db.closeAll()
       }

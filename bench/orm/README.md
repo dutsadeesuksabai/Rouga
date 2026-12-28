@@ -81,7 +81,7 @@ Omit `--output` to print JSON to stdout. A supplied path is overwritten. Use a m
 
 ### Multiple connections
 
-The separate lifecycle test closes two named pools during 100 in-flight requests each, immediately asks for new pools and repeats this 12 times. It verifies 2,400 returned values, independent connections, the four-connection limit and complete shutdown of the previous pools. CI checks correctness without imposing a wall-clock performance threshold.
+The lifecycle test closes two named pools during 100 in-flight requests each and repeats this 12 times. PostgreSQL reports the pool name through `application_name` and the physical connection through `pg_backend_pid()`. The test verifies 2,400 returned values, 24 native callbacks, 24 queries submitted during shutdown and the four-connection limit. It also reuses one mutable parameter array and checks that queued calls keep their original values. CI checks correctness without imposing a wall-clock performance threshold.
 
 Use `--pool 4 --width 4` to submit four requests at a time to a pool of four. The pool limit defaults to 1 and accepts 1–16. Choose a width at least as large as the pool to exercise every connection.
 

@@ -39,9 +39,11 @@ export interface Connection<Client = unknown> {
   readonly driver: string
   /** The shared native pool or SDK client. Await this property before use. */
   readonly connect: Promise<Client>
+  /** Keep the shared pool or client open until work settles. Does not reserve a single socket. */
+  withClient<Result>(work: (client: Client) => Result | PromiseLike<Result>): Promise<Result>
   /** Result is driver-specific. Pass a row array type for SELECT queries. */
   sql<Result = unknown>(text: string, params?: Params): Promise<Result>
-  /** Wait for managed queries, release resources, then allow lazy reopening. */
+  /** Drain sql() and withClient() operations, release resources, then allow lazy reopening. */
   close(): Promise<void>
 }
 
