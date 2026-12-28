@@ -37,7 +37,7 @@ To save the summary without overwriting the default raw sample file, run `npm ru
 
 ### Bundled build on three databases
 
-The [bundled build at 42e71d3](https://github.com/dutsadeesuksabai/Rouga/commit/42e71d34d9e52791cb0bd1713c93c33b802c90b6) passed 90,000 timed reads across five fresh Node.js 24.9.0 processes. Each process ran the default workload against the same three Compose containers. The client ran on Windows with a Ryzen 5 7600. Docker ran in an Alpine Linux guest with QEMU 11.2 and WHPX, using loopback port forwarding and `BENCH_PG_PORT=25432`. The package version in this checkout still reads 0.2.2. The [five run summaries](results/compose-bundle-win32.json) identify the source commit and driver versions.
+The [bundled build at 42e71d3](https://github.com/dutsadeesuksabai/Rouga/commit/42e71d34d9e52791cb0bd1713c93c33b802c90b6) passed 90,000 timed reads across five fresh Node.js 24.9.0 processes. Each process ran the default workload against the same three Compose containers. The client ran on Windows with a Ryzen 5 7600. Docker ran in an Alpine Linux guest with QEMU 11.2 and WHPX, using loopback port forwarding and `BENCH_PG_PORT=25432`. The tested checkout identified itself as 0.2.2. The [five run summaries](results/compose-bundle-win32.json) identify the source commit and driver versions.
 
 Each latency column shows the median of five process-level measurements. The batch ends when all three results arrive.
 

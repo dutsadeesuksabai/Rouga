@@ -5,10 +5,10 @@ Query multiple databases by name in one Node.js app. Rouga reuses your driver po
 Run this in a terminal with Node.js 22.16 or newer on the 22.x line, or Node.js 24+. You don’t need a database server.
 
 ```sh
-npx rouga@latest demo
+npx rouga@latest
 ```
 
-`@latest` selects the latest npm release. The `demo` command runs the example. Running `npx rouga@latest` on its own shows the CLI help.
+`@latest` selects the latest npm release. Since Rouga 0.2.3, the demo runs by default. The `demo` command still works. Run `npx rouga@latest --help` for CLI help or `npx rouga@latest --version` to check the version.
 
 The demo looks up one product in two separate in-memory SQLite databases. It ignores your application settings and discards the data when it exits.
 

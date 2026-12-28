@@ -31,10 +31,12 @@ await Promise.all(['ERP', 'CRM', 'BILLING'].map(name => rouga(name).sql('SELECT 
 ## Try two databases without a server
 
 ```sh
-npx rouga@latest demo
+npx rouga@latest
 ```
 
-The demo (v0.2.0+) looks up one SKU in two independent, in-memory SQLite databases. It ignores your app's settings and credentials. Requires Node.js 22.16+ on the 22.x line, or 24+. Some Node versions print an experimental SQLite warning.
+Starting with Rouga 0.2.3, the CLI runs the demo by default. It looks up one SKU in two independent, in-memory SQLite databases and ignores your app's settings and credentials. Use Node.js 22.16 or newer on the 22.x line, or Node.js 24+. Some Node versions print an experimental SQLite warning.
+
+The explicit `demo` command still works. Run `npx rouga@latest --help` for usage or `npx rouga@latest --version` to check the version.
 
 ```text
 Stock for SKU COFFEE-01

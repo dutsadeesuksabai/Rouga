@@ -4,7 +4,8 @@ import pkg from '../package.json' with { type: 'json' }
 
 const help = `Rouga selects a database by name in Node.js.
 
-  npx rouga demo       Check stock in two in-memory SQLite databases
+  npx rouga@latest     Check stock in two in-memory SQLite databases
+  npx rouga demo       Run the same demo explicitly
   npx rouga --help     Show this help
   npx rouga --version  Show the installed version`
 
@@ -46,7 +47,7 @@ Run node app.mjs`)
   }
 }
 
-const [command = '--help', ...extra] = process.argv.slice(2)
+const [command = 'demo', ...extra] = process.argv.slice(2)
 if (!extra.length && command === 'demo') {
   await demo()
 } else if (!extra.length && ['--version', '-v', 'version'].includes(command)) {

@@ -14,7 +14,7 @@ npm run preview --prefix site
 
 Open [the local preview](http://127.0.0.1:4173/). Rebuild after editing. The build replaces only `site/dist` and checks the generated pages, links, section anchors, metadata and crawler files.
 
-Edit articles in `site/content` and navigation, descriptions and canonical URLs in `site/metadata.mjs`. The home page uses the Quickstart headings and fenced examples in order. Keep the driver links aligned with those examples. Check the demo with `npx rouga@latest demo`.
+Edit articles in `site/content` and navigation, descriptions and canonical URLs in `site/metadata.mjs`. The home page uses the Quickstart headings and fenced examples in order. Keep the driver links aligned with those examples. Check the demo with `npx rouga@latest`.
 
 Before uploading, try the copy buttons, package managers, search (press `/`), narrow-screen menu, driver links and animation controls. Check the reduced motion setting in your browser.
 

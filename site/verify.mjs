@@ -22,7 +22,8 @@ assert.match(robots, /^Sitemap:\s*https:\/\/rouga\.app\/sitemap\.xml\s*$/im)
 assert.doesNotMatch(robots, /^Disallow:\s*\/\s*$/im)
 const index = read('/llms.txt')
 const full = read('/llms-full.txt')
-assert.ok(full.includes('npx rouga@latest demo'), 'Full documentation lacks the demo')
+assert.match(full, /^npx rouga@latest$/m, 'Full documentation lacks the standalone demo command')
+assert.match(read('/index.html'), /<code>npx rouga@latest<\/code>/, 'Quickstart must copy the standalone command')
 
 // The generated markup uses quoted attributes. Parse tags independently of attribute order.
 function tags(html, name) {

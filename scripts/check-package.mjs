@@ -30,7 +30,8 @@ try {
   assert.deepEqual(readdirSync(root).filter(name => /^readme(?:\.|$)/i.test(name)), ['README.md'])
   const readme = readFileSync(join(root, 'README.md'), 'utf8')
   assert.match(readme, /Query multiple databases by name in one Node\.js app/)
-  assert.match(readme, /npx rouga@latest demo/)
+  assert.match(readme, /^```(?:sh|bash|shell)?\r?\nnpx rouga@latest\r?\n```$/m,
+    'The packaged README should show npx rouga@latest as a standalone command')
   assert.match(readme, /90,000 verified reads/)
 
   // The source build also contains private modules. Type-check against only the shipped files.
@@ -62,9 +63,16 @@ try {
     `,
   })
 
-  const demo = process.platform === 'win32' ? 'node_modules\\.bin\\rouga.cmd demo' : './node_modules/.bin/rouga demo'
-  const output = execSync(demo, { cwd, encoding: 'utf8' })
+  // Exercise npm's installed executable without fetching an older release through npx.
+  const cli = process.platform === 'win32' ? 'node_modules\\.bin\\rouga.cmd' : './node_modules/.bin/rouga'
+  const files = readdirSync(cwd).sort()
+  const options = { cwd, encoding: 'utf8', timeout: 10000 }
+  const output = execSync(cli, options)
   assert.match(output, /Total\s+20 units/)
+  assert.equal(execSync(`${cli} demo`, options), output)
+  assert.match(execSync(`${cli} --help`, options), /npx rouga@latest/)
+  assert.equal(execSync(`${cli} --version`, options).trim(), pkg.version)
+  assert.deepEqual(readdirSync(cwd).sort(), files, 'The CLI should not create files in the caller’s directory')
   console.log('Packed Rouga passed type, ESM, CommonJS and CLI checks.')
 } finally {
   assert.equal(realpathSync(cwd), cwd)
