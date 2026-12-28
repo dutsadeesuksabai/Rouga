@@ -256,20 +256,24 @@ const oracle: Adapter = async (config, load) => {
     ...credentials(config),
     ...config.options,
   })
+  async function borrow(work: (connection: any) => Promise<unknown>) {
+    const connection = await client.getConnection()
+    try {
+      return await work(connection)
+    } finally {
+      await connection.close()
+    }
+  }
   return {
     client,
-    async sql(text, params) {
-      const connection = await client.getConnection()
-      try {
-        const result = await connection.execute(text, params ?? [], {
-          outFormat: driver.OUT_FORMAT_OBJECT,
-          autoCommit: true,
-        })
-        return result.rows ?? result
-      } finally {
-        await connection.close()
-      }
-    },
+    ping: () => borrow(connection => connection.ping()),
+    sql: (text, params) => borrow(async connection => {
+      const result = await connection.execute(text, params ?? [], {
+        outFormat: driver.OUT_FORMAT_OBJECT,
+        autoCommit: true,
+      })
+      return result.rows ?? result
+    }),
     close: () => client.close(),
   }
 }

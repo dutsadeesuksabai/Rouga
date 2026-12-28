@@ -22,6 +22,25 @@ export interface ConnectionConfig extends QueueOptions {
 export type Params = readonly unknown[] | Record<string, unknown>
 export type DriverLoader = (specifier: string) => Promise<any>
 
+export interface HealthOptions {
+  /** Response deadline, not a driver cancellation. Defaults to 5000 ms. */
+  timeoutMs?: number
+}
+
+export interface HealthReport {
+  readonly name: string
+  readonly driver: string
+  readonly status: 'up' | 'down' | 'busy' | 'timeout' | 'unsupported'
+  readonly latencyMs: number
+}
+
+export interface PoolStats {
+  total?: number
+  idle?: number
+  busy?: number
+  waiting?: number
+}
+
 /** A transaction is bound to one connection and only valid inside its callback. */
 export interface Transaction {
   sql<Result = unknown>(text: string, params?: Params): Promise<Result>
@@ -29,6 +48,9 @@ export interface Transaction {
 
 export interface Session<Client = any> {
   client: Client
+  /** A read-only round trip. Return false or throw to report an outage. */
+  ping?: () => unknown | Promise<unknown>
+  poolStats?: () => PoolStats
   sql?: (text: string, params?: Params) => unknown | Promise<unknown>
   transaction?: <Result>(work: (scope: Transaction) => Promise<Result>) => Promise<Result>
   close?: () => unknown | Promise<unknown>
@@ -54,6 +76,7 @@ export interface Connection<Client = unknown> {
   readonly driver: string
   /** The shared native pool or SDK client. Await this property before use. */
   readonly connect: Promise<Client>
+  health(options?: HealthOptions): Promise<HealthReport>
   /** Keep the shared pool or client open until work settles. Does not reserve a single socket. */
   withClient<Result>(work: (client: Client) => Result | PromiseLike<Result>): Promise<Result>
   /** Commit on success. A rejected callback or failed statement rolls back the transaction. */
@@ -67,6 +90,7 @@ export interface Connection<Client = unknown> {
 export interface Rouga {
   <Client = unknown>(name: string): Connection<Client>
   names(): string[]
+  health(options?: HealthOptions): Promise<Record<string, HealthReport>>
   closeAll(): Promise<void>
 }
 

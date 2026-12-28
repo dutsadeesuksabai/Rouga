@@ -1,10 +1,13 @@
 import { bindings, inside, runTransaction, scoped } from './transaction.js'
 import { loadDriver, resolveAdapter } from './drivers.js'
+import { check, deadline, ping } from './health.js'
 import {
   RougaError,
   type Adapter,
   type Connection,
   type ConnectionConfig,
+  type HealthOptions,
+  type HealthReport,
   type Params,
   type QueueOptions,
   type Session,
@@ -38,6 +41,7 @@ export function createConnection(
   let tail: Waiter | undefined
   let opening: Promise<Session> | undefined
   let ready: Session | undefined
+  let probe: Promise<HealthReport['status']> | undefined
   let native: Promise<unknown> | undefined
   let closing: Promise<void> | undefined
   let active = 0
@@ -174,6 +178,13 @@ export function createConnection(
     }
   }
 
+  async function health(options?: HealthOptions): Promise<HealthReport> {
+    const ms = deadline(options)
+    if (closing || (!probe && active >= limit) || inside(handle))
+      return { name, driver, status: 'busy', latencyMs: 0 }
+    return check(name, driver, ms, () => (probe ??= managed(ping).finally(() => { probe = undefined })))
+  }
+
   function close(): Promise<void> {
     if (inside(handle)) return Promise.reject(reentry())
     if (closing) return closing
@@ -204,6 +215,7 @@ export function createConnection(
       return connect()
     },
     withClient,
+    health,
     transaction,
     sql,
     close,

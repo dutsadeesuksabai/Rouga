@@ -12,6 +12,9 @@ const entry = Object.assign(rouga, {
 })
 declare namespace entry {
   type Adapter<Client = any> = Types.Adapter<Client>
+  type HealthOptions = Types.HealthOptions
+  type HealthReport = Types.HealthReport
+  type PoolStats = Types.PoolStats
   type Connection<Client = unknown> = Types.Connection<Client>
   type ConnectionConfig = Types.ConnectionConfig
   type DriverLoader = Types.DriverLoader

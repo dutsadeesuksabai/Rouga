@@ -1,10 +1,15 @@
 import { loadConfig, normalizeConfig, normalizeName, parseConfig, readLimits } from './config.js'
 import { createConnection } from './connection.js'
+import { deadline } from './health.js'
+import type { HealthOptions, HealthReport } from './types.js'
 import { RougaError, type Connection, type ConnectionConfig, type Rouga, type RougaOptions } from './types.js'
 
 export { loadConfig, parseConfig, RougaError }
 export type {
   Adapter,
+  HealthOptions,
+  HealthReport,
+  PoolStats,
   Connection,
   ConnectionConfig,
   DriverLoader,
@@ -64,13 +69,27 @@ export function createRouga(options: RougaOptions = {}): Rouga {
     return handle as Connection<Client>
   }
 
+  const names = () => Array.from(configured().keys())
+
+  async function health(options?: HealthOptions): Promise<Record<string, HealthReport>> {
+    const timeoutMs = deadline(options)
+    const results = await Promise.all(names().map(async name => {
+      try {
+        return await lookup(name).health({ timeoutMs })
+      } catch {
+        return { name, driver: 'unknown', status: 'down', latencyMs: 0 } as const
+      }
+    }))
+    return Object.fromEntries(results.map(report => [report.name, report]))
+  }
+
   async function closeAll() {
     const results = await Promise.allSettled(Array.from(handles.values(), (handle) => handle.close()))
     const failures = results.filter((result) => result.status === 'rejected').map((result) => result.reason)
     if (failures.length) throw new AggregateError(failures, 'Failed to close one or more Rouga connections.')
   }
 
-  return Object.assign(lookup, { names: () => Array.from(configured().keys()), closeAll })
+  return Object.assign(lookup, { names, health, closeAll })
 }
 
 export const rouga = createRouga()

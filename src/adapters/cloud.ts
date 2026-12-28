@@ -18,6 +18,15 @@ function endpoint(config: ConnectionConfig, scheme = 'https'): string | undefine
   return host && `${scheme}://${host}`
 }
 
+// Only probe a table the application explicitly names. Never enumerate a project.
+function probeTable(value: unknown): string | undefined {
+  if (value === undefined) return
+  if (typeof value !== 'string' || !value.trim() || /[\\/?#%]|^\.\.?$/.test(value.trim())) {
+    throw new RougaError('ERR_ROUGA_CONFIG', 'Set options.healthTable to a single table name.')
+  }
+  return value.trim()
+}
+
 export const cloudAdapters: Record<string, Adapter> = {
   neon: (config, load) => openPostgres(config, load, '@neondatabase/serverless'),
 
@@ -105,7 +114,7 @@ export const cloudAdapters: Record<string, Adapter> = {
       }
       throw error
     }
-    return { client, close: () => client.close() }
+    return { client, ping: () => client.db().command({ ping: 1 }), close: () => client.close() }
   },
 
   async redis({ url, host, port, username, password, database, options }, load) {
@@ -130,17 +139,27 @@ export const cloudAdapters: Record<string, Adapter> = {
     })
     await client.connect()
     connected = true
-    return { client, close: () => client.isOpen && client.close() }
+    return { client, ping: () => client.ping(), close: () => client.isOpen && client.close() }
   },
 
   async dynamodb(config, load) {
-    const { DynamoDBClient } = await load('@aws-sdk/client-dynamodb')
-    const client = new DynamoDBClient({ endpoint: endpoint(config), ...config.options })
-    return { client, close: () => client.destroy() }
+    const { healthTable, ...options } = config.options ?? {}
+    const table = probeTable(healthTable)
+    const { DynamoDBClient, DescribeTableCommand } = await load('@aws-sdk/client-dynamodb')
+    const client = new DynamoDBClient({ endpoint: endpoint(config), ...options })
+    return {
+      client,
+      ping: table ? async () => {
+        const { Table } = await client.send(new DescribeTableCommand({ TableName: table }))
+        return Table?.TableStatus === 'ACTIVE' || Table?.TableStatus === 'UPDATING'
+      } : undefined,
+      close: () => client.destroy(),
+    }
   },
 
   async supabase(config, load) {
-    const { key = config.password, ...options } = config.options ?? {}
+    const { key = config.password, healthTable, ...options } = config.options ?? {}
+    const table = probeTable(healthTable)
     const url = endpoint(config)
     if (!url || typeof key !== 'string' || !key) {
       throw new RougaError(
@@ -152,6 +171,10 @@ export const cloudAdapters: Record<string, Adapter> = {
     const client = createClient(url, key, options)
     return {
       client,
+      ping: table ? async () => {
+        const { error } = await client.from(table).select('*', { head: true }).limit(1)
+        return !error
+      } : undefined,
       async close() {
         try {
           if (!options.accessToken) await client.auth.stopAutoRefresh()
