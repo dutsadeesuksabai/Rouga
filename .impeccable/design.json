@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T11:38:08.075Z",
+  "title": "Design System: Rouga Docs",
+  "extensions": {
+    "colorMeta": {
+      "indigo": {
+        "role": "primary",
+        "displayName": "Masthead indigo",
+        "canonical": "#393d7e",
+        "tonalRamp": [
+          "#08091c",
+          "#1d2043",
+          "#383c71",
+          "#555ca0",
+          "#747cc3",
+          "#99a2e5",
+          "#bfc7f7",
+          "#e9edff"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Heading ink",
+        "canonical": "#292c62",
+        "tonalRamp": [
+          "#08091a",
+          "#1e213f",
+          "#393e6b",
+          "#565d98",
+          "#757ebb",
+          "#9aa3dd",
+          "#c1c8f1",
+          "#eaedff"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "canonical": "#444866",
+        "tonalRamp": [
+          "#090a13",
+          "#202333",
+          "#3d4058",
+          "#5c6180",
+          "#7c81a2",
+          "#a0a5c5",
+          "#c5c9df",
+          "#eceef7"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted slate",
+        "canonical": "#636886",
+        "tonalRamp": [
+          "#090a13",
+          "#202332",
+          "#3d4157",
+          "#5c617f",
+          "#7c81a0",
+          "#a0a6c3",
+          "#c5c9de",
+          "#eceef7"
+        ]
+      },
+      "mint": {
+        "role": "secondary",
+        "displayName": "Mint",
+        "canonical": "#8aebdb",
+        "tonalRamp": [
+          "#00100c",
+          "#002d26",
+          "#004f46",
+          "#007468",
+          "#2e9688",
+          "#64baac",
+          "#a0d8cd",
+          "#ddf4f0"
+        ]
+      },
+      "teal": {
+        "role": "secondary",
+        "displayName": "Link teal",
+        "canonical": "#096b69",
+        "tonalRamp": [
+          "#000f0f",
+          "#002b2a",
+          "#004d4c",
+          "#16716f",
+          "#409290",
+          "#6fb6b4",
+          "#a6d5d3",
+          "#e0f3f2"
+        ]
+      },
+      "pink": {
+        "role": "secondary",
+        "displayName": "Tab pink",
+        "canonical": "#f2aebb",
+        "tonalRamp": [
+          "#160609",
+          "#371920",
+          "#60323d",
+          "#8a4f5c",
+          "#ad6e7b",
+          "#d095a0",
+          "#e9bec5",
+          "#fce9ec"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Divider lavender",
+        "canonical": "#dedff0",
+        "tonalRamp": [
+          "#0b0b0f",
+          "#23232b",
+          "#41414c",
+          "#616270",
+          "#818291",
+          "#a5a6b5",
+          "#c9c9d4",
+          "#eeeef2"
+        ]
+      },
+      "wash": {
+        "role": "neutral",
+        "displayName": "Lavender wash",
+        "canonical": "#f4f4fc",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#242427",
+          "#424247",
+          "#626269",
+          "#828289",
+          "#a7a7ae",
+          "#cacacf",
+          "#eeeef0"
+        ]
+      },
+      "code": {
+        "role": "neutral",
+        "displayName": "Code background",
+        "canonical": "#24274e",
+        "tonalRamp": [
+          "#090a16",
+          "#1f2238",
+          "#3b3f61",
+          "#5a5f8b",
+          "#797fad",
+          "#9ea4d0",
+          "#c3c8e7",
+          "#ebeefb"
+        ]
+      },
+      "code-text": {
+        "role": "neutral",
+        "displayName": "Code text",
+        "canonical": "#f5f5fe",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#242427",
+          "#424247",
+          "#62626a",
+          "#82828a",
+          "#a7a7ae",
+          "#cacacf",
+          "#eeeef0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Quickstart title."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Article titles."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Quickstart step headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose and controls."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Multiline examples."
+      },
+      "alias": {
+        "displayName": "Alias",
+        "purpose": "Connection names on the diagram."
+      },
+      "driver": {
+        "displayName": "Driver",
+        "purpose": "Database names below each alias."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "tab",
+        "value": "transform .18s",
+        "purpose": "Expand the masthead underline."
+      },
+      {
+        "name": "disclosure",
+        "value": "transform .2s",
+        "purpose": "Rotate the demo disclosure arrow."
+      },
+      {
+        "name": "database",
+        "value": "transform .25s, opacity .25s",
+        "purpose": "Lift the stack and reveal the underline on hover or focus."
+      },
+      {
+        "name": "pulse",
+        "value": "3.6s",
+        "purpose": "Move pulses along network paths and blink database lights."
+      },
+      {
+        "name": "hub",
+        "value": "bob 4s ease-in-out infinite",
+        "purpose": "Lift the upper chip by 7px."
+      },
+      {
+        "name": "stars",
+        "value": "twinkle 3.3s ease-in-out infinite",
+        "purpose": "Stagger the sparks around the drawing."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "1240px"
+      },
+      {
+        "name": "hide-outline",
+        "value": "1080px"
+      },
+      {
+        "name": "menu",
+        "value": "940px"
+      },
+      {
+        "name": "stack",
+        "value": "760px"
+      },
+      {
+        "name": "compact-search",
+        "value": "520px"
+      },
+      {
+        "name": "small-command",
+        "value": "360px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Chapter navigation",
+      "kind": "nav",
+      "refersTo": "chapter-current",
+      "description": "Mark the current page in the chapter list.",
+      "html": "<nav class=\"ds-chapters\" aria-label=\"Chapters\"><strong>Drivers</strong><a href=\"/sql-server/\">SQL Server</a><a href=\"/postgresql/\" aria-current=\"page\">PostgreSQL</a><a href=\"/mysql/\">MySQL</a></nav>",
+      "css": ".ds-chapters{max-width:202px;font:.9rem/1.47 \"Public Sans\",system-ui,sans-serif;color:var(--text,#444866)}.ds-chapters strong{display:block;color:var(--ink,#292c62);font-weight:660;padding-left:14px;margin-bottom:10px}.ds-chapters a{display:block;color:inherit;padding:7px 14px;border-radius:6px;text-decoration:none}.ds-chapters a:is(:hover,:active,[aria-current]){background:var(--wash,#f4f4fc);color:var(--indigo,#393d7e)}.ds-chapters [aria-current]{font-weight:660}.ds-chapters a:focus-visible{outline:3px solid #148d93;outline-offset:4px}"
+    },
+    {
+      "name": "Search docs",
+      "kind": "button",
+      "refersTo": "search",
+      "description": "Open documentation search from the masthead.",
+      "html": "<div class=\"ds-bar\"><button class=\"ds-search\" type=\"button\" aria-haspopup=\"dialog\"><svg aria-hidden=\"true\" width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg>Search docs<kbd>/</kbd></button></div>",
+      "css": ".ds-bar{background:var(--indigo,#393d7e);padding:20px}.ds-search{display:inline-flex;align-items:center;gap:10px;font:.88rem/1.66 \"Public Sans\",system-ui,sans-serif;color:#f4f4ff;background:#51558f;min-width:clamp(178px,15vw,230px);border:0;border-radius:8px;cursor:pointer;padding:9px 11px 9px 14px}.ds-search:is(:hover,:active){background:#5b609d}.ds-search:focus-visible{outline:3px solid #148d93;outline-offset:4px;outline-color:var(--mint,#8aebdb)}.ds-search kbd{margin-left:auto;font:.8rem/1.4 var(--mono,\"JetBrains Mono\",Consolas,monospace);border:1px solid #8e91c0;padding:0 6px;border-radius:4px}"
+    },
+    {
+      "name": "Package manager",
+      "kind": "button",
+      "refersTo": "manager-selected",
+      "description": "Choose the package manager for the install command.",
+      "html": "<div class=\"ds-managers\" role=\"group\" aria-label=\"Package manager\"><button type=\"button\" aria-pressed=\"true\">npm</button><button type=\"button\" aria-pressed=\"false\">pnpm</button><button type=\"button\" aria-pressed=\"false\">yarn</button><button type=\"button\" aria-pressed=\"false\">bun</button></div>",
+      "css": ".ds-managers{display:flex;gap:24px;border-bottom:1px solid var(--line,#dedff0)}.ds-managers button{font:540 .92rem var(--mono,\"JetBrains Mono\",Consolas,monospace);color:var(--muted,#636886);cursor:pointer;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:8px 1px 10px}.ds-managers button:is(:hover,:active,[aria-pressed=\"true\"]){color:var(--indigo,#393d7e);border-color:currentColor}.ds-managers button:focus-visible{outline:3px solid #148d93;outline-offset:4px}"
+    },
+    {
+      "name": "Demo command",
+      "kind": "custom",
+      "refersTo": "demo",
+      "description": "Run the in-memory SQLite demo.",
+      "html": "<div class=\"ds-snippet\"><pre tabindex=\"0\"><code>npx rouga@latest demo</code></pre><button class=\"ds-copy\" type=\"button\" aria-label=\"Copy code\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg></button></div>",
+      "css": ".ds-snippet{background:var(--ink,#292c62);color:#f5f5fe;position:relative;border-radius:10px;max-width:444px;font:1.04rem/1.75 var(--mono,\"JetBrains Mono\",Consolas,monospace)}.ds-snippet pre,.ds-snippet code{font:inherit;font-variant-ligatures:none}.ds-snippet pre{margin:0;overflow:auto;padding:17px 54px 17px 22px}.ds-snippet pre:focus-visible{outline:3px solid var(--mint,#8aebdb);outline-offset:-2px;border-radius:inherit}.ds-snippet code::before{content:\"$\";color:var(--mint,#8aebdb);margin-right:.85em;font-weight:700}.ds-copy{display:inline-flex;align-items:center;justify-content:center;position:absolute;right:9px;top:50%;transform:translateY(-50%);width:40px;height:40px;cursor:pointer;border:0;border-radius:6px;background:inherit;color:#e5e7ff}.ds-copy:is(:hover,:active,.ds-copied){color:var(--mint,#8aebdb)}.ds-copy:focus-visible{outline:3px solid var(--mint,#8aebdb);outline-offset:4px}.ds-copy:not(.ds-copied) svg:last-child,.ds-copied svg:first-child{display:none}"
+    },
+    {
+      "name": "Install command",
+      "kind": "custom",
+      "refersTo": "install",
+      "description": "Install Rouga and three example drivers.",
+      "html": "<div class=\"ds-snippet\"><pre tabindex=\"0\"><code>npm install rouga mssql pg mysql2</code></pre><button class=\"ds-copy\" type=\"button\" aria-label=\"Copy code\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg></button></div>",
+      "css": ".ds-snippet{background:var(--wash,#f4f4fc);color:var(--ink,#292c62);position:relative;border-radius:10px;font:1rem/1.75 var(--mono,\"JetBrains Mono\",Consolas,monospace)}.ds-snippet pre,.ds-snippet code{font:inherit;font-variant-ligatures:none}.ds-snippet pre{margin:0;overflow:auto;padding:17px 54px 17px 22px}.ds-snippet pre:focus-visible{outline:3px solid var(--teal,#096b69);outline-offset:-2px;border-radius:inherit}.ds-snippet code::before{content:\"$\";color:var(--teal,#096b69);margin-right:.85em;font-weight:700}.ds-copy{display:inline-flex;align-items:center;justify-content:center;position:absolute;right:9px;top:50%;transform:translateY(-50%);width:40px;height:40px;cursor:pointer;border:0;border-radius:6px;background:inherit;color:var(--teal,#096b69)}.ds-copy:is(:hover,:active,.ds-copied){color:var(--teal,#096b69)}.ds-copy:focus-visible{outline:3px solid var(--teal,#096b69);outline-offset:4px}.ds-copy:not(.ds-copied) svg:last-child,.ds-copied svg:first-child{display:none}"
+    },
+    {
+      "name": "Code example",
+      "kind": "custom",
+      "refersTo": "snippet",
+      "description": "Show a copyable configuration excerpt.",
+      "html": "<div class=\"ds-snippet\"><pre tabindex=\"0\"><code><span class=\"ds-env\">ROUGA_ERP__DRIVER</span>=<span class=\"ds-value\">mssql</span>\n<span class=\"ds-env\">ROUGA_ERP__HOST</span>=<span class=\"ds-value\">sql.example.com</span></code></pre><button class=\"ds-copy\" type=\"button\" aria-label=\"Copy code\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg></button></div>",
+      "css": ".ds-snippet{background:#24274e;color:#f5f5fe;position:relative;border-radius:10px;font:.85rem/1.75 var(--mono,\"JetBrains Mono\",Consolas,monospace)}.ds-snippet pre,.ds-snippet code{font:inherit;font-variant-ligatures:none}.ds-snippet pre{margin:0;overflow:auto;padding:22px 54px 22px 22px}.ds-snippet pre:focus-visible{outline:3px solid var(--mint,#8aebdb);outline-offset:-2px;border-radius:inherit}.ds-env{color:#c1c7ff}.ds-value{color:#97e9d9}.ds-copy{display:inline-flex;align-items:center;justify-content:center;position:absolute;right:9px;top:10px;width:40px;height:40px;cursor:pointer;border:0;border-radius:6px;background:inherit;color:#e5e7ff}.ds-copy:is(:hover,:active,.ds-copied){color:var(--mint,#8aebdb)}.ds-copy:focus-visible{outline:3px solid var(--mint,#8aebdb);outline-offset:4px}.ds-copy:not(.ds-copied) svg:last-child,.ds-copied svg:first-child{display:none}"
+    },
+    {
+      "name": "Map destination",
+      "kind": "custom",
+      "refersTo": "database-label",
+      "description": "Link a named connection to its driver guide.",
+      "html": "<svg class=\"ds-map\" viewBox=\"390 137 260 150\" role=\"group\" aria-label=\"CRM connection\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#2e316c\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"><path d=\"M390 218H475\" stroke=\"#087e82\" stroke-width=\"4.8\"/><path d=\"M390 218H475\" stroke=\"#74dbd1\" stroke-width=\"2.1\"/><a class=\"ds-db\" href=\"/postgresql/\" aria-label=\"PostgreSQL guide, connection CRM\" transform=\"translate(474 208)\"> <rect x=\"-51\" y=\"-51\" width=\"211\" height=\"109\" rx=\"10\" fill=\"transparent\" stroke=\"none\"/> <ellipse cy=\"43\" rx=\"50\" ry=\"15\" fill=\"#74dbd1\" opacity=\".24\" stroke=\"none\"/> <ellipse cy=\"42\" rx=\"56\" ry=\"18\" fill=\"none\" stroke=\"#32adaf\" stroke-dasharray=\"2 6\" stroke-width=\"1.4\"/> <g class=\"ds-stack\"><g transform=\"translate(0 8)\"> <path fill=\"#74dbd1\" d=\"M-39 0v16a39 15 0 0 0 78 0V0Z\"/> <path fill=\"#32adaf\" stroke=\"none\" d=\"M13 5v24c15-2 25-7 25-13V0Z\"/> <path stroke=\"#bbf7ee\" stroke-width=\"4\" d=\"M-28 8v17M-21 13v14\"/> <path fill=\"none\" d=\"M-39 0v16a39 15 0 0 0 78 0V0Z\"/> <ellipse rx=\"39\" ry=\"14\" fill=\"#bbf7ee\"/> <ellipse cy=\"1\" rx=\"29\" ry=\"9\" fill=\"#74dbd1\" stroke=\"none\"/> <path d=\"M-23-3q21-9 44-1\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.5\"/> <circle cx=\"24\" cy=\"17\" r=\"2.3\" fill=\"white\" stroke-width=\"1.2\"> </circle> </g><g transform=\"translate(0 -12)\"> <path fill=\"#74dbd1\" d=\"M-39 0v16a39 15 0 0 0 78 0V0Z\"/> <path fill=\"#32adaf\" stroke=\"none\" d=\"M13 5v24c15-2 25-7 25-13V0Z\"/> <path stroke=\"#bbf7ee\" stroke-width=\"4\" d=\"M-28 8v17M-21 13v14\"/> <path fill=\"none\" d=\"M-39 0v16a39 15 0 0 0 78 0V0Z\"/> <ellipse rx=\"39\" ry=\"14\" fill=\"#bbf7ee\"/> <ellipse cy=\"1\" rx=\"29\" ry=\"9\" fill=\"#74dbd1\" stroke=\"none\"/> <path d=\"M-23-3q21-9 44-1\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.5\"/> <circle cx=\"24\" cy=\"17\" r=\"2.3\" fill=\"white\" stroke-width=\"1.2\"> </circle> </g><g transform=\"translate(0 -32)\"> <path fill=\"#74dbd1\" d=\"M-39 0v16a39 15 0 0 0 78 0V0Z\"/> <path fill=\"#32adaf\" stroke=\"none\" d=\"M13 5v24c15-2 25-7 25-13V0Z\"/> <path stroke=\"#bbf7ee\" stroke-width=\"4\" d=\"M-28 8v17M-21 13v14\"/> <path fill=\"none\" d=\"M-39 0v16a39 15 0 0 0 78 0V0Z\"/> <ellipse rx=\"39\" ry=\"14\" fill=\"#bbf7ee\"/> <ellipse cy=\"1\" rx=\"29\" ry=\"9\" fill=\"#74dbd1\" stroke=\"none\"/> <path d=\"M-23-3q21-9 44-1\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.5\"/> <circle cx=\"24\" cy=\"17\" r=\"2.3\" fill=\"white\" stroke-width=\"1.2\"> </circle> </g></g> <g stroke=\"none\"> <text x=\"59\" y=\"-4\" class=\"ds-alias\" fill=\"#087e82\">CRM</text> <text x=\"58\" y=\"20\" class=\"ds-dbname\" fill=\"#292c62\">PostgreSQL</text> <path class=\"ds-under\" fill=\"none\" stroke=\"#087e82\" d=\"M59 26h109\"/> </g> </a></g></svg>",
+      "css": ".ds-map{display:block;width:100%;max-width:260px;overflow:visible}.ds-alias{font:700 15px var(--mono,\"JetBrains Mono\",Consolas,monospace);letter-spacing:.05em;fill:#076b70}.ds-dbname{font:640 20px \"Public Sans\",system-ui,sans-serif;letter-spacing:-.035em}.ds-db{cursor:pointer;text-decoration:none}.ds-stack,.ds-under{transition:transform .25s,opacity .25s}.ds-under{opacity:0}.ds-db:is(:hover,:active,:focus-visible) .ds-stack{transform:translateY(-5px)}.ds-db:is(:hover,:active,:focus-visible) .ds-under{opacity:1}.ds-db:focus-visible{outline:3px solid #148d93;outline-offset:4px}@media(prefers-reduced-motion:reduce){.ds-stack,.ds-under{transition:none}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Daylight developer manual",
+    "overview": "The Rouga wordmark anchors an indigo masthead above a white reading surface. The Quickstart puts a working command beside a map that connects each example name to its database.\n\nEach step pairs an explanation with the exact command or file a developer needs. Reference pages keep the article central and move navigation to the margins.",
+    "keyCharacteristics": [
+      "Serif headings and plain sans serif instructions",
+      "Copyable commands and named files",
+      "Three labeled paths to driver guides"
+    ],
+    "rules": [
+      {
+        "name": "The Route Rule",
+        "body": "Pair each colored path with both a connection name and a driver name so the map reads even when paused.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do keep a visible 3px focus outline on links and buttons.",
+      "Do keep the demo command above the map on narrow screens."
+    ],
+    "donts": [
+      "Don't include the shell prompt in copied commands.",
+      "Don't rely on animation or color alone to identify a database."
+    ]
+  }
+}
