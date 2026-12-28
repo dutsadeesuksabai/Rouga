@@ -13,6 +13,8 @@ export interface ConnectionConfig extends QueueOptions {
   primary?: string
   /** Explicitly authorized writable alternatives, in priority order. */
   failover?: readonly string[]
+  /** Explicit read targets. Only read() uses them. */
+  readReplicas?: readonly string[]
   /** Maximum wait for each preflight health probe. */
   probeTimeoutMs?: number
   driver?: string
@@ -105,6 +107,10 @@ export interface Connection<Client = unknown> {
   transaction<Result>(work: (tx: Transaction) => Result | PromiseLike<Result>): Promise<Result>
   /** Result is driver-specific. Pass a row array type for SELECT queries. */
   sql<Result = unknown>(text: string, params?: Params): Promise<Result>
+  /** Rotates across available replicas. Only use for reads that tolerate replica lag. */
+  read<Result = unknown>(text: string, params?: Params): Promise<Result>
+  /** Targets the writer, just like sql(). */
+  write<Result = unknown>(text: string, params?: Params): Promise<Result>
   /** Drain active and queued managed work, release resources, then allow lazy reopening. */
   close(): Promise<void>
 }

@@ -180,6 +180,8 @@ export function createConnection(
     stats,
     transaction,
     sql,
+    read: sql,
+    write: sql,
     close,
   }
   // Object spread and JSON serialization should never touch the network.

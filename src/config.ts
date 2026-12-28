@@ -5,7 +5,8 @@ import { RougaError, type ConnectionConfig, type QueueOptions } from './types.js
 
 const textFields = ['driver', 'url', 'host', 'username', 'password', 'database'] as const
 const limitFields = ['maxConcurrency', 'maxQueue', 'queueTimeoutMs'] as const
-const routeFields = ['primary', 'failover', 'probeTimeoutMs'] as const
+const routeFields = ['primary', 'failover', 'readReplicas', 'probeTimeoutMs'] as const
+const specialFields = [...limitFields, ...routeFields]
 const fields = new Set<string>([...textFields, 'port', 'options', ...limitFields, ...routeFields])
 const unsafeKeys = new Set(['__proto__', 'constructor', 'prototype'])
 type Env = Record<string, string | undefined>
@@ -57,9 +58,11 @@ export function normalizeConfig(config: ConnectionConfig | string): ConnectionCo
     if (typeof raw.primary !== 'string' || [...textFields, 'port', 'options'].some(k => Object.hasOwn(raw, k)))
       invalid('A route requires a primary name and cannot contain physical connection settings.')
     result.primary = normalizeName(raw.primary)
-    if (raw.failover !== undefined) {
-      if (!Array.isArray(raw.failover)) invalid('Expected an array of failover names.')
-      result.failover = Array.from(raw.failover, normalizeName)
+    for (const field of ['failover', 'readReplicas'] as const) {
+      const value = raw[field]
+      if (value === undefined) continue
+      if (!Array.isArray(value)) invalid(`Expected a list of names for ${field}.`)
+      result[field] = Array.from(value, normalizeName)
     }
     if (raw.probeTimeoutMs !== undefined) {
       if (typeof raw.probeTimeoutMs !== 'number') invalid('Expected a numeric probeTimeoutMs.')
@@ -123,12 +126,12 @@ export function parseConfig(source: string, overrides: Env = {}): Record<string,
       if (!/^ROUGA_/i.test(key)) continue
       const value = env[key]
       if (value === undefined) continue
-      const match = /^ROUGA_([a-z0-9_]+)__([a-z]+|max_concurrency|max_queue|queue_timeout_ms|probe_timeout_ms)$/i.exec(key)
+      const match = /^ROUGA_([a-z0-9_]+)__([a-z]+|max_concurrency|max_queue|queue_timeout_ms|probe_timeout_ms|read_replicas)$/i.exec(key)
       if (!match || typeof value !== 'string')
         invalid('Expected ROUGA_<NAME>__<FIELD> environment variables.')
       const name = normalizeName(match[1])
       const lower = match[2].toLowerCase().replaceAll('_', '')
-      const field = [...limitFields, ...routeFields].find(key => key.toLowerCase() === lower) ?? lower
+      const field = specialFields.find(key => key.toLowerCase() === lower) ?? lower
       if (!fields.has(field)) invalid(`Unknown field for ${name}. Put driver-specific settings in __OPTIONS.`)
       const group = groups.get(name) ?? {}
       group[field as keyof ConnectionConfig] = value
@@ -137,9 +140,11 @@ export function parseConfig(source: string, overrides: Env = {}): Record<string,
   }
 
   const result: Record<string, ConnectionConfig> = {}
-  for (const [name, { port, options, maxConcurrency, maxQueue, queueTimeoutMs, failover, probeTimeoutMs, ...config }] of groups) {
+  for (const [name, raw] of groups) {
+    const { port, options, maxConcurrency, maxQueue, queueTimeoutMs, failover, readReplicas, probeTimeoutMs, ...config } = raw
     const entry: ConnectionConfig = config
     if (failover !== undefined) entry.failover = failover.split(',')
+    if (readReplicas !== undefined) entry.readReplicas = readReplicas.split(',')
     if (probeTimeoutMs !== undefined) {
       if (!/^\d+$/.test(probeTimeoutMs.trim())) invalid(`Expected a numeric probeTimeoutMs for ${name}.`)
       entry.probeTimeoutMs = Number(probeTimeoutMs)

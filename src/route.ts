@@ -10,9 +10,11 @@ export function createRoute(
   name: string, config: ConnectionConfig, defaults: QueueOptions,
   target: (name: string) => Connection, shutdown: () => Promise<void> | undefined,
 ): Connection {
-  const writers = [config.primary!, ...config.failover ?? []].map(target)
+  const writers = [config.primary!, ...(config.failover ?? [])].map(target)
+  const readers = (config.readReplicas ?? []).map(target)
+  let cursor = 0
   const driver = writers[0].driver
-  const all = writers
+  const all = [...writers, ...readers]
   if (new Set(all).size !== all.length || all.some(h => h.driver !== driver))
     throw new RougaError('ERR_ROUGA_CONFIG', 'Route targets must be distinct and use the same driver.')
 
@@ -27,7 +29,15 @@ export function createRoute(
 
   // Only probes are attempted on multiple servers. The callback or statement
   // is dispatched once, outside this loop, including after an ambiguous failure.
-  async function select() {
+  async function select(read = false) {
+    if (read && readers.length) {
+      const start = cursor
+      cursor = (cursor + 1) % readers.length
+      for (let offset = 0; offset < readers.length; offset++) {
+        const candidate = readers[(start + offset) % readers.length]
+        if ((await candidate.health({ timeoutMs })).status === 'up') return candidate
+      }
+    }
     if (writers.length === 1) return writers[0]
     for (const writer of writers) {
       const { status } = await writer.health({ timeoutMs })
@@ -37,14 +47,14 @@ export function createRoute(
     throw new RougaError('ERR_ROUGA_UNAVAILABLE', `No healthy writer for ${name}.`)
   }
 
-  async function dispatch<T>(work: (h: Connection) => Promise<T>): Promise<T> {
+  async function dispatch<T>(work: (h: Connection) => Promise<T>, read = false): Promise<T> {
     if (inside(handle)) throw reentry()
     let pending
     while ((pending = closing ?? shutdown())) await pending
     const wait = queue.enter()
     if (wait) await wait
     try {
-      const destination = await select()
+      const destination = await select(read)
       ready = true
       return await scoped(handle, () => work(destination))
     } finally {
@@ -62,6 +72,16 @@ export function createRoute(
   async function sql<T>(text: string, params?: Params) {
     const values = bindings(text, params)
     return dispatch(h => h.sql<T>(text, values))
+  }
+
+  async function read<T>(text: string, params?: Params) {
+    const values = bindings(text, params)
+    return dispatch(h => h.read<T>(text, values), true)
+  }
+
+  async function write<T>(text: string, params?: Params) {
+    const values = bindings(text, params)
+    return dispatch(h => h.write<T>(text, values))
   }
 
   function transaction<T>(work: (tx: Transaction) => T | PromiseLike<T>) {
@@ -108,7 +128,7 @@ export function createRoute(
   }
 
   const handle = {
-    name, driver, health, stats, close, sql, transaction, withClient,
+    name, driver, health, stats, close, sql, read, write, transaction, withClient,
     get connect() { return connect() },
   }
   Object.defineProperty(handle, 'connect', { enumerable: false })
