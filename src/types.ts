@@ -41,6 +41,20 @@ export interface PoolStats {
   waiting?: number
 }
 
+export interface ConnectionStats {
+  readonly name: string
+  readonly driver: string
+  readonly state: 'idle' | 'opening' | 'ready' | 'closing'
+  readonly active: number
+  readonly queued: number
+  readonly maxConcurrency: number | null
+  readonly maxQueue: number | null
+  readonly queueTimeoutMs: number | null
+  readonly rejected: number
+  readonly timedOut: number
+  readonly pool?: Readonly<PoolStats>
+}
+
 /** A transaction is bound to one connection and only valid inside its callback. */
 export interface Transaction {
   sql<Result = unknown>(text: string, params?: Params): Promise<Result>
@@ -77,6 +91,8 @@ export interface Connection<Client = unknown> {
   /** The shared native pool or SDK client. Await this property before use. */
   readonly connect: Promise<Client>
   health(options?: HealthOptions): Promise<HealthReport>
+  /** A snapshot. Never opens a client or issues a query. */
+  stats(): ConnectionStats
   /** Keep the shared pool or client open until work settles. Does not reserve a single socket. */
   withClient<Result>(work: (client: Client) => Result | PromiseLike<Result>): Promise<Result>
   /** Commit on success. A rejected callback or failed statement rolls back the transaction. */
@@ -91,6 +107,7 @@ export interface Rouga {
   <Client = unknown>(name: string): Connection<Client>
   names(): string[]
   health(options?: HealthOptions): Promise<Record<string, HealthReport>>
+  stats(): Record<string, ConnectionStats>
   closeAll(): Promise<void>
 }
 

@@ -135,6 +135,11 @@ export async function openPostgres(
   watchPool(client, specifier)
   return {
     client,
+    poolStats() {
+      const { totalCount: total, idleCount: idle, waitingCount: waiting } = client
+      // Non-idle clients include any whose startup handshake is in progress.
+      return { total, idle, busy: total - idle, waiting }
+    },
     ...pooledSql(client, 'pg', async (target, text, params) => {
       const result = await target.query(text, positional(params))
       return result.fields?.length === 0 ? result : (result.rows ?? result)
@@ -162,6 +167,13 @@ function mysqlFamily(maria: boolean): Adapter {
     const client = createPool({ ...url, ...fields(config), ...config.options })
     return {
       client,
+      // mysql2 exposes pool events but no public aggregate counters.
+      poolStats: maria ? () => ({
+        total: client.totalConnections(),
+        idle: client.idleConnections(),
+        busy: client.activeConnections(),
+        waiting: client.taskQueueSize(),
+      }) : undefined,
       ...pooledSql(client, 'mysql', async (target, text, params) => {
         const values = positional(params)
         const result = values.length ? await target.execute(text, values) : await target.query(text)
@@ -223,6 +235,12 @@ const mssql: Adapter = async (config, load) => {
   }
   return {
     client,
+    poolStats: () => ({
+      total: client.size,
+      idle: client.available,
+      busy: client.borrowed,
+      waiting: client.pending,
+    }),
     ...pooledSql(client, 'mssql', async (target, text, params) => {
       const request = target.request()
       for (const [key, value] of Object.entries(named(params))) {
@@ -266,6 +284,10 @@ const oracle: Adapter = async (config, load) => {
   }
   return {
     client,
+    poolStats() {
+      const { connectionsOpen: total, connectionsInUse: busy } = client
+      return { total, busy, idle: total - busy }
+    },
     ping: () => borrow(connection => connection.ping()),
     sql: (text, params) => borrow(async connection => {
       const result = await connection.execute(text, params ?? [], {

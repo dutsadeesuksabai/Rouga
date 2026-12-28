@@ -6,9 +6,11 @@ import {
   type Adapter,
   type Connection,
   type ConnectionConfig,
+  type ConnectionStats,
   type HealthOptions,
   type HealthReport,
   type Params,
+  type PoolStats,
   type QueueOptions,
   type Session,
   type Transaction,
@@ -34,6 +36,8 @@ export function createConnection(
   const capacity = config.maxQueue ?? defaults.maxQueue ?? Infinity
   const timeout = config.queueTimeoutMs ?? defaults.queueTimeoutMs
   let queued = 0
+  let rejected = 0
+  let timedOut = 0
   // A DatabaseSync session has only one physical connection. No unrelated
   // statement may join an open SQLite transaction through the same handle.
   if (driver === 'sqlite' && !adapters.has(driver)) limit = 1
@@ -97,6 +101,7 @@ export function createConnection(
   }
 
   function expire(job: Waiter) {
+    timedOut++
     remove(job).reject(new RougaError('ERR_ROUGA_QUEUE_TIMEOUT', `Timed out waiting for a slot on ${name}.`))
   }
 
@@ -113,6 +118,7 @@ export function createConnection(
     }
     if (queued >= capacity && head) expireOverdue()
     if (queued >= capacity) {
+      rejected++
       throw new RougaError('ERR_ROUGA_QUEUE_FULL', `The queue for ${name} is full.`)
     }
     return new Promise<void>((start, reject) => {
@@ -185,6 +191,28 @@ export function createConnection(
     return check(name, driver, ms, () => (probe ??= managed(ping).finally(() => { probe = undefined })))
   }
 
+  function stats(): ConnectionStats {
+    const snapshot: ConnectionStats = {
+      name, driver, active, queued, rejected, timedOut,
+      state: closing ? 'closing' : ready ? 'ready' : opening ? 'opening' : 'idle',
+      maxConcurrency: Number.isFinite(limit) ? limit : null,
+      maxQueue: Number.isFinite(capacity) ? capacity : null,
+      queueTimeoutMs: timeout ?? null,
+    }
+    if (ready?.poolStats) {
+      try {
+        const raw = ready.poolStats()
+        const pool: PoolStats = {}
+        for (const key of ['total', 'idle', 'busy', 'waiting'] as const) {
+          const value = raw[key]
+          if (value !== undefined && Number.isSafeInteger(value) && value >= 0) pool[key] = value
+        }
+        if (Object.keys(pool).length) return { ...snapshot, pool }
+      } catch { /* Driver metrics are best effort during pool shutdown. */ }
+    }
+    return snapshot
+  }
+
   function close(): Promise<void> {
     if (inside(handle)) return Promise.reject(reentry())
     if (closing) return closing
@@ -216,6 +244,7 @@ export function createConnection(
     },
     withClient,
     health,
+    stats,
     transaction,
     sql,
     close,

@@ -98,3 +98,50 @@ test('invalid probe names fail before loading a client', async () => {
     }
   }
 })
+
+test('PostgreSQL and Neon read public pool counters on demand', async () => {
+  class Pool extends EventEmitter {
+    totalCount = 4
+    idleCount = 0
+    waitingCount = 1
+  }
+  for (const adapter of [sqlAdapters.postgres, cloudAdapters.neon]) {
+    const session = await adapter({}, async () => ({ Pool }))
+    const first = session.poolStats()
+    session.client.idleCount = 3
+    session.client.waitingCount = 0
+    assert.deepEqual(session.poolStats(), { total: 4, idle: 3, busy: 1, waiting: 0 })
+    assert.deepEqual(first, { total: 4, idle: 0, busy: 4, waiting: 1 })
+  }
+})
+
+test('SQL Server uses native borrowed and pending counters even while connections are starting', async () => {
+  class ConnectionPool extends EventEmitter {
+    size = 5
+    available = 1
+    borrowed = 2
+    pending = 3
+    connect() {}
+  }
+  const session = await sqlAdapters.mssql({}, async () => ({ ConnectionPool }))
+  assert.deepEqual(session.poolStats(), { total: 5, idle: 1, busy: 2, waiting: 3 })
+})
+
+test('MariaDB exposes counters without relying on private mysql2 pool state', async () => {
+  const pool = {
+    totalConnections: () => 3,
+    idleConnections: () => 0,
+    activeConnections: () => 3,
+    taskQueueSize: () => 1,
+  }
+  const maria = await sqlAdapters.mariadb({}, async () => ({ createPool: () => pool }))
+  assert.deepEqual(maria.poolStats(), { total: 3, idle: 0, busy: 3, waiting: 1 })
+  const mysql = await sqlAdapters.mysql({}, async () => ({ createPool: () => ({}) }))
+  assert.equal(mysql.poolStats, undefined)
+})
+
+test('Oracle reports open and borrowed connections without inventing a waiting count', async () => {
+  const pool = { connectionsOpen: 7, connectionsInUse: 2 }
+  const session = await sqlAdapters.oracle({}, async () => ({ createPool: () => pool }))
+  assert.deepEqual(session.poolStats(), { total: 7, idle: 5, busy: 2 })
+})

@@ -7,6 +7,7 @@ import { RougaError, type Connection, type ConnectionConfig, type Rouga, type Ro
 export { loadConfig, parseConfig, RougaError }
 export type {
   Adapter,
+  ConnectionStats,
   HealthOptions,
   HealthReport,
   PoolStats,
@@ -89,7 +90,8 @@ export function createRouga(options: RougaOptions = {}): Rouga {
     if (failures.length) throw new AggregateError(failures, 'Failed to close one or more Rouga connections.')
   }
 
-  return Object.assign(lookup, { names, health, closeAll })
+  const stats = () => Object.fromEntries(names().map(name => [name, lookup(name).stats()]))
+  return Object.assign(lookup, { names, health, stats, closeAll })
 }
 
 export const rouga = createRouga()
