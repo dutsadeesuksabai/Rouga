@@ -7,15 +7,23 @@ export interface ConnectionConfig {
   username?: string
   password?: string
   database?: string
+  /** Maximum simultaneous managed operations for this name. Overrides the registry default. */
+  maxConcurrency?: number
   options?: Record<string, any>
 }
 
 export type Params = readonly unknown[] | Record<string, unknown>
 export type DriverLoader = (specifier: string) => Promise<any>
 
+/** A transaction is bound to one connection and only valid inside its callback. */
+export interface Transaction {
+  sql<Result = unknown>(text: string, params?: Params): Promise<Result>
+}
+
 export interface Session<Client = any> {
   client: Client
   sql?: (text: string, params?: Params) => unknown | Promise<unknown>
+  transaction?: <Result>(work: (scope: Transaction) => Promise<Result>) => Promise<Result>
   close?: () => unknown | Promise<unknown>
 }
 
@@ -25,6 +33,8 @@ export type Adapter<Client = any> = (
 ) => Session<Client> | Promise<Session<Client>>
 
 export interface RougaOptions {
+  /** Default per-name limit, independent of the driver's physical pool size. */
+  maxConcurrency?: number
   /** Read a different env.rouga file, or false to skip file access. */
   file?: string | false
   /** Overrides file keys. Defaults to process.env for file-based configuration. */
@@ -41,9 +51,11 @@ export interface Connection<Client = unknown> {
   readonly connect: Promise<Client>
   /** Keep the shared pool or client open until work settles. Does not reserve a single socket. */
   withClient<Result>(work: (client: Client) => Result | PromiseLike<Result>): Promise<Result>
+  /** Commit on success. A rejected callback or failed statement rolls back the transaction. */
+  transaction<Result>(work: (tx: Transaction) => Result | PromiseLike<Result>): Promise<Result>
   /** Result is driver-specific. Pass a row array type for SELECT queries. */
   sql<Result = unknown>(text: string, params?: Params): Promise<Result>
-  /** Drain sql() and withClient() operations, release resources, then allow lazy reopening. */
+  /** Drain active and queued managed work, release resources, then allow lazy reopening. */
   close(): Promise<void>
 }
 
@@ -60,6 +72,7 @@ export type RougaErrorCode =
   | 'ERR_ROUGA_DRIVER'
   | 'ERR_ROUGA_DEPENDENCY'
   | 'ERR_ROUGA_PARAMS'
+  | 'ERR_ROUGA_TRANSACTION'
   | 'ERR_ROUGA_SQL'
 
 export class RougaError extends Error {

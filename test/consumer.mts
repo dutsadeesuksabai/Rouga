@@ -1,9 +1,18 @@
-import rouga, { createRouga, type Adapter, type ConnectionConfig, type Rouga } from 'rouga'
+import rouga, { createRouga, type Adapter, type ConnectionConfig, type Rouga, type Transaction } from 'rouga'
 import type { DatabaseSync } from 'node:sqlite'
 
 const db: Rouga = createRouga({
-  connections: { test: { driver: 'sqlite', database: ':memory:' } satisfies ConnectionConfig },
+  maxConcurrency: 4,
+  connections: { test: { driver: 'sqlite', database: ':memory:', maxConcurrency: 2 } satisfies ConnectionConfig },
 })
+const pinned: Promise<number> = db('test').transaction(async (tx: Transaction) => {
+  const [row] = await tx.sql<{ n: number }[]>('SELECT ? AS n', [42])
+  // @ts-expect-error A transaction does not expose the underlying pool.
+  tx.connect
+  return row.n
+})
+// @ts-expect-error A JavaScript limit must be a number.
+createRouga({ maxConcurrency: '2' })
 const client: DatabaseSync = await db<DatabaseSync>('test').connect
 const native: Promise<DatabaseSync> = db<DatabaseSync>('test').withClient(async sqlite => sqlite)
 const open: Promise<boolean> = db<DatabaseSync>('test').withClient(sqlite => sqlite.isOpen)

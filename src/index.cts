@@ -21,5 +21,6 @@ declare namespace entry {
   type RougaErrorCode = Types.RougaErrorCode
   type RougaOptions = Types.RougaOptions
   type Session<Client = any> = Types.Session<Client>
+  type Transaction = Types.Transaction
 }
 export = entry

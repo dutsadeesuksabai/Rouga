@@ -1,6 +1,6 @@
 import type { EventEmitter } from 'node:events'
 import { named, positional } from '../params.js'
-import { RougaError, type Adapter, type ConnectionConfig, type DriverLoader, type Session } from '../types.js'
+import { RougaError, type Adapter, type ConnectionConfig, type DriverLoader, type Params, type Session } from '../types.js'
 
 function credentials({ username, password }: ConnectionConfig) {
   return {
@@ -60,6 +60,67 @@ function watchPool(pool: EventEmitter, driver: string) {
   })
 }
 
+// The same binder and result mapping work on a pool and a pinned connection.
+function pooledSql(
+  pool: any,
+  driver: 'pg' | 'mysql' | 'mssql',
+  query: (target: any, text: string, params?: Params) => Promise<any>,
+): Pick<Session, 'sql' | 'transaction'> {
+  const pg = driver === 'pg'
+  const mssql = driver === 'mssql'
+  return {
+    sql: query.bind(null, pool),
+    async transaction(work) {
+      const tx = mssql ? pool.transaction() : pg ? await pool.connect() : await pool.getConnection()
+      let reusable = false
+      let aborted = false
+      let fault: Error | undefined
+      // SQL Server can roll back automatically. A checked-out pg client no longer
+      // has its pool's error listener, including while the callback awaits other work.
+      const onAbort = () => { aborted = true }
+      const onError = (error: Error) => { fault = error }
+      if (mssql) tx.on('rollback', onAbort)
+      else tx.on('error', onError)
+      try {
+        if (pg) await tx.query('BEGIN')
+        else if (mssql) await tx.begin()
+        else await tx.beginTransaction()
+        let result
+        try {
+          result = await work({ sql: query.bind(null, tx) })
+          if (fault) throw fault
+        } catch (error) {
+          if (!aborted) {
+            try {
+              if (pg) await tx.query('ROLLBACK')
+              else await tx.rollback()
+              reusable = true
+            } catch (rollbackError) {
+              throw new AggregateError([error, rollbackError], 'Failed to roll back the transaction.')
+            }
+          }
+          throw error
+        }
+        // A failed COMMIT has an uncertain outcome. Never replay it or report success.
+        if (pg) aborted = (await tx.query('COMMIT'))?.command === 'ROLLBACK'
+        else if (!aborted) await tx.commit()
+        reusable = true
+        if (aborted) throw new RougaError('ERR_ROUGA_TRANSACTION', 'The server rolled back the transaction.')
+        return result
+      } finally {
+        // mssql owns checkout, discard and release through its Transaction object.
+        if (mssql) tx.removeListener('rollback', onAbort)
+        else {
+          tx.removeListener('error', onError)
+          if (pg) tx.release(!reusable || !!fault)
+          else if (reusable && !fault) await tx.release()
+          else await tx.destroy()
+        }
+      }
+    },
+  }
+}
+
 export async function openPostgres(
   config: ConnectionConfig,
   load: DriverLoader,
@@ -74,10 +135,10 @@ export async function openPostgres(
   watchPool(client, specifier)
   return {
     client,
-    async sql(text, params) {
-      const result = await client.query(text, positional(params))
+    ...pooledSql(client, 'pg', async (target, text, params) => {
+      const result = await target.query(text, positional(params))
       return result.fields?.length === 0 ? result : (result.rows ?? result)
-    },
+    }),
     close: () => client.end(),
   }
 }
@@ -101,12 +162,12 @@ function mysqlFamily(maria: boolean): Adapter {
     const client = createPool({ ...url, ...fields(config), ...config.options })
     return {
       client,
-      async sql(text, params) {
+      ...pooledSql(client, 'mysql', async (target, text, params) => {
         const values = positional(params)
-        const result = values.length ? await client.execute(text, values) : await client.query(text)
+        const result = values.length ? await target.execute(text, values) : await target.query(text)
         // mysql2 wraps the result with column metadata. MariaDB returns it directly.
         return maria ? result : result[0]
-      },
+      }),
       close: () => client.end(),
     }
   }
@@ -162,14 +223,14 @@ const mssql: Adapter = async (config, load) => {
   }
   return {
     client,
-    async sql(text, params) {
-      const request = client.request()
+    ...pooledSql(client, 'mssql', async (target, text, params) => {
+      const request = target.request()
       for (const [key, value] of Object.entries(named(params))) {
         request.input(key, value)
       }
       const result = await request.query(text)
       return result.recordset ?? result
-    },
+    }),
     close: () => client.close(),
   }
 }

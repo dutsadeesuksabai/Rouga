@@ -37,33 +37,21 @@ Five processes with one registry each can open up to **20 connections per databa
 
 ## Keep a transaction on one connection
 
-Two calls to `.sql()` can borrow different connections from a pool. For a transaction, check out one native client, execute every statement on it and release it in `finally`.
-
-This read-only example uses a [PostgreSQL pool](../postgresql/). The driver's `pool.connect()` borrows a client from the pool returned by Rouga's `.connect` property.
+Two calls to `.sql()` can borrow different connections. Use [the transaction API](../api/#transactionwork) to keep a group of statements together. This PostgreSQL example reserves one unit and records the reservation in the same transaction.
 
 ```js
 import rouga from 'rouga'
 
-export async function readInTransaction(id) {
-  const pool = await rouga('CRM').connect
-  const client = await pool.connect()
-  let discard = false
-
-  try {
-    await client.query('BEGIN READ ONLY')
-    const { rows } = await client.query('SELECT $1::int AS id', [id])
-    await client.query('COMMIT')
-    return rows
-  } catch (error) {
-    try {
-      await client.query('ROLLBACK')
-    } catch {
-      discard = true
-    }
-    throw error
-  } finally {
-    client.release(discard)
-  }
+export function reserve(sku) {
+  return rouga('CRM').transaction(async tx => {
+    const [item] = await tx.sql(
+      'UPDATE stock SET units = units - 1 WHERE sku = $1 AND units > 0 RETURNING units',
+      [sku]
+    )
+    if (!item) throw new Error('Out of stock')
+    await tx.sql('INSERT INTO reservations (sku) VALUES ($1)', [sku])
+    return item.units
+  })
 }
 ```
 
@@ -75,8 +63,28 @@ A transaction on this client covers only statements sent to it. Running queries 
 2. Finish native client work and release checked-out connections.
 3. Call `await rouga.closeAll()` once. In a short script, put this call in `finally`.
 
-Rouga drains active `.sql()` calls before closing their sessions. It cannot track queries made directly on native clients. To close just one pool, use `await rouga('CRM').close()`. A new call during a successful close waits and can reopen the session.
+`close()` waits for active and queued work on that name. A new call during shutdown waits for the pool to close and can then open a fresh pool.
 
 ## Rotate credentials
 
 Closing a pool preserves the registry's [configuration snapshot](../configuration/). To change credentials, create a fresh registry with `createRouga`, verify connectivity, route new work to it and drain the old registry. Budget for both sets of pools during the switch.
+
+## Limit concurrent work
+
+Set `maxConcurrency` once per registry. Each name has its own queue. In this example, CRM can run two operations at once and REPORTS can run four.
+
+```js
+import { createRouga } from 'rouga'
+
+const db = createRouga({
+  maxConcurrency: 4,
+  connections: {
+    CRM: { driver: 'pg', url: process.env.CRM_URL, maxConcurrency: 2 },
+    REPORTS: { driver: 'mysql', url: process.env.REPORTS_URL },
+  },
+})
+```
+
+For file configuration, add `ROUGA_CRM__MAX_CONCURRENCY=2` to `env.rouga`. The default is unlimited except for the built-in SQLite adapter, which runs one operation at a time.
+
+Each `.sql()`, entire `.transaction()` or `.withClient()` callback takes one slot. Extra work waits in arrival order. The queue has no size limit or timeout. Raw `.connect` access bypasses the queue and shutdown tracking. Configure physical pool sizes separately.

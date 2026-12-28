@@ -1,3 +1,4 @@
+import { bindings, inside, runTransaction, scoped } from './transaction.js'
 import { loadDriver, resolveAdapter } from './drivers.js'
 import {
   RougaError,
@@ -6,14 +7,26 @@ import {
   type ConnectionConfig,
   type Params,
   type Session,
+  type Transaction,
 } from './types.js'
+
+interface Waiter {
+  start: () => void
+  next?: Waiter
+}
 
 export function createConnection(
   name: string,
   config: ConnectionConfig,
   adapters: Map<string, Adapter>,
+  limit: number,
 ): Connection {
-  const { driver, adapter, clientOnly } = resolveAdapter(config, adapters)
+  const { driver, adapter, clientOnly, canTransact } = resolveAdapter(config, adapters)
+  // A DatabaseSync session has only one physical connection. No unrelated
+  // statement may join an open SQLite transaction through the same handle.
+  if (driver === 'sqlite' && !adapters.has(driver)) limit = 1
+  let head: Waiter | undefined
+  let tail: Waiter | undefined
   let opening: Promise<Session> | undefined
   let ready: Session | undefined
   let native: Promise<unknown> | undefined
@@ -42,53 +55,88 @@ export function createConnection(
     )
   }
 
+  function reentry() {
+    return new RougaError(
+      'ERR_ROUGA_TRANSACTION',
+      `Already inside a managed callback for ${name}. Use the supplied transaction or native client.`,
+    )
+  }
+
   function connect(): Promise<unknown> {
+    if (inside(handle)) return Promise.reject(reentry())
     // Only cache the client for this open generation. A close must gate even a warm lookup.
     if (closing) return closing.then(connect)
     return (native ??= open().then((session) => session.client))
   }
 
+  // Count queued work immediately so close() cannot pass it. A released
+  // slot belongs to the oldest waiter, even if another call arrives first.
+  function enter() {
+    if (++active <= limit) return
+    return new Promise<void>(start => {
+      const waiter = { start }
+      if (tail) tail.next = waiter
+      else head = waiter
+      tail = waiter
+    })
+  }
+
   function finished() {
+    if (head) {
+      const first = head
+      head = first.next
+      if (!head) tail = undefined
+      first.start()
+    }
     if (--active === 0) drained?.()
   }
 
-  async function withClient<Result>(work: (client: unknown) => Result | PromiseLike<Result>): Promise<Result> {
-    if (typeof work !== 'function') throw new TypeError('Expected a native client callback.')
-    // Account for the callback before awaiting the shared open, just like sql().
+  async function managed<Result>(run: (session: Session) => Result | PromiseLike<Result>): Promise<Result> {
+    if (inside(handle)) throw reentry()
     while (closing) await closing
-    active++
+    const wait = enter()
     try {
       const session = ready ?? (await open())
-      return await work(session.client)
+      if (wait) await wait
+      return await scoped(handle, () => run(session))
     } finally {
       finished()
     }
   }
 
+  function withClient<Result>(work: (client: unknown) => Result | PromiseLike<Result>): Promise<Result> {
+    if (typeof work !== 'function') return Promise.reject(new TypeError('Expected a native client callback.'))
+    return managed(session => work(session.client))
+  }
+
+  function transaction<Result>(work: (tx: Transaction) => Result | PromiseLike<Result>): Promise<Result> {
+    if (typeof work !== 'function') return Promise.reject(new TypeError('Expected a transaction callback.'))
+    const unavailable = () => new RougaError('ERR_ROUGA_TRANSACTION', `${name} does not support transactions.`)
+    if (!canTransact) return Promise.reject(unavailable())
+    return managed(session => {
+      if (!session.transaction) throw unavailable()
+      return session.transaction(tx => runTransaction(tx, work))
+    })
+  }
+
   async function sql<Result>(text: string, params?: Params): Promise<Result> {
     if (clientOnly) throw unsupported()
-    if (typeof text !== 'string' || !text.trim() || text.includes('\0')) {
-      throw new RougaError('ERR_ROUGA_SQL', 'Expected a non-empty SQL statement.')
-    }
-    if (params !== undefined) {
-      if (params === null || typeof params !== 'object') {
-        throw new RougaError('ERR_ROUGA_PARAMS', 'Pass parameters as an array or named object.')
-      }
-      // Take ownership before any await, including the close gate. Driver values keep their identity.
-      params = Array.isArray(params) ? [...params] : { ...params }
-    }
+    if (inside(handle)) throw reentry()
+    const values = bindings(text, params)
     while (closing) await closing
-    active++
+    const wait = enter()
     try {
       const session = ready ?? (await open())
+      if (wait) await wait
       if (!session.sql) throw unsupported()
-      return (await session.sql(text, params)) as Result
+      return (await session.sql(text, values)) as Result
     } finally {
       finished()
     }
   }
 
   function close(): Promise<void> {
+    if (inside(handle)) return Promise.reject(reentry())
     if (closing) return closing
     if (!opening) return Promise.resolve()
     const current = opening
@@ -117,6 +165,7 @@ export function createConnection(
       return connect()
     },
     withClient,
+    transaction,
     sql,
     close,
   }

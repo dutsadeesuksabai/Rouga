@@ -3,13 +3,21 @@ import { parseEnv } from 'node:util'
 import { RougaError, type ConnectionConfig } from './types.js'
 
 const textFields = ['driver', 'url', 'host', 'username', 'password', 'database'] as const
-const fields = new Set<string>([...textFields, 'port', 'options'])
+const fields = new Set<string>([...textFields, 'port', 'options', 'maxConcurrency'])
 const unsafeKeys = new Set(['__proto__', 'constructor', 'prototype'])
 type Env = Record<string, string | undefined>
 type RawConfig = Partial<Record<keyof ConnectionConfig, string>>
 
 function invalid(message: string): never {
   throw new RougaError('ERR_ROUGA_CONFIG', message)
+}
+
+export function checkLimit(value: unknown): number {
+  if (value === undefined) return Infinity
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
+    invalid('Expected a positive integer for maxConcurrency.')
+  }
+  return value
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -33,6 +41,9 @@ export function normalizeConfig(config: ConnectionConfig | string): ConnectionCo
     invalid('Expected a database URL or a connection object. Put driver-specific settings in options.')
   }
   const result: ConnectionConfig = {}
+  if (Object.hasOwn(raw, 'maxConcurrency') && raw.maxConcurrency !== undefined) {
+    result.maxConcurrency = checkLimit(raw.maxConcurrency)
+  }
   for (const field of textFields) {
     if (!Object.hasOwn(raw, field) || raw[field] === undefined) continue
     const value = raw[field]
@@ -89,11 +100,11 @@ export function parseConfig(source: string, overrides: Env = {}): Record<string,
       if (!/^ROUGA_/i.test(key)) continue
       const value = env[key]
       if (value === undefined) continue
-      const match = /^ROUGA_([a-z0-9_]+)__([a-z]+)$/i.exec(key)
+      const match = /^ROUGA_([a-z0-9_]+)__([a-z]+|max_concurrency)$/i.exec(key)
       if (!match || typeof value !== 'string')
         invalid('Expected ROUGA_<NAME>__<FIELD> environment variables.')
       const name = normalizeName(match[1])
-      const field = match[2].toLowerCase()
+      const field = /^max_?concurrency$/i.test(match[2]) ? 'maxConcurrency' : match[2].toLowerCase()
       if (!fields.has(field)) invalid(`Unknown field for ${name}. Put driver-specific settings in __OPTIONS.`)
       const group = groups.get(name) ?? {}
       group[field as keyof ConnectionConfig] = value
@@ -102,8 +113,12 @@ export function parseConfig(source: string, overrides: Env = {}): Record<string,
   }
 
   const result: Record<string, ConnectionConfig> = {}
-  for (const [name, { port, options, ...config }] of groups) {
+  for (const [name, { port, options, maxConcurrency, ...config }] of groups) {
     const entry: ConnectionConfig = config
+    if (maxConcurrency !== undefined) {
+      if (!/^\d+$/.test(maxConcurrency.trim())) invalid(`Expected a numeric MAX_CONCURRENCY for ${name}.`)
+      entry.maxConcurrency = Number(maxConcurrency)
+    }
     if (port !== undefined) {
       if (!/^\d+$/.test(port.trim())) invalid(`Expected a numeric port for ${name}.`)
       entry.port = Number(port)

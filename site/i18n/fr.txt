@@ -103,20 +103,21 @@ configuration.15 {1} et {2}
 configuration.16 Les identifiants du pilote. Utilisez {1} pour le nom d’utilisateur.
 configuration.17 Un nom de base de données, un chemin SQLite ou un nom de service Oracle.
 configuration.18 Un objet JSON contenant des paramètres propres au pilote, comme les limites du pool et les options TLS.
-configuration.19 Gérer la priorité des paramètres
-configuration.20 Le registre par défaut lit le fichier facultatif {1}, puis applique les champs correspondants de {2} en priorité. Il enregistre cet instantané à la première recherche ou au premier appel à {3}. Rouga laisse l’environnement du processus intact.
-configuration.21 Un champ de l’environnement remplace intégralement le champ du fichier. Si vous remplacez {1} par {2}, le paramètre {3} précédent disparaît aussi. Incluez tous les paramètres requis dans la nouvelle valeur.
-configuration.22 Lorsque vous combinez plusieurs sources, chaque entrée de {1} remplace entièrement la connexion correspondante, y compris ses identifiants.
-configuration.23 Évitez d’indiquer des hôtes ou des identifiants contradictoires dans l’URL, les champs et les options. Chaque pilote traite les conflits à sa façon.
-configuration.24 Choisir une source de configuration
-configuration.25 Importez {1} depuis {2} pour créer un registre distinct.
-configuration.26 Registre
-configuration.27 Source
-configuration.28 Fichier par défaut et environnement du processus
-configuration.29 Environnement du processus uniquement
-configuration.30 Fichier personnalisé obligatoire uniquement
-configuration.31 Entrées explicites uniquement
-configuration.32 Dans le code, {1} peut contenir des valeurs comme un certificat en mémoire tampon. Pour TLS, utilisez les paramètres et les autorités de certification de confiance exigés par votre fournisseur. Consultez la {2}référence des pilotes{3} pour les noms des paquets et le {4}guide des pools de connexions{5} pour le renouvellement des identifiants.
+configuration.19 Un entier strictement positif qui limite le {1}nombre d’opérations simultanées{2} pour ce nom.
+configuration.20 Gérer la priorité des paramètres
+configuration.21 Le registre par défaut lit le fichier facultatif {1}, puis applique les champs correspondants de {2} en priorité. Il enregistre cet instantané à la première recherche ou au premier appel à {3}. Rouga laisse l’environnement du processus intact.
+configuration.22 Un champ de l’environnement remplace intégralement le champ du fichier. Si vous remplacez {1} par {2}, le paramètre {3} précédent disparaît aussi. Incluez tous les paramètres requis dans la nouvelle valeur.
+configuration.23 Lorsque vous combinez plusieurs sources, chaque entrée de {1} remplace entièrement la connexion correspondante, y compris ses identifiants.
+configuration.24 Évitez d’indiquer des hôtes ou des identifiants contradictoires dans l’URL, les champs et les options. Chaque pilote traite les conflits à sa façon.
+configuration.25 Choisir une source de configuration
+configuration.26 Importez {1} depuis {2} pour créer un registre distinct.
+configuration.27 Registre
+configuration.28 Source
+configuration.29 Fichier par défaut et environnement du processus
+configuration.30 Environnement du processus uniquement
+configuration.31 Fichier personnalisé obligatoire uniquement
+configuration.32 Entrées explicites uniquement
+configuration.33 Dans le code, {1} peut contenir des valeurs comme un certificat en mémoire tampon. Pour TLS, utilisez les paramètres et les autorités de certification de confiance exigés par votre fournisseur. Consultez la {2}référence des pilotes{3} pour les noms des paquets et le {4}guide des pools de connexions{5} pour le renouvellement des identifiants.
 pooling.title Pools de connexions
 pooling.desc Réutilisez les pools des pilotes entre les requêtes Node.js, limitez le nombre de connexions, exécutez une transaction sur un seul client et fermez les connexions à l’arrêt.
 pooling.1 Réutilisez un même registre Rouga pour toutes les requêtes d’un processus Node.js. À la première utilisation, chaque nom de connexion obtient son propre pool ou client du pilote. Deux noms pointant vers le même serveur peuvent ouvrir deux pools.
@@ -128,16 +129,19 @@ pooling.6 Dimensionner les pools
 pooling.7 Le pilote natif gère les limites de connexion. Dans {1}, définissez l’option appropriée pour chaque nom, en plus de l’hôte et des identifiants.
 pooling.8 Avec ces limites, cinq processus ayant chacun un registre peuvent ouvrir jusqu’à {1}20 connexions par base de données{2}. Si un autre nom pointe vers le même serveur, ajoutez aussi son quota. Prévoyez une marge pour les migrations, la supervision et les réplicas temporaires lors des déploiements.
 pooling.9 Utiliser une seule connexion par transaction
-pooling.10 Deux appels à {1} peuvent emprunter des connexions différentes au pool. Pour une transaction, réservez un client natif, exécutez toutes les instructions sur ce client et libérez-le dans {2}.
-pooling.11 Cet exemple en lecture seule utilise un {1}pool PostgreSQL{2}. La méthode {3} du pilote emprunte un client au pool renvoyé par la propriété {4} de Rouga.
-pooling.12 Une transaction sur ce client ne couvre que les instructions qui lui sont envoyées. Interroger plusieurs bases avec {1} ne garantit ni transaction commune ni instantané cohérent.
-pooling.13 Arrêter le service proprement
-pooling.14 Refusez les nouvelles requêtes et attendez la fin du traitement des requêtes en cours.
-pooling.15 Terminez les opérations des clients natifs et libérez les connexions empruntées.
-pooling.16 Appelez {1} une seule fois. Dans un script court, placez cet appel dans {2}.
-pooling.17 Rouga attend la fin des appels à {1} en cours avant de fermer leurs sessions. Il ne peut pas suivre les requêtes effectuées directement sur les clients natifs. Pour fermer un seul pool, utilisez {2}. Tout nouvel appel reçu pendant la fermeture attend la fin de celle-ci et peut rouvrir la session si la fermeture réussit.
-pooling.18 Renouveler les identifiants
-pooling.19 La fermeture d’un pool conserve l’{1}instantané de configuration{2} du registre. Pour changer les identifiants, créez un nouveau registre avec {3}, vérifiez la connexion, redirigez les nouvelles requêtes vers ce registre et laissez les opérations de l’ancien registre se terminer. Prévoyez assez de connexions pour les deux ensembles de pools pendant la transition.
+pooling.10 Deux appels à {1} peuvent emprunter des connexions différentes au pool. Utilisez l’{2}API de transaction{3} pour regrouper plusieurs instructions. Cet exemple PostgreSQL réserve une unité en stock et enregistre la réservation dans la même transaction.
+pooling.11 Une transaction sur ce client ne couvre que les instructions qui lui sont envoyées. Interroger plusieurs bases avec {1} ne garantit ni transaction commune ni instantané cohérent.
+pooling.12 Arrêter le service proprement
+pooling.13 Refusez les nouvelles requêtes et attendez la fin du traitement des requêtes en cours.
+pooling.14 Terminez les opérations des clients natifs et libérez les connexions empruntées.
+pooling.15 Appelez {1} une seule fois. Dans un script court, placez cet appel dans {2}.
+pooling.16 {1} attend la fin des opérations en cours et en attente pour ce nom. Un nouvel appel effectué pendant l’arrêt attend la fermeture du pool et peut ensuite en ouvrir un autre.
+pooling.17 Renouveler les identifiants
+pooling.18 La fermeture d’un pool conserve l’{1}instantané de configuration{2} du registre. Pour changer les identifiants, créez un nouveau registre avec {3}, vérifiez la connexion, redirigez les nouvelles requêtes vers ce registre et laissez les opérations de l’ancien registre se terminer. Prévoyez assez de connexions pour les deux ensembles de pools pendant la transition.
+pooling.19 Limiter les opérations simultanées
+pooling.20 Définissez {1} une fois par registre. Chaque nom dispose de sa propre file d’attente. Dans cet exemple, CRM peut exécuter deux opérations à la fois et REPORTS peut en exécuter quatre.
+pooling.21 Si vous utilisez un fichier de configuration, ajoutez {1} à {2}. Par défaut, le nombre d’opérations simultanées est illimité, sauf pour l’adaptateur SQLite intégré, qui exécute une seule opération à la fois.
+pooling.22 Chaque appel à {1} occupe une place. Pour {2} et {3}, la place reste occupée pendant toute l’exécution de la fonction de rappel. Les opérations supplémentaires sont traitées par ordre d’arrivée. La file d’attente n’a ni taille maximale ni délai d’expiration. L’accès direct via {4} contourne la file d’attente et Rouga n’attend pas la fin de ces opérations lors de l’arrêt. Réglez séparément le nombre de connexions physiques par pool.
 drivers.title Pilotes pris en charge
 drivers.desc Retrouvez le paquet npm, le nom de l’adaptateur, les paramètres SQL et les possibilités d’accès au client natif pour chacun des 15 adaptateurs de Rouga.
 drivers.1 Rouga prend en charge 15 adaptateurs de bases de données dans Node.js. Onze acceptent du SQL via {1}. Les quatre autres donnent accès à leur SDK natif via {2}. Installez uniquement les paquets utilisés par votre application.
@@ -241,7 +245,7 @@ api.7 Un objet de connexion mis en cache. La recherche détermine le pilote et p
 api.8 Un tableau de noms normalisés. La configuration est lue sans ouvrir de clients.
 api.9 Un registre indépendant avec sa propre configuration et ses propres objets de connexion.
 api.10 Tente de fermer chaque objet de connexion existant. Si une fermeture échoue, la promesse est rejetée avec une erreur {1}.
-api.11 {1} accepte {2}, {3}, {4} et {5}. Chaque entrée de {6} peut être une URL sous forme de chaîne ou un objet {7}. Avant de combiner plusieurs sources, consultez les {8}règles de priorité des paramètres{9}.
+api.11 {1} accepte {2}, {3}, {4}, {5} et {6}. Chaque entrée de {7} peut être une URL sous forme de chaîne de caractères ou un objet de type {8}. Consultez les {9}règles de priorité des paramètres{10} avant de combiner plusieurs sources.
 api.12 Objet de connexion
 api.13 sql(text, params?)
 api.14 Passez une chaîne SQL non vide et respectez le format des paramètres du pilote. Liez séparément les valeurs fournies par l’utilisateur. L’application doit garder le contrôle des noms de connexions, de tables et de colonnes.
@@ -251,18 +255,24 @@ api.17 {1}PostgreSQL{2}
 api.18 {1}MySQL{2}
 api.19 {1}SQL Server{2}
 api.20 Ces lectures renvoient des tableaux de lignes. Le résultat des écritures varie selon le pilote. Consultez la {1}liste des adaptateurs{2} pour repérer les clients qui n’acceptent que l’accès natif.
-api.21 connect
-api.22 {1} renvoie le client natif. La propriété est une promesse. Avec PostgreSQL, appelez {2} sur le pool obtenu pour réserver une connexion dédiée à une transaction.
-api.23 close()
-api.24 {1} attend la fin des requêtes en cours gérées par Rouga et ferme la session de cet objet de connexion. La requête suivante peut la rouvrir. Terminez vous-même les opérations sur les clients natifs avant d’appeler {2}. Consultez le guide sur les {3}pools et l’arrêt du service{4}.
-api.25 Précisez le type du client lors de la recherche et celui du résultat sur {1}. Tous deux valent {2} par défaut. Ces types décrivent vos attentes sans valider les données à l’exécution.
-api.26 Fonctions de configuration
-api.27 {1} analyse le texte d’un fichier d’environnement. Par défaut, les valeurs de remplacement forment un objet vide.
-api.28 {1} lit un fichier. Les valeurs par défaut sont {2} et {3}.
-api.29 Ces deux fonctions renvoient des objets de configuration indexés par nom normalisé. Ils peuvent contenir des secrets. Utilisez {1} pour obtenir uniquement la liste des connexions.
-api.30 Adaptateurs personnalisés
-api.31 Enregistrez une fonction de création dans le code de votre application. Elle reçoit la configuration de la connexion et un chargeur de pilotes facultatifs. Elle renvoie une session directement ou via une promesse. Cet exemple encapsule un client qui implémente {1} et {2}.
-api.32 Seul {1} est obligatoire. Omettez {2} pour un client qui n’offre qu’un accès natif. Si vous utilisez le chargeur, fournissez un nom de paquet provenant du code de confiance de l’application. Consultez le {3}guide de dépannage{4} pour les codes {5} et les erreurs de pilote.
+api.21 transaction(work)
+api.22 Rouga 0.3.0 prend en charge les transactions avec PostgreSQL, Neon, MySQL, MariaDB, SQL Server et SQLite. Chaque fonction de rappel utilise une seule connexion à une seule base de données. Exécutez chaque instruction avec {1}. La syntaxe des paramètres reste celle du pilote.
+api.23 Rouga exécute les instructions dans l’ordre et renvoie le résultat de la fonction de rappel après validation de la transaction. Pour annuler la transaction, levez une exception. L’échec d’une instruction entraîne aussi l’annulation de la transaction, même si vous interceptez l’erreur. La transaction expire à la fin de la fonction de rappel.
+api.24 Utilisez des tables transactionnelles, par exemple des tables InnoDB. Évitez de gérer les transactions manuellement ou d’exécuter des instructions qui entraînent une validation implicite. Si la validation échoue, vérifiez si les modifications ont été enregistrées avant de réessayer.
+api.25 withClient(work)
+api.26 {1} transmet le pool ou le client partagé à votre fonction de rappel. Attendez la fin de toutes les opérations natives dans cette fonction. Lors de l’arrêt, Rouga attend que la fonction se termine. Utilisez {2} si vous avez besoin d’une connexion dédiée.
+api.27 connect
+api.28 {1} renvoie le client natif. La propriété est une promesse. Avec PostgreSQL, appelez {2} sur le pool obtenu pour réserver une connexion dédiée à une transaction.
+api.29 close()
+api.30 {1} attend la fin des requêtes en cours gérées par Rouga et ferme la session de cet objet de connexion. La requête suivante peut la rouvrir. Terminez vous-même les opérations sur les clients natifs avant d’appeler {2}. Consultez le guide sur les {3}pools et l’arrêt du service{4}.
+api.31 Précisez le type du client lors de la recherche et celui du résultat sur {1}. Tous deux valent {2} par défaut. Ces types décrivent vos attentes sans valider les données à l’exécution.
+api.32 Fonctions de configuration
+api.33 {1} analyse le texte d’un fichier d’environnement. Par défaut, les valeurs de remplacement forment un objet vide.
+api.34 {1} lit un fichier. Les valeurs par défaut sont {2} et {3}.
+api.35 Ces deux fonctions renvoient des objets de configuration indexés par nom normalisé. Ils peuvent contenir des secrets. Utilisez {1} pour obtenir uniquement la liste des connexions.
+api.36 Adaptateurs personnalisés
+api.37 Enregistrez une fonction de création dans le code de votre application. Elle reçoit la configuration de la connexion et un chargeur de pilotes facultatifs. Elle renvoie une session directement ou via une promesse. Cet exemple encapsule un client qui implémente {1} et {2}.
+api.38 Seul {1} est obligatoire. Omettez {2} pour un client qui n’offre qu’un accès natif. Si vous utilisez le chargeur, fournissez un nom de paquet provenant du code de confiance de l’application. Consultez le {3}guide de dépannage{4} pour les codes {5} et les erreurs de pilote.
 benchmarks.title Tests de performance
 benchmarks.desc Comparez Rouga aux appels directs aux pilotes sur trois bases SQL et aux ORM sur PostgreSQL. Examinez les mesures et reproduisez les tests.
 benchmarks.1 Combien de temps le routage par nom ajoute-t-il à une requête ? Nous avons testé une {1}version précise de Rouga compilée à partir des sources{2} sur des bases de données en service. Les résultats suivants concernent cette version et cet environnement de test. La version publiée 0.2.2 figure séparément dans la comparaison.
@@ -311,13 +321,14 @@ troubleshooting.11 Utilisez un {1}pilote pris en charge{2} ou enregistrez un ada
 troubleshooting.12 Installez le paquet facultatif du pilote dans votre application et incluez-le dans les dépendances déployées.
 troubleshooting.13 Utilisez un tableau pour les paramètres positionnels ou un objet pour les paramètres nommés. Consultez les {1}exemples de paramètres{2}.
 troubleshooting.14 Vérifiez si le SQL est vide, contient des caractères nuls ou regroupe plusieurs instructions dans un appel SQLite. Pour un adaptateur limité à l’accès natif, utilisez {1}.
-troubleshooting.15 Pourquoi ma configuration est-elle introuvable ?
-troubleshooting.16 Le fichier par défaut est {1} dans le répertoire de travail. Il peut être absent si le déploiement utilise uniquement les variables d’environnement. Un fichier personnalisé doit être accessible en lecture. Vérifiez les deux traits de soulignement avant le nom du champ et utilisez {2} pour les identifiants de connexion.
-troubleshooting.17 Si vous avez passé uniquement {1} à {2}, le registre n’utilise que ces entrées. Un registre existant conserve aussi les paramètres chargés à la première utilisation. Consultez les {3}sources de configuration{4}.
-troubleshooting.18 Pourquoi connect fonctionne-t-il alors que la requête échoue ?
-troubleshooting.19 Un pool qui ouvre les connexions à la demande peut être renvoyé avant la première requête réseau. Testez la connexion dans le même environnement d’exécution que votre service. Vérifiez l’hôte, le port, les identifiants, les autorisations de la base et la chaîne de certificats de confiance. Si vous remplacez {1} via l’environnement, assurez-vous d’inclure tous les paramètres TLS requis.
-troubleshooting.20 Si vous voyez {1}, retirez les parenthèses après la propriété de Rouga qui renvoie une promesse.
-troubleshooting.21 Pourquoi le processus reste-t-il actif ?
-troubleshooting.22 Recherchez les requêtes inachevées, les clients non libérés et les registres supplémentaires. Libérez toutes les connexions empruntées, puis attendez la résolution de {1} sur chaque registre. Une erreur {2} à l’arrêt regroupe les erreurs individuelles dans {3}. Consultez le guide sur les {4}pools et l’arrêt du service{5}.
-troubleshooting.23 Signaler un problème reproductible
-troubleshooting.24 {1}Ouvrez un rapport de configuration{2} en indiquant les versions de Node.js, de Rouga et du pilote, un exemple minimal et le code d’erreur observé. Remplacez les noms d’hôtes, les identifiants, les URL de connexion et les données privées par des valeurs fictives.
+troubleshooting.15 Vérifiez si le pilote prend en charge les transactions et si le serveur a annulé la transaction. Dans la fonction de rappel, utilisez la transaction ou le client fourni. Un nouvel appel sur le même objet de connexion ou l’utilisation d’une transaction expirée provoque une erreur.
+troubleshooting.16 Pourquoi ma configuration est-elle introuvable ?
+troubleshooting.17 Le fichier par défaut est {1} dans le répertoire de travail. Il peut être absent si le déploiement utilise uniquement les variables d’environnement. Un fichier personnalisé doit être accessible en lecture. Vérifiez les deux traits de soulignement avant le nom du champ et utilisez {2} pour les identifiants de connexion.
+troubleshooting.18 Si vous avez passé uniquement {1} à {2}, le registre n’utilise que ces entrées. Un registre existant conserve aussi les paramètres chargés à la première utilisation. Consultez les {3}sources de configuration{4}.
+troubleshooting.19 Pourquoi connect fonctionne-t-il alors que la requête échoue ?
+troubleshooting.20 Un pool qui ouvre les connexions à la demande peut être renvoyé avant la première requête réseau. Testez la connexion dans le même environnement d’exécution que votre service. Vérifiez l’hôte, le port, les identifiants, les autorisations de la base et la chaîne de certificats de confiance. Si vous remplacez {1} via l’environnement, assurez-vous d’inclure tous les paramètres TLS requis.
+troubleshooting.21 Si vous voyez {1}, retirez les parenthèses après la propriété de Rouga qui renvoie une promesse.
+troubleshooting.22 Pourquoi le processus reste-t-il actif ?
+troubleshooting.23 Recherchez les requêtes inachevées, les clients non libérés et les registres supplémentaires. Libérez toutes les connexions empruntées, puis attendez la résolution de {1} sur chaque registre. Une erreur {2} à l’arrêt regroupe les erreurs individuelles dans {3}. Consultez le guide sur les {4}pools et l’arrêt du service{5}.
+troubleshooting.24 Signaler un problème reproductible
+troubleshooting.25 {1}Ouvrez un rapport de configuration{2} en indiquant les versions de Node.js, de Rouga et du pilote, un exemple minimal et le code d’erreur observé. Remplacez les noms d’hôtes, les identifiants, les URL de connexion et les données privées par des valeurs fictives.

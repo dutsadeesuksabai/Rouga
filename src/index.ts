@@ -1,4 +1,4 @@
-import { loadConfig, normalizeConfig, normalizeName, parseConfig } from './config.js'
+import { checkLimit, loadConfig, normalizeConfig, normalizeName, parseConfig } from './config.js'
 import { createConnection } from './connection.js'
 import { RougaError, type Connection, type ConnectionConfig, type Rouga, type RougaOptions } from './types.js'
 
@@ -13,6 +13,7 @@ export type {
   RougaErrorCode,
   RougaOptions,
   Session,
+  Transaction,
 } from './types.js'
 
 function readConnections(options: RougaOptions) {
@@ -39,6 +40,7 @@ function readConnections(options: RougaOptions) {
 
 /** Create an isolated registry. No file I/O or connections until first use. */
 export function createRouga(options: RougaOptions = {}): Rouga {
+  const limit = checkLimit(options.maxConcurrency)
   const adapters = new Map(
     Object.entries(options.adapters ?? {}).map(([key, value]) => [key.trim().toLowerCase(), value]),
   )
@@ -55,7 +57,7 @@ export function createRouga(options: RougaOptions = {}): Rouga {
       const config = configured().get(name)
       if (!config)
         throw new RougaError('ERR_ROUGA_NOT_FOUND', `No connection named ${name}. Check env.rouga.`)
-      handle = createConnection(name, config, adapters)
+      handle = createConnection(name, config, adapters, config.maxConcurrency ?? limit)
       handles.set(name, handle)
     }
     return handle as Connection<Client>

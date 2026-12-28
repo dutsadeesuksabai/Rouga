@@ -17,7 +17,7 @@ For CommonJS use `const rouga = require('rouga')`. The default ESM import, the n
 | `createRouga(options?)` | An independent registry with its own configuration and handles. |
 | `await rouga.closeAll()` | Attempts to close every current handle. Rejects with an `AggregateError` if any close fails. |
 
-`createRouga` accepts `file`, `env`, `connections` and `adapters`. Each entry in `connections` can be a URL string or a `ConnectionConfig` object. See [configuration precedence](../configuration/) before mixing sources.
+`createRouga` accepts `file`, `env`, `connections`, `adapters` and `maxConcurrency`. Each entry in `connections` can be a URL string or a `ConnectionConfig` object. See [configuration precedence](../configuration/) before mixing sources.
 
 ## Connection handle
 
@@ -48,6 +48,44 @@ Pass a nonempty SQL string and the driver's parameter format. Bind user values s
 | [SQL Server](../sql-server/) | `SELECT @id AS id` | `{ id: 42 }` |
 
 These reads return arrays of rows. Write results vary by driver. Check the [adapter list](../drivers/) for clients that only support native access.
+
+### transaction(work)
+
+Rouga 0.3.0 supports transactions on PostgreSQL, Neon, MySQL, MariaDB, SQL Server and SQLite. Each callback uses one connection to one database. Use `tx.sql()` for every statement. The driver keeps its usual parameter syntax.
+
+```js
+import { createRouga } from 'rouga'
+
+const db = createRouga({ connections: { stock: ':memory:' } })
+const stock = db('stock')
+try {
+  await stock.sql('CREATE TABLE items (sku TEXT PRIMARY KEY, units INTEGER)')
+  const units = await stock.transaction(async tx => {
+    await tx.sql('INSERT INTO items VALUES (?, ?)', ['A1', 12])
+    const [row] = await tx.sql('SELECT units FROM items WHERE sku = ?', ['A1'])
+    if (row.units < 0) throw new Error('Invalid stock')
+    return row.units
+  })
+  console.log(units) // 12
+} finally {
+  await db.closeAll()
+}
+```
+
+Rouga runs statements in order and returns the callback result after commit. Throw to roll back. A failed statement also triggers rollback even if you catch the error. The transaction expires when the callback ends.
+
+Use transactional tables such as InnoDB. Avoid manual transaction control and statements that commit implicitly. If a commit fails, check the outcome before retrying.
+
+### withClient(work)
+
+`withClient()` passes the shared pool or client to your callback. Await all native work inside it. Shutdown waits for the callback. Use `transaction()` when you need a dedicated connection.
+
+```js
+const rows = await rouga('CRM').withClient(async pool => {
+  const result = await pool.query('SELECT $1::int AS id', [42])
+  return result.rows
+})
+```
 
 ### connect
 

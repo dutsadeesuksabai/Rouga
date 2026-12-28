@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import type { SQLInputValue } from 'node:sqlite'
-import { RougaError, type Adapter, type ConnectionConfig } from '../types.js'
+import { RougaError, type Adapter, type ConnectionConfig, type Params } from '../types.js'
 
 function location({ url, database }: ConnectionConfig): string {
   if (!url) {
@@ -27,25 +27,43 @@ export const sqlite: Adapter = async (config) => {
   const path = location(config)
   const { DatabaseSync } = await import('node:sqlite')
   const client = new DatabaseSync(path, config.options ?? {})
+  function sql(text: string, params?: Params) {
+    const statement = client.prepare(text)
+    // SQLite prepares just the first statement. Detect a second one before executing either.
+    if (text.includes(';')) {
+      const tail = text.slice(statement.sourceSQL.length)
+      if (tail.replace(/--[^\n]*|\/\*[\s\S]*?\*\//g, '').trim()) {
+        throw new RougaError(
+          'ERR_ROUGA_SQL',
+          'Use one SQLite statement per call or the native client.exec() for scripts.',
+        )
+      }
+    }
+    // Column metadata also handles CTEs, RETURNING and empty SELECT results.
+    const method = statement.columns().length ? 'all' : 'run'
+    if (params === undefined) return statement[method]()
+    if (Array.isArray(params)) return statement[method](...params)
+    return statement[method](params as Record<string, SQLInputValue>)
+  }
   return {
     client,
-    sql(text, params) {
-      const statement = client.prepare(text)
-      // SQLite prepares just the first statement. Detect a second one before executing either.
-      if (text.includes(';')) {
-        const tail = text.slice(statement.sourceSQL.length)
-        if (tail.replace(/--[^\n]*|\/\*[\s\S]*?\*\//g, '').trim()) {
-          throw new RougaError(
-            'ERR_ROUGA_SQL',
-            'Use one SQLite statement per call or the native client.exec() for scripts.',
-          )
+    sql,
+    async transaction(work) {
+      client.exec('BEGIN')
+      try {
+        const result = await work({ sql: async <T>(text: string, params?: Params) => sql(text, params) as T })
+        client.exec('COMMIT')
+        return result
+      } catch (error) {
+        if (client.isTransaction !== false) {
+          try {
+            client.exec('ROLLBACK')
+          } catch (rollbackError) {
+            throw new AggregateError([error, rollbackError], 'Failed to roll back the transaction.')
+          }
         }
+        throw error
       }
-      // Column metadata also handles CTEs, RETURNING and empty SELECT results.
-      const method = statement.columns().length ? 'all' : 'run'
-      if (params === undefined) return statement[method]()
-      if (Array.isArray(params)) return statement[method](...params)
-      return statement[method](params as Record<string, SQLInputValue>)
     },
     close: () => client.close(),
   }

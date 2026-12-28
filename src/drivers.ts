@@ -22,6 +22,7 @@ const aliases = new Map(
   }),
 )
 const nativeOnly = new Set(['mongodb', 'redis', 'dynamodb', 'supabase'])
+const transactional = new Set(['postgres', 'neon', 'mssql', 'mysql', 'mariadb', 'sqlite'])
 
 export function resolveAdapter(config: ConnectionConfig, custom: Map<string, Adapter>) {
   const scheme = config.url?.match(/^([a-z][a-z0-9+.-]*):/i)?.[1].toLowerCase()
@@ -37,7 +38,12 @@ export function resolveAdapter(config: ConnectionConfig, custom: Map<string, Ada
       'Unknown database driver. Set an explicit driver or register an adapter.',
     )
   }
-  return { driver, adapter, clientOnly: !custom.has(driver) && nativeOnly.has(driver) }
+  return {
+    driver,
+    adapter,
+    clientOnly: !custom.has(driver) && nativeOnly.has(driver),
+    canTransact: custom.has(driver) || transactional.has(driver),
+  }
 }
 
 // Only adapter code supplies module specifiers. Config strings are never imported.

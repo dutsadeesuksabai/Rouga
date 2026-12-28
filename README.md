@@ -6,7 +6,7 @@
 [![CI status](https://github.com/dutsadeesuksabai/Rouga/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dutsadeesuksabai/Rouga/actions/workflows/ci.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-16766f)](https://github.com/dutsadeesuksabai/Rouga/blob/main/LICENSE)
 
-[Quickstart](https://rouga.pages.dev/) · [Database drivers](https://rouga.pages.dev/drivers/) · [API reference](https://rouga.pages.dev/api/) · [Benchmarks](https://rouga.pages.dev/benchmarks/)
+[Quickstart](https://rouga.app/) · [Transactions](#transactions) · [Concurrency limits](#concurrency-limits) · [Database drivers](https://rouga.app/drivers/) · [API reference](https://rouga.app/api/) · [Benchmarks](https://rouga.app/benchmarks/)
 
 Your orders live in SQL Server, customer profiles in PostgreSQL, and balances in MySQL. Fetch all three for one customer in parallel.
 
@@ -92,6 +92,46 @@ try {
 
 CommonJS uses `const rouga = require('rouga')` inside an async function. TypeScript declarations ship with the package. Both module formats share the default registry.
 
+## Transactions
+
+Rouga 0.3.0 adds `.transaction(work)` for PostgreSQL, Neon, SQL Server, MySQL, MariaDB and SQLite. The callback gets one connection for one database. This PostgreSQL example assumes a unique `stock.sku` and write access. If the reservation insert fails, the stock count stays unchanged.
+
+```js
+import rouga from 'rouga'
+
+export function reserve(sku) {
+  return rouga('CRM').transaction(async tx => {
+    const [item] = await tx.sql(
+      'UPDATE stock SET units = units - 1 WHERE sku = $1 AND units > 0 RETURNING units',
+      [sku]
+    )
+    if (!item) throw new Error('Out of stock')
+    await tx.sql('INSERT INTO reservations (sku) VALUES ($1)', [sku])
+    return item.units
+  })
+}
+```
+
+- Await each `tx.sql()`. Statements run in order, even when submitted together. The promise resolves with your callback's return value after commit.
+- Throw to roll back. A failed statement also forces rollback, even if the callback catches it. If commit fails, verify the outcome before retrying.
+- Use transactional tables such as InnoDB. Avoid manual transaction commands and statements that implicitly commit. Transactions on separate names are independent.
+- Use the supplied `tx` inside the callback. Reusing the same handle inside it, using an expired transaction or requesting an unsupported adapter raises `ERR_ROUGA_TRANSACTION`.
+
+[Try a complete SQLite example](https://rouga.app/api/#transactionwork) without installing a driver.
+
+## Concurrency limits
+
+Add a positive integer to `env.rouga` to limit work for one name. With the settings below, a third CRM job waits while two run. BILLING can still run four.
+
+```dotenv
+ROUGA_CRM__MAX_CONCURRENCY=2
+ROUGA_BILLING__MAX_CONCURRENCY=4
+```
+
+In code, `createRouga({ maxConcurrency: 4 })` sets a default for each name. A connection's own `maxConcurrency` overrides it. The default is unlimited, except for built-in SQLite which always runs one managed operation at a time per handle.
+
+Each `.sql()` call, whole `.transaction()` or `.withClient()` callback uses one slot. Waiting jobs start in arrival order. The queue has no timeout or size cap. Set driver pool sizes separately. Raw `.connect` bypasses the limit and shutdown tracking.
+
 ## How much time does Rouga add?
 
 We ran **90,000 verified reads** across three Docker containers. Each batch fetched one indexed row from each database in parallel. Both paths used the same warmed pools, bound values and SQL. Each column shows the median of five runs in milliseconds.
@@ -128,6 +168,7 @@ These results cover raw SQL with one pooled connection. Rouga leaves models, mig
 | Check | Evidence |
 | --- | --- |
 | Core and adapters | Tests cover concurrent opening, retry, draining active queries on shutdown, SQLite and simulated driver APIs. |
+| Three live databases | [Integration tests](https://github.com/dutsadeesuksabai/Rouga/actions/workflows/transactions.yml) hold six transactions open across SQL Server, MySQL and PostgreSQL, check connection IDs, commit and rollback, and drain queued work before reopening. |
 | Published format | The [package check](https://github.com/dutsadeesuksabai/Rouga/blob/main/scripts/check-package.mjs) installs the tarball in a clean directory, checks types and both module formats, and runs the installed demo. |
 | Linux | [Live CI runs on Node 22, 24 and 26](https://github.com/dutsadeesuksabai/Rouga/actions/workflows/ci.yml) |
 
@@ -140,7 +181,7 @@ The separate Docker benchmark exercised three live database engines. Cloud adapt
 Use [Node's environment file syntax](https://nodejs.org/api/util.html#utilparseenvcontent). Separate the connection name and field with **two underscores**. See [env.rouga.example](https://github.com/dutsadeesuksabai/Rouga/blob/main/env.rouga.example) for MySQL, MongoDB, Redis and cloud configuration.
 
 - Names use ASCII letters, digits and single internal underscores. Lookup trims surrounding whitespace and ignores case. `sales_eu` and ` SALES_EU ` are the same connection.
-- Available fields are `DRIVER`, `URL`, `HOST`, `PORT`, `USERNAME`, `PASSWORD`, `DATABASE` and `OPTIONS`. The last accepts a JSON object of native driver settings. Use numeric ports from 1 to 65535. Quote values containing `#` or spaces and percent-encode URL credentials.
+- Available fields are `DRIVER`, `URL`, `HOST`, `PORT`, `USERNAME`, `PASSWORD`, `DATABASE`, `MAX_CONCURRENCY` and `OPTIONS`. The last accepts a JSON object of native driver settings. Use numeric ports from 1 to 65535. Quote values containing `#` or spaces and percent-encode URL credentials.
 - An explicit driver takes priority. Common schemes include `postgres:`, `postgresql:`, `mysql:`, `mariadb:`, `mssql:`, `sqlserver:`, `oracle:`, `sqlite:`, `file:`, `libsql:`, `mongodb:`, `mongodb+srv:`, `redis:` and `rediss:`. For HTTP endpoints set the driver. Avoid conflicting credentials or hosts across URLs, fields and options. Each SDK has its own precedence.
 - Configuration is read once per registry, on the first lookup or `names()`. The default file is optional. Matching `process.env` keys replace individual fields, including the entire `OPTIONS` object. Rouga never writes to `process.env`. Create a fresh registry when rotating credentials.
 - Add `env.rouga` to your application's `.gitignore`. Keep credentials in the deployment environment or a secrets manager. Treat configuration, raw clients and driver errors as sensitive. Only let trusted code choose connection names, adapter settings and SQL identifiers. Pass user values as parameters.
@@ -202,10 +243,10 @@ Generics describe the expected result or client. They do not validate rows. Prog
 | `createRouga({ connections })` | In-memory configuration only. If a file or environment is also supplied, an explicit connection replaces the entire matching entry. |
 | `parseConfig(text, overrides?)` / `loadConfig(path?, overrides?)` | Return normalized configuration, including secrets |
 | `rouga.names()` | List names without opening any drivers |
-| `await rouga(name).close()` | Drain managed queries and close that name. A later call reopens it. |
+| `await rouga(name).close()` | Drain active and queued managed work and close that name. A later call reopens it. |
 | `await rouga.closeAll()` | Close all current handles and report failures in an `AggregateError` |
 
-Reuse a registry for the life of a process. Size each pool with your worker count in mind. Failed opens can be retried by a later call. Rouga never replays a query. Stop accepting new work and finish operations on raw clients before closing. For transactions, check out one native connection and release it in a `finally` block. Separate `.sql()` calls can run on different pooled connections, and separate databases do not share a transaction.
+Reuse a registry for the life of a process. Size each pool with your worker count in mind. Failed opens can be retried by a later call. Rouga never replays a query. Stop accepting new work and finish operations on raw clients before closing.
 
 ## Concurrent requests
 
@@ -218,9 +259,9 @@ const [eu, us] = await Promise.all([
 ])
 ```
 
-Use a fresh array or object for each call, especially on npm 0.2.3. **On main, pending release**, `.sql()` copies the outer parameter list or named object at call time, even while a pool is opening or closing. The registry also copies top-level driver options on first use. Nested objects, arrays and buffers are shared by reference. Keep them unchanged until the work settles.
+Since 0.3.0, `.sql()` copies the outer parameter list or named object at call time, even while a pool is opening or closing. The registry also copies top-level driver options on first use. Nested objects, arrays and buffers are shared by reference. Keep them unchanged until the work settles.
 
-The new `.withClient()` method on main lets Rouga wait for native operations during shutdown. The callback receives the same native pool or SDK client as `.connect`.
+Use `.withClient()` to let Rouga wait for native operations during shutdown. The callback receives the same native pool or SDK client as `.connect`.
 
 ```js
 const rows = await rouga('CRM').withClient(async pool => {
@@ -229,7 +270,7 @@ const rows = await rouga('CRM').withClient(async pool => {
 })
 ```
 
-Return or await all work inside the callback. Use the supplied client directly. Waiting for the same handle to close from inside the callback would deadlock. `.withClient()` tracks the callback lifetime. It does not reserve a dedicated connection or start a transaction.
+Return or await all work inside the callback. Use the supplied client directly. Calling the same handle from inside the callback fails immediately to prevent a deadlock. For a dedicated connection, use `.transaction()`.
 
 ## Add a driver
 
@@ -260,5 +301,7 @@ Omit `sql` for client-only APIs. The adapter also receives a second argument, an
 ## Development
 
 In a [source checkout](https://github.com/dutsadeesuksabai/Rouga), run `npm ci` and `npm test` for type checks, SQLite integration and adapter tests with simulated services. `npm run bench` compares direct SQLite queries and routed queries. See [benchmark notes](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/README.md) for the optional native lookup prototypes. `npm pack` builds the release archive. The MIT license covers the project source. Optional drivers have their own licenses.
+
+Run `npm run db:up` followed by `npm run test:db` for simultaneous transactions against all three disposable Docker databases. Use `npm run db:down` to remove the test containers and volumes when finished.
 
 To benchmark SQL Server, MySQL and PostgreSQL simultaneously, use [the Docker Compose benchmark](https://github.com/dutsadeesuksabai/Rouga/blob/main/bench/README.md#three-database-benchmark) from the source checkout. It compares parameterized reads on the same three warm pools and verifies each result.

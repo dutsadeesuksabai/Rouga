@@ -53,12 +53,14 @@ try {
       const cjs = createRequire(import.meta.url)('rouga')
       assert.equal(cjs, rouga)
       assert.equal(cjs.createRouga, createRouga)
-      const db = createRouga({ connections: { sample: ':memory:' } })
+      const db = createRouga({ maxConcurrency: 1, connections: { sample: ':memory:' } })
       try {
         const [row] = await db('sample').sql('SELECT ? AS value', [42])
         assert.equal(row.value, 42)
         const value = await db('sample').withClient(client => client.prepare('SELECT 7 AS v').get().v)
         assert.equal(value, 7)
+        const [result] = await db('sample').transaction(tx => tx.sql('SELECT ? AS n', [3]))
+        assert.equal(result.n, 3)
       } finally {
         await db.closeAll()
       }

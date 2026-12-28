@@ -1,6 +1,6 @@
 {
   "name": "rouga",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "description": "Manage multiple databases in Node.js by name. Reuse connection pools for SQL Server, MySQL and PostgreSQL, or access native clients from JavaScript and TypeScript.",
   "license": "MIT",
   "homepage": "https://github.com/dutsadeesuksabai/Rouga#readme",
@@ -67,6 +67,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && esbuild src/index.ts --bundle --platform=node --target=node22.16 --format=esm --packages=external --minify --keep-names --outfile=dist/index.js",
     "test": "npm run build && tsc -p test/tsconfig.json && node --test test/*.test.cjs",
+    "test:db": "npm run build && node bench/transactions.mjs",
     "demo": "npm run build && node examples/demo.mjs",
     "bench": "npm run build && node bench/sqlite.mjs",
     "bench:orm": "npm run build && node bench/orm/run.mjs",
