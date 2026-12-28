@@ -98,18 +98,8 @@ details > * + * { margin-top: 12px }
 .sparks g:nth-child(even) use { animation-delay: -1.7s }
 .sparks g:nth-child(3n) use { animation-delay: -.8s }
 .tag { transform-box: fill-box; transform-origin: center; animation: lift 5.4s ease-in-out infinite }
-.flow { pointer-events: none }
-.boost .tag { animation: lift 5.4s ease-in-out infinite, stamp 1.2s cubic-bezier(.25,.7,.15,1) }
-@keyframes stamp {
-  0%, 100% { scale: 1; rotate: 0deg }
-  25% { scale: 1.025; rotate: -.9deg }
-  60% { scale: .998; rotate: .18deg }
-}
-.mist use { animation: disperse .6s ease-out both }
-@keyframes disperse {
-  from { opacity: .85; translate: 0 0 }
-  to { opacity: 0; translate: 0 -16px }
-}
+.ribbon { pointer-events: none }
+.ribbon-body, .wash, .flare, .beads { transform-origin: 0 0 }
 .network.paused * { animation-play-state: paused }
 .replaying .map { animation: repaint .85s cubic-bezier(.15,.85,.2,1) both }
 .replaying.paused .map { animation: none }

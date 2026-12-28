@@ -1,5 +1,6 @@
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { createHash } from 'node:crypto'
 import { Marked } from 'marked'
 import hljs from 'highlight.js'
 import { pages as master, head, emitMetadata } from './metadata.mjs'
@@ -18,6 +19,11 @@ function write(file, data) {
   writeFileSync(dest, data)
 }
 const copy = (from, to = from) => copyFileSync(join(root, from), join(dist, to))
+// Keep the HTML and its animation code in sync across browser and CDN caches.
+const assets = Object.fromEntries(['theme.js', 'app.js', 'style.css', 'navigation.css', 'themes.css'].map(file => {
+  const revision = createHash('sha256').update(read(file)).digest('hex').slice(0, 12)
+  return [file, `/${file}?v=${revision}`]
+}))
 const github = 'https://github.com/dutsadeesuksabai/Rouga'
 const npm = 'https://www.npmjs.com/package/rouga'
 const masterContent = Object.fromEntries(master.map(p => [p.slug, read(`content/${p.slug}.md`)]))
@@ -182,15 +188,15 @@ function renderEdition(book) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <script src="/theme.js"></script>
+  <script src="${assets['theme.js']}"></script>
   ${meta}
   <link rel="icon" type="image/svg+xml" href="/mark.svg">
   <link rel="preload" as="font" type="font/woff2" href="/anton.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/public-sans.woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/navigation.css">
-  <link rel="stylesheet" href="/themes.css">
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="${assets['style.css']}">
+  <link rel="stylesheet" href="${assets['navigation.css']}">
+  <link rel="stylesheet" href="${assets['themes.css']}">
+  <script src="${assets['app.js']}" defer></script>
   </head>
   <body data-root="${prefix}/" data-messages="${esc(JSON.stringify({
       copied: book.t.copied, fallback: book.t.fallback, pause: book.t.pause, play: book.t.play,
@@ -233,4 +239,4 @@ copy('node_modules/@fontsource/anton/LICENSE', 'anton-license.txt')
 copy('node_modules/lucide-static/LICENSE', 'lucide-license.txt')
 copy('../assets/Rouga-Angular.svg', 'rouga.svg')
 copy('../assets/Rouga-R.svg', 'mark.svg')
-for (const file of ['app.js', 'theme.js', 'style.css', 'navigation.css', 'themes.css', 'paper.svg', 'social.png', '_headers']) copy(file)
+for (const file of [...Object.keys(assets), 'paper.svg', 'social.png', '_headers']) copy(file)

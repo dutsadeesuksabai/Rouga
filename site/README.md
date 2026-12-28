@@ -18,6 +18,14 @@ Edit articles in `site/content` and navigation, descriptions and canonical URLs 
 
 Before uploading, try the copy buttons, package managers, search (press `/`), narrow-screen menu, driver links and animation controls. Check the hover effects and reduced motion setting. Try both themes and the system preference. Switch languages on a section link and check that it opens the same section.
 
+## Quickstart animation
+
+The three arrows around the wordmark show the order of the paint strokes. They are decorative and never indicate a database or network status. The static SVG contains the complete mark, including the halftone shadows. The moving layer uses the browser's Web Animations API.
+
+Each 5.8-second cycle fills the upper, right and lower arrows. The tips kick forward at 860, 1260 and 2040 milliseconds. A splash lasts 430 milliseconds. Each tip has two reusable groups containing five droplets in total. Devices reporting at most two logical processors or a data-saving preference skip the droplets.
+
+Hover or tap starts a 1.56-second accelerated pass. Further input waits until the pass finishes. Replay rewinds the same objects. Pause and offscreen visibility changes freeze the timelines. Reduced motion starts with the static mark and keeps the Play control available.
+
 ## Translate a page
 
 The build extracts English text from Markdown, page metadata and the labels in `site/localize.mjs`. The file `site/i18n/en.txt` records the expected English text for each key. When a source phrase changes, update that entry and the corresponding translations. Adding or moving paragraphs can change the numbered keys within an article.

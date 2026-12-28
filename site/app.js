@@ -71,44 +71,85 @@ if (network) {
   const svg = $('.map')
   const toggle = $('.motion')
   const replay = $('.replay')
-  const mist = $('.mist')
-  const inks = ['#ff79a5', '#55daca', '#fffdf3']
-  const burst = all('.flow .turbo')
-  function boost() {
-    if (svg.animationsPaused() || network.classList.contains('boost')) return
-    for (const layer of burst) layer.beginElement()
-    network.classList.add('boost')
+  const light = navigator.hardwareConcurrency <= 2 || navigator.connection?.saveData
+  const cycle = 5800
+  const strokes = []
+
+  // A single shared clock moves the stencils. The idle loop and input reuse
+  // exactly the same shapes and animations, including on repeated taps.
+  function track(node, start, duration, frames) {
+    const keys = frames.map(([fraction, transform, opacity = 1, easing = 'linear']) => ({
+      offset: (start + fraction * duration) / cycle, transform, opacity, easing,
+    }))
+    // Hold the initial and final frames through the quiet part of the cycle.
+    const timeline = [{ ...keys[0], offset: 0 }, ...keys, { ...keys.at(-1), offset: 1 }]
+    strokes.push(node.animate(timeline, { duration: cycle, iterations: Infinity }))
   }
-  burst[0]?.addEventListener('endEvent', () => network.classList.remove('boost'))
-  svg.addEventListener('pointerenter', boost)
-  svg.addEventListener('pointerdown', event => {
-    if (event.pointerType !== 'touch') boost()
-  })
-  let lastSpray = -Infinity
-  let sprayIndex = 0
-  function spray(event) {
-    if (svg.animationsPaused() || event.timeStamp - lastSpray < 65) return
-    if (event.pointerType === 'touch' && event.type !== 'pointerdown') return
-    lastSpray = event.timeStamp
-    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse())
-    const fleck = document.createElementNS(svg.namespaceURI, 'use')
-    fleck.setAttribute('href', '#flecks')
-    fleck.setAttribute('fill', inks[sprayIndex++ % inks.length])
-    fleck.setAttribute('transform', `translate(${point.x} ${point.y}) rotate(${sprayIndex * 37}) scale(.4)`)
-    fleck.addEventListener('animationend', () => fleck.remove(), { once: true })
-    if (mist.childElementCount >= 16) mist.firstChild.remove()
-    mist.append(fleck)
+
+  const snap = 'cubic-bezier(.13,.8,.27,1)'
+  function paint(node, start, contact, kick) {
+    track(node.querySelector('.wash'), start, contact - start + 460, [
+      [0, 'translateX(-180px)', 0], [.10, 'translateX(-30px)'],
+      [.76, 'translateX(830px)'], [1, 'translateX(890px)', 0],
+    ])
+    track(node.querySelector('.ribbon-body'), contact - 185, 620, [
+      [0, 'translate(0,0)'], [.21, 'translate(0,0)', 1, snap],
+      [.37, kick, 1, snap], [1, 'translate(0,0)'],
+    ])
+    track(node.querySelector('.flare'), contact - 40, 430, [
+      [0, 'scale(.06)', 0, snap], [.28, 'scale(1)', 1],
+      [.55, 'translateX(7px) scale(.85)', 1], [1, 'translateX(24px) scale(.1)', 0],
+    ])
+    if (light) return
+    const [high, low] = node.querySelectorAll('.beads')
+    track(high, contact, 610, [
+      [0, 'translate(0,0) scale(.3)', 0, snap], [.28, 'translate(25px,-16px) scale(1)'],
+      [.62, 'translate(41px,-17px) scale(.94)'], [1, 'translate(65px,-6px) scale(.22)', 0],
+    ])
+    track(low, contact + 50, 520, [
+      [0, 'translate(0,0) scale(.1)', 0, snap], [.38, 'translate(26px,12px) scale(1)'],
+      [1, 'translate(53px,38px) scale(.2)', 0],
+    ])
   }
-  svg.addEventListener('pointermove', spray)
-  svg.addEventListener('pointerdown', spray)
+  const [upper, turn, lower] = all('.ribbon')
+  paint(upper, 90, 860, 'translate(9px,-2px)')
+  paint(turn, 725, 1260, 'translate(-2px,7px)')
+  paint(lower, 1150, 2040, 'translate(-4px,-7px)')
+
+  // The wordmark compresses before the three strokes land in quick succession.
+  const stamp = svg.querySelector('.tag').animate([
+    { scale: 1 }, { scale: .976, offset: .08, easing: snap },
+    { scale: 1.035, offset: .26 }, { scale: 1, offset: .55 }, { scale: 1 },
+  ], { duration: 1560 })
+  stamp.cancel()
+  stamp.onfinish = () => {
+    for (const stroke of strokes) stroke.playbackRate = 1
+  }
+  function burst() {
+    if (svg.animationsPaused() || stamp.playState === 'running') return
+    for (const stroke of strokes) {
+      stroke.playbackRate = 1.82
+      stroke.currentTime = 0
+    }
+    stamp.currentTime = 0
+    stamp.play()
+  }
+  svg.addEventListener('pointerenter', burst)
+  svg.addEventListener('pointerdown', burst)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let paused = reduced.matches
   let onScreen = true
   function sync() {
     const stop = paused || document.hidden || !onScreen
-    if (stop) mist.replaceChildren()
-    if (stop) svg.pauseAnimations()
-    else svg.unpauseAnimations()
+    if (stop) {
+      svg.pauseAnimations()
+      for (const stroke of strokes) stroke.pause()
+      if (stamp.playState === 'running') stamp.pause()
+    } else {
+      svg.unpauseAnimations()
+      for (const stroke of strokes) stroke.play()
+      if (stamp.playState === 'paused') stamp.play()
+    }
     network.classList.toggle('paused', stop)
     replay.disabled = paused
     toggle.title = paused ? messages.play : messages.pause
@@ -118,9 +159,8 @@ if (network) {
   replay.addEventListener('click', () => {
     if (svg.animationsPaused()) return
     svg.setCurrentTime(0)
-    network.classList.remove('boost')
-    boost()
-    for (const animation of svg.getAnimations({ subtree: true })) animation.currentTime = 0
+    stamp.cancel()
+    burst()
     network.classList.remove('replaying')
     void svg.getBoundingClientRect()
     network.classList.add('replaying')

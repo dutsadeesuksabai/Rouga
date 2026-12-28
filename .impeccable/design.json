@@ -224,13 +224,13 @@
         "purpose": "Reveal the illustration diagonally."
       },
       {
-        "name": "mist",
-        "value": "disperse .6s ease-out both",
-        "purpose": "Fade flecks after a pointer moves or taps."
+        "name": "ink-splash",
+        "value": "430ms",
+        "purpose": "Separate the splash from the arrowhead on impact."
       },
       {
         "name": "stamp",
-        "value": "stamp 1.2s cubic-bezier(.25,.7,.15,1)",
+        "value": "1560ms",
         "purpose": "Emphasize the wordmark as paint accelerates on hover."
       },
       {
@@ -245,18 +245,18 @@
       },
       {
         "name": "upper-stroke",
-        "value": "3.4s",
-        "purpose": "Trace the top mint arrow."
+        "value": "860ms",
+        "purpose": "Land the first stroke at the top arrowhead."
       },
       {
         "name": "middle-stroke",
-        "value": "3.9s",
-        "purpose": "Trace the pink arrow."
+        "value": "1260ms",
+        "purpose": "Land the second stroke on the pink curve."
       },
       {
         "name": "lower-stroke",
-        "value": "3.1s",
-        "purpose": "Trace the lower mint arrow."
+        "value": "2040ms",
+        "purpose": "Finish the sequence at the lower arrowhead."
       }
     ],
     "breakpoints": [

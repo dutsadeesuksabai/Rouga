@@ -31,12 +31,23 @@ const definitions = `<defs>
   <path id="flash" d="M0-29Q2-3 20 0 2 3 0 29 -2 3-20 0-2-3 0-29Z"/>
   <path id="cross" d="M-14-16 0-5 16-19 6-1 16 14 0 6-16 17-6 0Z"/>
   <path id="drip" d="M-11 0Q0 0-2 33L-3 51C-4 57-8 67-1 67S3 57 2 52L2 21Q1 3 11 0Z"/>
-  ${[['aqua', '#57ffde'], ['rose', '#ff9779'], ['gloss', '#fffdf3']].map(([name, color]) =>
-    `<radialGradient id="${name}" fx="69%" fy="50%">
-      <stop stop-color="${color}"/>
-      <stop offset=".38" stop-color="${color}" stop-opacity=".69"/>
-      <stop offset="1" stop-color="${color}" stop-opacity="0"/>
-    </radialGradient>`).join('')}
+  <pattern id="screen" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(26)">
+    <circle cx="4" cy="4" r="2.3" fill="${ink}"/>
+  </pattern>
+  <g id="flood">
+    <path fill="currentColor" d="M-1140-340H-57L-115-236-40-249-72-165-4-206-19-114-51-60-9-90-54-13
+      Q-17-46 19-47L-8-22 63-42-10-3 11-5-41 35-16 29-73 100-31 80-93 155-21 134-62 209 2 163-31 345H-1140Z"/>
+    <path d="M-95-225 -133-148 -47-180 -204-92 -165-158 -284-93ZM-278-42 -118-102 -138-69 -75-82 -247-6 -231-41
+      -365 8ZM-227 44 -52-14 -156 52 -118 50 -249 105 -198 60 -352 130Z" fill="url(#screen)" opacity=".43"/>
+    <path d="M18-117 66-147-2-77ZM-109 43 -62 14-78 33 10 6 -94 65 -67 45 -148 78Z" fill="currentColor"/>
+  </g>
+  <path id="drop" d="M-17 0Q-5-2-1-4C9-8 12 3 5 5Q1 6-4 3Z"/>
+  <g id="impact" fill="currentColor">
+    <path d="M-18-10Q0-13 9-33L11-24 32-46Q16-25 16-17L38-27Q30-14 2-7Z
+      M19-4Q34-12 73-12L46-6 64-4Q39-3 29 1Z
+      M-8 6Q16 0 56 20L25 13 37 30Q17 13 6 15Z"/>
+    <path d="M-4-24Q-1-40 9-46ZM45-23 56-32 62-31ZM1 19 17 31 14 36Z"/>
+  </g>
 </defs>`
 
 function spray() {
@@ -58,45 +69,41 @@ function spray() {
   </g>`
 }
 
-// The contour, shadow and two fine cutting edges are drawn in the same
-// coordinate space. Only light moves, clipped to the original painted shapes.
-function ribbon(id, contour, shadow, cut, path, start, span, hoverStart) {
+// All three gestures share one paint stencil and a fixed spray of ink.
+function ribbon(id, contour, shadow, facets, sweep, tip) {
   const rose = id === 'turn'
-  const light = (gradient, radius, opacity) =>
-    `<ellipse cx="-26" rx="${radius}" ry="61" fill="url(#${gradient})" opacity="${opacity}"/>`
-  function pass(hover) {
-    // The three strokes share one loop. A short overlapping pass responds to touch.
-    const a = hover ? hoverStart : start
-    const b = a + (hover ? .72 : span)
-    const times = (...points) => points.map(n => Math.round(n * 1000) / 1000).join(';')
-    const timing = hover
-      ? 'class="turbo" begin="indefinite" dur="1.2s" restart="always"'
-      : 'begin="-.52s" dur="5.4s" repeatCount="indefinite"'
-    const travel = `<animateMotion path="${path}" rotate="auto" ${timing}
-      keyPoints="0;0;1;1" keyTimes="${times(0, a, b, 1)}" calcMode="spline"
-      keySplines="0 0 1 1;.32 .1 .56 .95;0 0 1 1"/>`
-    return `<g opacity="0">
-      <animate attributeName="opacity" ${timing} values="0;0;1;1;0;0"
-        keyTimes="${times(0, a, a + (b-a)*.13, b - (b-a)*.17, b, 1)}"/>
-      <g>${travel}${light(rose ? 'rose' : 'aqua', hover ? 210 : 181, hover ? .88 : .68)}</g>
-      <g clip-path="url(#${id}-cut)">
-        <g>${travel}${light('gloss', hover ? 134 : 114, hover ? .98 : .86)}</g>
-      </g>
-    </g>`
-  }
-  return `<g>
+  const paint = rose ? pink : mint
+  const bright = rose ? '#ffab76' : '#97ffcf'
+  const shade = rose ? '#bb316b' : '#126678'
+  return `<g class="ribbon">
     <defs>
       <path id="${id}-paint" d="${contour}"/>
       <clipPath id="${id}-edge"><use href="#${id}-paint"/></clipPath>
-      <clipPath id="${id}-cut"><path d="${cut}"/></clipPath>
     </defs>
-    <use href="#${id}-paint" fill="${rose ? pink : mint}"/>
-    <g clip-path="url(#${id}-edge)">
-      <path d="${shadow}" fill="${rose ? '#cf3d78' : '#16868e'}"/>
-      <path d="${cut}" fill="${paper}" opacity=".23"/>
-      <g class="flow">${pass(false)}${pass(true)}</g>
+    <g class="spray-tip" transform="${tip}" color="${paint}">
+      <g class="flare" opacity="0"><use href="#impact"/></g>
+      <g class="beads" opacity="0" fill="${paint}">
+        <use href="#drop" transform="translate(20 -10) rotate(-21) scale(.7)"/>
+        <circle cx="41" cy="-21" r="2.7"/>
+        <circle cx="32" cy="-4" r="2" fill="${bright}"/>
+      </g>
+      <g class="beads" opacity="0" fill="${bright}">
+        <use href="#drop" transform="translate(10 10) rotate(35) scale(.5)"/>
+        <circle cx="24" cy="16" r="3" fill="${paint}"/>
+      </g>
     </g>
-    <use href="#${id}-paint" fill="none" stroke="${ink}" stroke-linejoin="round" stroke-width="${rose ? 5 : 6}"/>
+    <g class="ribbon-body">
+      <use href="#${id}-paint" fill="${paint}"/>
+      <g clip-path="url(#${id}-edge)">
+        <g transform="${sweep}" color="${bright}">
+          <g class="wash" opacity="0"><use href="#flood"/></g>
+        </g>
+        <path d="${shadow}" fill="${shade}" opacity=".86"/>
+        <path d="${shadow}" fill="url(#screen)" opacity=".32"/>
+        <path d="${facets}" fill="${bright}" opacity=".89"/>
+      </g>
+      <use href="#${id}-paint" fill="none" stroke="${ink}" stroke-linejoin="round" stroke-width="6"/>
+    </g>
   </g>`
 }
 
@@ -104,15 +111,15 @@ function orbit() {
   return `<g>
     <path d="M64 337C-28 86 496 27 742 209C587 69 287 52 116 179 68 217 55 271 64 337Z" fill="${ink}"/>
     ${ribbon('crest',
-      'M122 363C-17 232 208 81 577 72L563 43 706 79 574 144 595 107C319 92 18 213 122 363Z',
-      'M87 309C82 189 313 89 598 91L578 61 679 79 589 123 601 104C322 99 90 205 87 309',
-      'M89 266C132 147 378 83 571 78L497 86C353 98 157 160 89 266ZM289 135Q373 106 471 102Q354 115 289 135M583 57 657 75 595 67Z',
-      'M100 336C11 217 253 80 574 89L710 79', .01, .36, .01)}
+      'M122 363C-17 232 208 74 577 66L552 38 703 73 648 103 662 87 568 144 592 109C319 92 18 213 122 363Z',
+      'M80 288C105 163 342 87 555 88L538 98 609 85 590 59 672 76 586 126 612 99C305 104 125 189 80 332Z',
+      'M243 142Q303 111 389 94L361 108 423 94 310 129 335 113ZM573 51 632 65 601 65Z',
+      'translate(78 138) rotate(-6)', 'translate(696 74) rotate(-5)')}
     ${ribbon('turn',
-      'M106 435C50 398 212 272 442 181S770 114 734 231L711 207 698 313 788 216 747 232C839 41 464 116 209 284 137 332 41 416 106 435Z',
-      'M708 290 743 244 722 249 754 182Q749 164 733 154C762 201 726 240 725 241L716 230Z',
-      'M524 143C669 80 799 102 742 220C789 95 649 98 524 143ZM717 237 708 289 711 225Z',
-      'M570 121C731 69 801 133 739 235L698 312', .31, .21, .12)}
+      'M106 435C50 398 212 272 442 181S756 108 725 220L707 196 694 317 744 267 729 274 790 210 749 224C830 31 464 116 209 284 137 332 41 416 106 435Z',
+      'M693 312 728 248 722 259 752 178Q741 120 703 117C786 154 740 208 742 239L775 221 717 294Z',
+      'M663 110Q708 107 728 124L709 120 728 140Q702 116 663 110ZM712 220 721 234 707 279Z',
+      'translate(619 89) rotate(64) scale(.39 1)', 'translate(697 309) rotate(92) scale(.93)')}
   </g>`
 }
 
@@ -135,13 +142,6 @@ function lettering(logo) {
       <path d="${outline}" transform="translate(-15 40)" fill="${ink}" stroke="${ink}" stroke-width="95"/>
       <path d="${outline}" fill="${paper}" stroke="${paper}" stroke-width="69"/>
       ${tag}
-      <clipPath id="ink-edge"><path d="${outline}" clip-rule="evenodd"/></clipPath>
-      <g clip-path="url(#ink-edge)" fill="#fff" opacity=".16">
-        <path d="M0-10H119L-274 960H-414ZM169-10H205L-213 960H-246Z">
-          <animateTransform attributeName="transform" type="translate" values="-270 0; -270 0; 2250 0; 2250 0"
-            keyTimes="0;.09;.32;1" dur="5.4s" repeatCount="indefinite"/>
-        </path>
-      </g>
       <path fill="white" opacity=".78" d="M155 127 403 181 213 151 242 192ZM138 344 391 273 170 350 172 395ZM116 748 223 545 178 650ZM466 765 563 710 487 761Z"/>
     </g>
   </g></g>`
@@ -150,10 +150,10 @@ function lettering(logo) {
 function underline() {
   return `<g>
     ${ribbon('swoop',
-      'M680 293C700 433 116 543 87 329L55 361 49 236 157 318 121 315C154 459 601 405 680 293Z',
-      'M66 337 83 306 98 316C122 451 485 463 646 343 529 446 212 469 117 392 96 373 86 354 86 326Z',
-      'M664 332C553 425 194 470 119 361C226 457 551 416 664 332ZM479 404Q384 432 260 423Q369 439 479 404ZM60 256 68 300 74 281 118 304Z',
-      'M686 290C643 417 158 492 104 322L54 244', .48, .39, .24)}
+      'M680 293C700 437 116 550 87 329L52 369 49 236 118 285 95 276 159 324 122 318C154 459 601 405 680 293Z',
+      'M45 370 77 310 101 322C129 434 309 441 413 423L394 434Q540 409 655 342Q585 475 192 459L86 445Z',
+      'M61 258 65 304 76 280 95 289ZM133 364Q174 394 249 399L217 404 264 411Q184 410 133 364ZM441 395 552 366 494 391 509 379Z',
+      'translate(686 356) rotate(178)', 'translate(52 244) rotate(-96) scale(.77)')}
     <path d="M77 377C229 552 651 429 674 343 632 423 238 542 77 377Z" fill="${ink}"/>
     <path d="M167 474Q274 502 469 445 323 499 167 474M483 404 576 382 532 403Z" fill="${pink}"/>
   </g>`
@@ -173,7 +173,6 @@ export function network(icon, logo, t) {
           [754,95,.95], [119,483,.84], [355,44,1,pink]].map(([x,y,s,c],i) =>
           `<g transform="translate(${x} ${y}) scale(${s})"><use href="#${i < 5 ? 'flash' : 'cross'}" fill="${c ?? 'inherit'}"/></g>`).join('')}
     </g>
-    <g class="mist" aria-hidden="true" pointer-events="none"></g>
   </svg>
   <div class="motion-controls">
     <button type="button" class="replay" title="${t.replay}" aria-label="${t.replay}">${icon('rotate-ccw')}</button>

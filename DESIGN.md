@@ -153,7 +153,7 @@ Keep uneven edges on painted marks and step numbers. Use modest rounding on code
 
 ## Components
 
-- **Paint animation.** A soft reflection follows the upper arrow, pink curve and lower arrow in sequence. Clip the light to the paint and anchor the surrounding stars in place. Hovering or tapping briefly brightens the paint and scatters flecks. Replay restarts the motion with a diagonal sweep. Pause disables Replay until Play resumes the flow. Reduced motion starts paused. The animation stops offscreen or in a hidden tab.
+- **Paint animation.** A brush fills each arrow in turn. Mint and apricot paint break into droplets as the tip kicks forward. Keep the halftone shadows visible throughout. Hover or tap to stamp the wordmark and accelerate one pass. Replay reveals the illustration diagonally. Reduced motion starts paused, and Pause disables Replay. The animation stops offscreen or in a hidden tab.
 - **Reading preferences.** The header offers language and theme controls. The default theme follows the system. Dark mode uses dark indigo paper, cream type and the original mint and pink artwork.
 - **Navigation.** The sticky header keeps search accessible. Press `/` or `Ctrl/Cmd+K` to search. A pale mint fill marks the current chapter.
 - **Installation.** Link each driver name in the installation text. Selecting npm, pnpm, yarn or bun updates the command. Copy shows a check on success and selects the code if clipboard access fails.
