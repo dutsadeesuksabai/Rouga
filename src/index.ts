@@ -8,6 +8,7 @@ import type { HealthOptions, HealthReport } from './types.js'
 import { RougaError, type Connection, type ConnectionConfig, type Rouga, type RougaOptions } from './types.js'
 
 export { loadConfig, parseConfig, RougaError }
+export type { RougaTracer } from './telemetry.js'
 export type {
   Adapter,
   CircuitOptions,
@@ -53,6 +54,7 @@ function readConnections(options: RougaOptions) {
 export function createRouga(options: RougaOptions = {}): Rouga {
   const defaults = readLimits(options)
   const circuit = readCircuit(options.circuit)
+  const tracer = options.tracer
   if (options.tenants !== undefined &&
     (!options.tenants || typeof options.tenants !== 'object' || Array.isArray(options.tenants)))
     throw new RougaError('ERR_ROUGA_CONFIG', 'Expected a tenant mapping.')
@@ -100,7 +102,7 @@ export function createRouga(options: RougaOptions = {}): Rouga {
         }, () => shutdown)
         routes.add(handle)
       } else {
-        handle = createConnection(name, config, adapters, defaults, config.circuit ?? circuit)
+        handle = createConnection(name, config, adapters, defaults, config.circuit ?? circuit, tracer)
       }
       handles.set(name, handle)
     }

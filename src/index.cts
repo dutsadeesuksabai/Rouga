@@ -11,6 +11,7 @@ const entry = Object.assign(rouga, {
   RougaError,
 })
 declare namespace entry {
+  type RougaTracer = import('./telemetry.js').RougaTracer
   type Adapter<Client = any> = Types.Adapter<Client>
   type CircuitOptions = Types.CircuitOptions
   type ConnectionStats = Types.ConnectionStats

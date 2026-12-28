@@ -1,5 +1,6 @@
 import { createQueue } from './queue.js'
 import { createCircuit } from './circuit.js'
+import { traceOperation, type RougaTracer } from './telemetry.js'
 import { bindings, inside, runTransaction, scoped } from './transaction.js'
 import { loadDriver, resolveAdapter } from './drivers.js'
 import { check, deadline, ping } from './health.js'
@@ -25,6 +26,7 @@ export function createConnection(
   adapters: Map<string, Adapter>,
   defaults: QueueOptions,
   breaker?: CircuitOptions | false,
+  tracer?: RougaTracer,
 ): Connection {
   const { driver, adapter, clientOnly, canTransact } = resolveAdapter(config, adapters)
   const circuit = breaker ? createCircuit(breaker) : undefined
@@ -149,7 +151,8 @@ export function createConnection(
     const ms = deadline(options)
     if (closing || (!probe && queue.busy()) || inside(handle))
       return { name, driver, status: 'busy', latencyMs: 0 }
-    return check(name, driver, ms, () => (probe ??= managed(ping).finally(() => { probe = undefined })))
+    return check(name, driver, ms, () => (probe ??= traceOperation(tracer, driver, 'health',
+      () => managed(ping)).finally(() => { probe = undefined })))
   }
 
   function stats(): ConnectionStats {
@@ -192,20 +195,28 @@ export function createConnection(
     return closing
   }
 
+  // Only instrument the physical dispatch. Routes and tenants share these handles.
+  function instrument<Args extends unknown[], Result>(
+    operation: string, run: (...args: Args) => Promise<Result>,
+  ): (...args: Args) => Promise<Result> {
+    if (!tracer) return run
+    return (...args) => traceOperation(tracer, driver, operation, () => run(...args))
+  }
+  const getClient = instrument('connect', connect)
   const handle = {
     name,
     driver,
     get connect() {
-      return connect()
+      return getClient()
     },
-    withClient,
+    withClient: instrument('withClient', withClient),
     health,
     stats,
-    transaction,
-    sql,
-    read: sql,
-    write: sql,
-    close,
+    transaction: instrument('transaction', transaction),
+    sql: instrument('sql', sql),
+    read: instrument('read', sql),
+    write: instrument('write', sql),
+    close: instrument('close', close),
   }
   // Object spread and JSON serialization should never touch the network.
   Object.defineProperty(handle, 'connect', { enumerable: false })

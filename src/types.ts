@@ -96,6 +96,8 @@ export type Adapter<Client = any> = (
 ) => Session<Client> | Promise<Session<Client>>
 
 export interface RougaOptions extends QueueOptions {
+  /** Optional OpenTelemetry tracer supplied by the application. */
+  tracer?: import('./telemetry.js').RougaTracer
   /** Explicit mapping of authorized tenant IDs to configured names. */
   tenants?: Readonly<Record<string, string>>
   /** Opt in to an independent circuit breaker per physical connection. */
