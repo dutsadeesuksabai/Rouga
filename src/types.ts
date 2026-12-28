@@ -9,6 +9,12 @@ export interface QueueOptions {
 
 /** Driver-specific properties, e.g. pool size, TLS or an SDK credential provider, go in options. */
 export interface ConnectionConfig extends QueueOptions {
+  /** Reference a physical writer by name to define a logical route. */
+  primary?: string
+  /** Explicitly authorized writable alternatives, in priority order. */
+  failover?: readonly string[]
+  /** Maximum wait for each preflight health probe. */
+  probeTimeoutMs?: number
   driver?: string
   url?: string
   host?: string
@@ -120,6 +126,7 @@ export type RougaErrorCode =
   | 'ERR_ROUGA_PARAMS'
   | 'ERR_ROUGA_QUEUE_FULL'
   | 'ERR_ROUGA_QUEUE_TIMEOUT'
+  | 'ERR_ROUGA_UNAVAILABLE'
   | 'ERR_ROUGA_TRANSACTION'
   | 'ERR_ROUGA_SQL'
 

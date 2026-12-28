@@ -1,3 +1,4 @@
+import { createQueue } from './queue.js'
 import { bindings, inside, runTransaction, scoped } from './transaction.js'
 import { loadDriver, resolveAdapter } from './drivers.js'
 import { check, deadline, ping } from './health.js'
@@ -16,15 +17,6 @@ import {
   type Transaction,
 } from './types.js'
 
-interface Waiter {
-  start: () => void
-  reject: (reason: unknown) => void
-  previous?: Waiter
-  timer?: NodeJS.Timeout
-  deadline?: number
-  next?: Waiter
-}
-
 export function createConnection(
   name: string,
   config: ConnectionConfig,
@@ -40,16 +32,15 @@ export function createConnection(
   let timedOut = 0
   // A DatabaseSync session has only one physical connection. No unrelated
   // statement may join an open SQLite transaction through the same handle.
-  if (driver === 'sqlite' && !adapters.has(driver)) limit = 1
-  let head: Waiter | undefined
-  let tail: Waiter | undefined
+  const queue = createQueue(name, {
+    ...defaults, ...config,
+    ...(driver === 'sqlite' && !adapters.has(driver) && { maxConcurrency: 1 }),
+  })
   let opening: Promise<Session> | undefined
   let ready: Session | undefined
   let probe: Promise<HealthReport['status']> | undefined
   let native: Promise<unknown> | undefined
   let closing: Promise<void> | undefined
-  let active = 0
-  let drained: (() => void) | undefined
 
   function open(): Promise<Session> {
     // Share the initial attempt even when several callers arrive before the pool is ready.
@@ -59,7 +50,7 @@ export function createConnection(
         (session) => (ready = session),
         (error) => {
           // Waiting callers share a cold-open failure but never retry a write.
-          while (head) remove(head).reject(error)
+          queue.rejectWaiting(error)
           opening = undefined
           native = undefined
           throw error
@@ -88,68 +79,16 @@ export function createConnection(
     return (native ??= open().then((session) => session.client))
   }
 
-  // The queue only exists when all slots are occupied. Removing a timed-out
-  // job from either end or the middle never walks the rest of the queue.
-  function remove(job: Waiter) {
-    if (job.previous) job.previous.next = job.next
-    else head = job.next
-    if (job.next) job.next.previous = job.previous
-    else tail = job.previous
-    if (job.timer) clearTimeout(job.timer)
-    queued--
-    return job
-  }
-
-  function expire(job: Waiter) {
-    timedOut++
-    remove(job).reject(new RougaError('ERR_ROUGA_QUEUE_TIMEOUT', `Timed out waiting for a slot on ${name}.`))
-  }
-
-  // Promise continuations may run before an overdue timer. Check again
-  // before rejecting a new job or handing a slot to a queued write.
-  function expireOverdue() {
-    while (head && head.deadline !== undefined && head.deadline <= performance.now()) expire(head)
-  }
-
-  function enter() {
-    if (active < limit) {
-      active++
-      return
-    }
-    if (queued >= capacity && head) expireOverdue()
-    if (queued >= capacity) {
-      rejected++
-      throw new RougaError('ERR_ROUGA_QUEUE_FULL', `The queue for ${name} is full.`)
-    }
-    return new Promise<void>((start, reject) => {
-      const job: Waiter = { start, reject, previous: tail }
-      if (timeout !== undefined) {
-        job.deadline = performance.now() + timeout
-        job.timer = setTimeout(expire, timeout, job)
-      }
-      if (tail) tail.next = job
-      else head = job
-      tail = job
-      queued++
-    })
-  }
-
-  function finished() {
-    if (head) expireOverdue()
-    if (head) remove(head).start()
-    else if (--active === 0) drained?.()
-  }
-
   async function managed<Result>(run: (session: Session) => Result | PromiseLike<Result>): Promise<Result> {
     if (inside(handle)) throw reentry()
     while (closing) await closing
-    const wait = enter()
+    const wait = queue.enter()
     if (wait) await wait
     try {
       const session = ready ?? (await open())
       return await scoped(handle, () => run(session))
     } finally {
-      finished()
+      queue.finished()
     }
   }
 
@@ -173,31 +112,28 @@ export function createConnection(
     if (inside(handle)) throw reentry()
     const values = bindings(text, params)
     while (closing) await closing
-    const wait = enter()
+    const wait = queue.enter()
     if (wait) await wait
     try {
       const session = ready ?? (await open())
       if (!session.sql) throw unsupported()
       return (await session.sql(text, values)) as Result
     } finally {
-      finished()
+      queue.finished()
     }
   }
 
   async function health(options?: HealthOptions): Promise<HealthReport> {
     const ms = deadline(options)
-    if (closing || (!probe && active >= limit) || inside(handle))
+    if (closing || (!probe && queue.busy()) || inside(handle))
       return { name, driver, status: 'busy', latencyMs: 0 }
     return check(name, driver, ms, () => (probe ??= managed(ping).finally(() => { probe = undefined })))
   }
 
   function stats(): ConnectionStats {
     const snapshot: ConnectionStats = {
-      name, driver, active, queued, rejected, timedOut,
+      name, driver, ...queue.stats(),
       state: closing ? 'closing' : ready ? 'ready' : opening ? 'opening' : 'idle',
-      maxConcurrency: Number.isFinite(limit) ? limit : null,
-      maxQueue: Number.isFinite(capacity) ? capacity : null,
-      queueTimeoutMs: timeout ?? null,
     }
     if (ready?.poolStats) {
       try {
@@ -219,10 +155,8 @@ export function createConnection(
     if (!opening) return Promise.resolve()
     const current = opening
     closing = (async () => {
-      if (active)
-        await new Promise<void>((resolve) => {
-          drained = resolve
-        })
+      const draining = queue.drain()
+      if (draining) await draining
       // The original caller already receives any opening failure.
       const session = await current.catch(() => undefined)
       await session?.close?.()
@@ -231,7 +165,6 @@ export function createConnection(
       opening = undefined
       native = undefined
       closing = undefined
-      drained = undefined
     })
     return closing
   }

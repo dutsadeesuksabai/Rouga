@@ -1,0 +1,116 @@
+import { check, deadline } from './health.js'
+import { createQueue } from './queue.js'
+import { bindings, inside, scoped } from './transaction.js'
+import {
+  RougaError, type Connection, type ConnectionConfig, type ConnectionStats,
+  type HealthOptions, type HealthReport, type Params, type QueueOptions, type Transaction,
+} from './types.js'
+
+export function createRoute(
+  name: string, config: ConnectionConfig, defaults: QueueOptions,
+  target: (name: string) => Connection, shutdown: () => Promise<void> | undefined,
+): Connection {
+  const writers = [config.primary!, ...config.failover ?? []].map(target)
+  const driver = writers[0].driver
+  const all = writers
+  if (new Set(all).size !== all.length || all.some(h => h.driver !== driver))
+    throw new RougaError('ERR_ROUGA_CONFIG', 'Route targets must be distinct and use the same driver.')
+
+  const queue = createQueue(name, { ...defaults, ...config })
+  let closing: Promise<void> | undefined
+  let ready = false
+  const timeoutMs = config.probeTimeoutMs ?? 5000
+
+  function reentry() {
+    return new RougaError('ERR_ROUGA_TRANSACTION', 'Use the transaction or client supplied to the callback.')
+  }
+
+  // Only probes are attempted on multiple servers. The callback or statement
+  // is dispatched once, outside this loop, including after an ambiguous failure.
+  async function select() {
+    if (writers.length === 1) return writers[0]
+    for (const writer of writers) {
+      const { status } = await writer.health({ timeoutMs })
+      if (status === 'up' || status === 'busy') return writer
+      if (status === 'unsupported') break
+    }
+    throw new RougaError('ERR_ROUGA_UNAVAILABLE', `No healthy writer for ${name}.`)
+  }
+
+  async function dispatch<T>(work: (h: Connection) => Promise<T>): Promise<T> {
+    if (inside(handle)) throw reentry()
+    let pending
+    while ((pending = closing ?? shutdown())) await pending
+    const wait = queue.enter()
+    if (wait) await wait
+    try {
+      const destination = await select()
+      ready = true
+      return await scoped(handle, () => work(destination))
+    } finally {
+      queue.finished()
+    }
+  }
+
+  async function connect(): Promise<unknown> {
+    if (inside(handle)) throw reentry()
+    let pending
+    while ((pending = closing ?? shutdown())) await pending
+    return (await select()).connect
+  }
+
+  async function sql<T>(text: string, params?: Params) {
+    const values = bindings(text, params)
+    return dispatch(h => h.sql<T>(text, values))
+  }
+
+  function transaction<T>(work: (tx: Transaction) => T | PromiseLike<T>) {
+    if (typeof work !== 'function') return Promise.reject(new TypeError('Expected a transaction callback.'))
+    return dispatch(h => h.transaction(work))
+  }
+
+  function withClient<T>(work: (client: unknown) => T | PromiseLike<T>) {
+    if (typeof work !== 'function') return Promise.reject(new TypeError('Expected a native client callback.'))
+    return dispatch(h => h.withClient(work))
+  }
+
+  async function health(options?: HealthOptions): Promise<HealthReport> {
+    const ms = deadline(options)
+    if (closing || shutdown() || queue.busy() || inside(handle))
+      return { name, driver, status: 'busy', latencyMs: 0 }
+    return check(name, driver, ms, async () => {
+      const end = performance.now() + ms
+      let status: HealthReport['status'] = 'down'
+      for (const writer of writers) {
+        const left = Math.ceil(end - performance.now())
+        if (left <= 0 || closing || shutdown()) return 'timeout'
+        status = (await writer.health({ timeoutMs: Math.min(timeoutMs, left) })).status
+        if (status !== 'timeout' && status !== 'down') break
+      }
+      return status
+    })
+  }
+
+  function stats(): ConnectionStats {
+    const counts = queue.stats()
+    const state = closing ? 'closing' : ready ? 'ready' : counts.active ? 'opening' : 'idle'
+    return { name, driver, state, ...counts }
+  }
+
+  // A logical route owns its queue only. Physical pools may be shared with
+  // other routes. Registry shutdown drains all routes before closing any pool.
+  function close(): Promise<void> {
+    if (inside(handle)) return Promise.reject(reentry())
+    return (closing ??= Promise.resolve(queue.drain()).finally(() => {
+      ready = false
+      closing = undefined
+    }))
+  }
+
+  const handle = {
+    name, driver, health, stats, close, sql, transaction, withClient,
+    get connect() { return connect() },
+  }
+  Object.defineProperty(handle, 'connect', { enumerable: false })
+  return Object.freeze(handle)
+}

@@ -1,5 +1,7 @@
 import { loadConfig, normalizeConfig, normalizeName, parseConfig, readLimits } from './config.js'
 import { createConnection } from './connection.js'
+import { createRoute } from './route.js'
+import { inside } from './transaction.js'
 import { deadline } from './health.js'
 import type { HealthOptions, HealthReport } from './types.js'
 import { RougaError, type Connection, type ConnectionConfig, type Rouga, type RougaOptions } from './types.js'
@@ -52,6 +54,8 @@ export function createRouga(options: RougaOptions = {}): Rouga {
     Object.entries(options.adapters ?? {}).map(([key, value]) => [key.trim().toLowerCase(), value]),
   )
   const handles = new Map<string, Connection>()
+  const routes = new Set<Connection>()
+  let shutdown: Promise<void> | undefined
   let configs: Map<string, ConnectionConfig> | undefined
   const configured = () => (configs ??= readConnections(options))
 
@@ -64,7 +68,16 @@ export function createRouga(options: RougaOptions = {}): Rouga {
       const config = configured().get(name)
       if (!config)
         throw new RougaError('ERR_ROUGA_NOT_FOUND', `No connection named ${name}. Check env.rouga.`)
-      handle = createConnection(name, config, adapters, defaults)
+      if (config.primary) {
+        handle = createRoute(name, config, defaults, key => {
+          if (configured().get(key)?.primary)
+            throw new RougaError('ERR_ROUGA_CONFIG', 'Routes can only target physical connections.')
+          return lookup(key)
+        }, () => shutdown)
+        routes.add(handle)
+      } else {
+        handle = createConnection(name, config, adapters, defaults)
+      }
       handles.set(name, handle)
     }
     return handle as Connection<Client>
@@ -84,10 +97,20 @@ export function createRouga(options: RougaOptions = {}): Rouga {
     return Object.fromEntries(results.map(report => [report.name, report]))
   }
 
-  async function closeAll() {
-    const results = await Promise.allSettled(Array.from(handles.values(), (handle) => handle.close()))
+  async function drain() {
+    if (routes.size) await Promise.all(Array.from(routes, route => route.close()))
+    const physical = Array.from(handles.values()).filter(h => !routes.has(h))
+    const results = await Promise.allSettled(physical.map(handle => handle.close()))
     const failures = results.filter((result) => result.status === 'rejected').map((result) => result.reason)
     if (failures.length) throw new AggregateError(failures, 'Failed to close one or more Rouga connections.')
+  }
+
+  function closeAll() {
+    for (const handle of handles.values()) {
+      if (inside(handle)) return Promise.reject(new RougaError('ERR_ROUGA_TRANSACTION',
+        'Cannot close the registry inside a managed callback.'))
+    }
+    return (shutdown ??= drain().finally(() => { shutdown = undefined }))
   }
 
   const stats = () => Object.fromEntries(names().map(name => [name, lookup(name).stats()]))
