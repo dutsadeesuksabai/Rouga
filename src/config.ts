@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { parseEnv } from 'node:util'
 import { deadline } from './health.js'
+import { readCircuit } from './circuit.js'
 import { RougaError, type ConnectionConfig, type QueueOptions } from './types.js'
 
 const textFields = ['driver', 'url', 'host', 'username', 'password', 'database'] as const
 const limitFields = ['maxConcurrency', 'maxQueue', 'queueTimeoutMs'] as const
 const routeFields = ['primary', 'failover', 'readReplicas', 'probeTimeoutMs'] as const
 const specialFields = [...limitFields, ...routeFields]
-const fields = new Set<string>([...textFields, 'port', 'options', ...limitFields, ...routeFields])
+const fields = new Set<string>([...textFields, 'port', 'options', 'circuit', ...limitFields, ...routeFields])
 const unsafeKeys = new Set(['__proto__', 'constructor', 'prototype'])
 type Env = Record<string, string | undefined>
 type RawConfig = Partial<Record<keyof ConnectionConfig, string>>
@@ -55,7 +56,7 @@ export function normalizeConfig(config: ConnectionConfig | string): ConnectionCo
   }
   const result: ConnectionConfig = readLimits(raw)
   if (routeFields.some(key => Object.hasOwn(raw, key))) {
-    if (typeof raw.primary !== 'string' || [...textFields, 'port', 'options'].some(k => Object.hasOwn(raw, k)))
+    if (typeof raw.primary !== 'string' || [...textFields, 'port', 'options', 'circuit'].some(k => Object.hasOwn(raw, k)))
       invalid('A route requires a primary name and cannot contain physical connection settings.')
     result.primary = normalizeName(raw.primary)
     for (const field of ['failover', 'readReplicas'] as const) {
@@ -70,6 +71,7 @@ export function normalizeConfig(config: ConnectionConfig | string): ConnectionCo
     }
     return result
   }
+  if (raw.circuit !== undefined) result.circuit = readCircuit(raw.circuit)
   for (const field of textFields) {
     if (!Object.hasOwn(raw, field) || raw[field] === undefined) continue
     const value = raw[field]
@@ -141,7 +143,7 @@ export function parseConfig(source: string, overrides: Env = {}): Record<string,
 
   const result: Record<string, ConnectionConfig> = {}
   for (const [name, raw] of groups) {
-    const { port, options, maxConcurrency, maxQueue, queueTimeoutMs, failover, readReplicas, probeTimeoutMs, ...config } = raw
+    const { port, options, circuit, maxConcurrency, maxQueue, queueTimeoutMs, failover, readReplicas, probeTimeoutMs, ...config } = raw
     const entry: ConnectionConfig = config
     if (failover !== undefined) entry.failover = failover.split(',')
     if (readReplicas !== undefined) entry.readReplicas = readReplicas.split(',')
@@ -161,6 +163,13 @@ export function parseConfig(source: string, overrides: Env = {}): Record<string,
       entry.port = Number(port)
     }
     if (options !== undefined) entry.options = parseOptions(options, name)
+    if (circuit !== undefined) {
+      try {
+        entry.circuit = readCircuit(JSON.parse(circuit))
+      } catch {
+        invalid(`Invalid CIRCUIT for ${name}. Use false or a JSON object with failureThreshold and resetTimeoutMs.`)
+      }
+    }
     result[name] = normalizeConfig(entry)
   }
   return result

@@ -1,10 +1,12 @@
 import { createQueue } from './queue.js'
+import { createCircuit } from './circuit.js'
 import { bindings, inside, runTransaction, scoped } from './transaction.js'
 import { loadDriver, resolveAdapter } from './drivers.js'
 import { check, deadline, ping } from './health.js'
 import {
   RougaError,
   type Adapter,
+  type CircuitOptions,
   type Connection,
   type ConnectionConfig,
   type ConnectionStats,
@@ -22,14 +24,10 @@ export function createConnection(
   config: ConnectionConfig,
   adapters: Map<string, Adapter>,
   defaults: QueueOptions,
+  breaker?: CircuitOptions | false,
 ): Connection {
   const { driver, adapter, clientOnly, canTransact } = resolveAdapter(config, adapters)
-  let limit = config.maxConcurrency ?? defaults.maxConcurrency ?? Infinity
-  const capacity = config.maxQueue ?? defaults.maxQueue ?? Infinity
-  const timeout = config.queueTimeoutMs ?? defaults.queueTimeoutMs
-  let queued = 0
-  let rejected = 0
-  let timedOut = 0
+  const circuit = breaker ? createCircuit(breaker) : undefined
   // A DatabaseSync session has only one physical connection. No unrelated
   // statement may join an open SQLite transaction through the same handle.
   const queue = createQueue(name, {
@@ -76,15 +74,30 @@ export function createConnection(
     if (inside(handle)) return Promise.reject(reentry())
     // Only cache the client for this open generation. A close must gate even a warm lookup.
     if (closing) return closing.then(connect)
+    if (circuit && circuit.state() !== 'closed') {
+      if (circuit.state() === 'half-open') return health().then(result => {
+        if (result.status === 'up') return connect()
+        throw new RougaError('ERR_ROUGA_CIRCUIT_OPEN', 'Connection has not recovered.')
+      })
+      return Promise.reject(new RougaError('ERR_ROUGA_CIRCUIT_OPEN', 'The connection circuit is open.'))
+    }
+    if (circuit && !native) return (native = circuit.run(open).then(session => session.client))
     return (native ??= open().then((session) => session.client))
   }
 
-  async function managed<Result>(run: (session: Session) => Result | PromiseLike<Result>): Promise<Result> {
+  async function managed<Result>(
+    run: (session: Session) => Result | PromiseLike<Result>,
+    shouldCount?: (error: unknown) => boolean,
+  ): Promise<Result> {
     if (inside(handle)) throw reentry()
     while (closing) await closing
     const wait = queue.enter()
     if (wait) await wait
     try {
+      if (circuit) return await circuit.run(async () => {
+        const session = ready ?? (await open())
+        return scoped(handle, () => run(session))
+      }, shouldCount)
       const session = ready ?? (await open())
       return await scoped(handle, () => run(session))
     } finally {
@@ -94,23 +107,32 @@ export function createConnection(
 
   function withClient<Result>(work: (client: unknown) => Result | PromiseLike<Result>): Promise<Result> {
     if (typeof work !== 'function') return Promise.reject(new TypeError('Expected a native client callback.'))
-    return managed(session => work(session.client))
+    let called = false
+    return managed(session => {
+      called = true
+      return work(session.client)
+    }, () => !called)
   }
 
   function transaction<Result>(work: (tx: Transaction) => Result | PromiseLike<Result>): Promise<Result> {
     if (typeof work !== 'function') return Promise.reject(new TypeError('Expected a transaction callback.'))
     const unavailable = () => new RougaError('ERR_ROUGA_TRANSACTION', `${name} does not support transactions.`)
     if (!canTransact) return Promise.reject(unavailable())
+    let callbackFailed = false
     return managed(session => {
       if (!session.transaction) throw unavailable()
-      return session.transaction(tx => runTransaction(tx, work))
-    })
+      return session.transaction(tx => runTransaction(tx, work, () => { callbackFailed = true }))
+    }, () => !callbackFailed)
   }
 
   async function sql<Result>(text: string, params?: Params): Promise<Result> {
     if (clientOnly) throw unsupported()
     if (inside(handle)) throw reentry()
     const values = bindings(text, params)
+    if (circuit) return managed(session => {
+      if (!session.sql) throw unsupported()
+      return session.sql(text, values) as Promise<Result>
+    })
     while (closing) await closing
     const wait = queue.enter()
     if (wait) await wait
@@ -133,6 +155,7 @@ export function createConnection(
   function stats(): ConnectionStats {
     const snapshot: ConnectionStats = {
       name, driver, ...queue.stats(),
+      ...(circuit && { circuit: circuit.state() }),
       state: closing ? 'closing' : ready ? 'ready' : opening ? 'opening' : 'idle',
     }
     if (ready?.poolStats) {

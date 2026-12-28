@@ -44,6 +44,7 @@ export async function scoped<T>(owner: object, work: () => T | PromiseLike<T>): 
 export async function runTransaction<T>(
   connection: Transaction,
   work: (tx: Transaction) => T | PromiseLike<T>,
+  onCallbackFailure?: () => void,
 ): Promise<T> {
   let open = true
   let failure: { cause: unknown } | undefined
@@ -68,6 +69,9 @@ export async function runTransaction<T>(
   let result: T
   try {
     result = await work(Object.freeze({ sql }))
+  } catch (error) {
+    if (!failure || failure.cause !== error) onCallbackFailure?.()
+    throw error
   } finally {
     open = false
     await tail

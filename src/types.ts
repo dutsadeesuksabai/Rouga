@@ -1,3 +1,10 @@
+export interface CircuitOptions {
+  failureThreshold: number
+  resetTimeoutMs: number
+  /** Replacement for the built-in transport error classifier. */
+  isFailure?: (error: unknown) => boolean
+}
+
 export interface QueueOptions {
   /** Maximum simultaneous managed jobs per connection name. */
   maxConcurrency?: number
@@ -9,6 +16,8 @@ export interface QueueOptions {
 
 /** Driver-specific properties, e.g. pool size, TLS or an SDK credential provider, go in options. */
 export interface ConnectionConfig extends QueueOptions {
+  /** Override the default breaker on this physical connection, or disable with false. */
+  circuit?: CircuitOptions | false
   /** Reference a physical writer by name to define a logical route. */
   primary?: string
   /** Explicitly authorized writable alternatives, in priority order. */
@@ -61,6 +70,7 @@ export interface ConnectionStats {
   readonly rejected: number
   readonly timedOut: number
   readonly pool?: Readonly<PoolStats>
+  readonly circuit?: 'closed' | 'open' | 'half-open'
 }
 
 /** A transaction is bound to one connection and only valid inside its callback. */
@@ -84,6 +94,8 @@ export type Adapter<Client = any> = (
 ) => Session<Client> | Promise<Session<Client>>
 
 export interface RougaOptions extends QueueOptions {
+  /** Opt in to an independent circuit breaker per physical connection. */
+  circuit?: CircuitOptions | false
   /** Read a different env.rouga file, or false to skip file access. */
   file?: string | false
   /** Overrides file keys. Defaults to process.env for file-based configuration. */
@@ -133,6 +145,7 @@ export type RougaErrorCode =
   | 'ERR_ROUGA_QUEUE_FULL'
   | 'ERR_ROUGA_QUEUE_TIMEOUT'
   | 'ERR_ROUGA_UNAVAILABLE'
+  | 'ERR_ROUGA_CIRCUIT_OPEN'
   | 'ERR_ROUGA_TRANSACTION'
   | 'ERR_ROUGA_SQL'
 

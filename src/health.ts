@@ -8,7 +8,10 @@ export function deadline(options?: HealthOptions) {
 }
 
 export async function ping(session: Session): Promise<HealthReport['status']> {
-  if (session.ping) return (await session.ping()) === false ? 'down' : 'up'
+  if (session.ping) {
+    if ((await session.ping()) === false) throw new RougaError('ERR_ROUGA_UNAVAILABLE', 'Health probe failed.')
+    return 'up'
+  }
   if (!session.sql) return 'unsupported'
   await session.sql('SELECT 1')
   return 'up'

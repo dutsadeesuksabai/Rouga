@@ -1,6 +1,7 @@
 import { loadConfig, normalizeConfig, normalizeName, parseConfig, readLimits } from './config.js'
 import { createConnection } from './connection.js'
 import { createRoute } from './route.js'
+import { readCircuit } from './circuit.js'
 import { inside } from './transaction.js'
 import { deadline } from './health.js'
 import type { HealthOptions, HealthReport } from './types.js'
@@ -9,6 +10,7 @@ import { RougaError, type Connection, type ConnectionConfig, type Rouga, type Ro
 export { loadConfig, parseConfig, RougaError }
 export type {
   Adapter,
+  CircuitOptions,
   ConnectionStats,
   HealthOptions,
   HealthReport,
@@ -50,6 +52,7 @@ function readConnections(options: RougaOptions) {
 /** Create an isolated registry. No file I/O or connections until first use. */
 export function createRouga(options: RougaOptions = {}): Rouga {
   const defaults = readLimits(options)
+  const circuit = readCircuit(options.circuit)
   const adapters = new Map(
     Object.entries(options.adapters ?? {}).map(([key, value]) => [key.trim().toLowerCase(), value]),
   )
@@ -76,7 +79,7 @@ export function createRouga(options: RougaOptions = {}): Rouga {
         }, () => shutdown)
         routes.add(handle)
       } else {
-        handle = createConnection(name, config, adapters, defaults)
+        handle = createConnection(name, config, adapters, defaults, config.circuit ?? circuit)
       }
       handles.set(name, handle)
     }
