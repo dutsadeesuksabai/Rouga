@@ -24,7 +24,9 @@ The build extracts English text from Markdown, page metadata and the labels in `
 
 Use one key and one translated phrase per line. Each numbered placeholder such as `{1}` stands for a protected piece of Markdown, such as inline code or a link destination. Keep each placeholder exactly once and keep link labels between their opening and closing placeholders. The build checks for missing phrases, modified examples and broken search targets.
 
-To add a language, register its code and native name in `languages` in `site/localize.mjs`. Copy `en.txt` to a file named for the language code, translate the phrases, then rebuild. A language selected in the header is remembered for future visits to the root. Direct links to articles retain their own language.
+To add a language, register its code and native name in `languages` in `site/localize.mjs`. Copy `en.txt` to a file named for the language code, translate the phrases, then rebuild.
+
+On the first visit to an unprefixed page, the site checks the browser’s preferred languages in order. Each tag is matched first by its full code, then by language family, so `pt-PT` opens the Brazilian Portuguese edition. English is the fallback. The site remembers this choice until the reader selects a language in the header. Links with a language prefix always open the requested edition. Changing languages preserves the article, query string and section.
 
 ## Publish
 

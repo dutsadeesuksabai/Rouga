@@ -31,6 +31,12 @@ const definitions = `<defs>
   <path id="flash" d="M0-29Q2-3 20 0 2 3 0 29 -2 3-20 0-2-3 0-29Z"/>
   <path id="cross" d="M-14-16 0-5 16-19 6-1 16 14 0 6-16 17-6 0Z"/>
   <path id="drip" d="M-11 0Q0 0-2 33L-3 51C-4 57-8 67-1 67S3 57 2 52L2 21Q1 3 11 0Z"/>
+  ${[['aqua', '#57ffde'], ['rose', '#ff9779'], ['gloss', '#fffdf3']].map(([name, color]) =>
+    `<radialGradient id="${name}" fx="69%" fy="50%">
+      <stop stop-color="${color}"/>
+      <stop offset=".38" stop-color="${color}" stop-opacity=".69"/>
+      <stop offset="1" stop-color="${color}" stop-opacity="0"/>
+    </radialGradient>`).join('')}
 </defs>`
 
 function spray() {
@@ -52,57 +58,61 @@ function spray() {
   </g>`
 }
 
-// Each pass lays down a set of tapered ink streaks. The splash rides the same
-// curve as the bristles, so it stays on the arrow even around tight bends.
-function paintFlow(path, delay, rose = false) {
-  const accent = rose ? '#ff6590' : '#48ffdc'
-  const base = rose ? '#b42861' : '#166a77'
-  const layers = [
-    [base, 14, 12, 1], [accent, 10, 20, -1], [paper, 5, 13, 0],
-    [paper, 1.7, 24, -5], [accent, 2.5, 19, 7],
-  ]
-  const pass = boost => {
-    const timing = boost
-      ? 'class="turbo" begin="indefinite" dur=".82s" restart="always"'
-      : `begin="-${delay}s" dur="3.35s" repeatCount="indefinite"`
-    const motion = `keyTimes="0;.85;1" keyPoints="0;1;1" calcMode="spline" keySplines=".32 .05 .5 .94;0 0 1 1" ${timing}`
-    const bristles = layers.map(([c,w,len,y], i) => `<path d="${path}" transform="translate(0 ${y})"
-      stroke="${boost && i === 1 ? pink : c}" stroke-width="${boost ? w*1.35 : w}" stroke-dasharray="${len} 150" pathLength="100">
-        <animate attributeName="stroke-dashoffset" values="${len};${len-100};-102" keyTimes="0;.85;1"
-          calcMode="spline" keySplines=".32 .05 .5 .94;0 0 1 1" ${timing}/>
-    </path>`).join('')
+// The contour, shadow and two fine cutting edges are drawn in the same
+// coordinate space. Only light moves, clipped to the original painted shapes.
+function ribbon(id, contour, shadow, cut, path, start, span, hoverStart) {
+  const rose = id === 'turn'
+  const light = (gradient, radius, opacity) =>
+    `<ellipse cx="-26" rx="${radius}" ry="61" fill="url(#${gradient})" opacity="${opacity}"/>`
+  function pass(hover) {
+    // The three strokes share one loop. A short overlapping pass responds to touch.
+    const a = hover ? hoverStart : start
+    const b = a + (hover ? .72 : span)
+    const times = (...points) => points.map(n => Math.round(n * 1000) / 1000).join(';')
+    const timing = hover
+      ? 'class="turbo" begin="indefinite" dur="1.2s" restart="always"'
+      : 'begin="-.52s" dur="5.4s" repeatCount="indefinite"'
+    const travel = `<animateMotion path="${path}" rotate="auto" ${timing}
+      keyPoints="0;0;1;1" keyTimes="${times(0, a, b, 1)}" calcMode="spline"
+      keySplines="0 0 1 1;.32 .1 .56 .95;0 0 1 1"/>`
     return `<g opacity="0">
-      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.09;.84;1" ${timing}/>
-      <g fill="none" stroke-linecap="round">${bristles}</g>
-      <g>
-        <animateMotion path="${path}" rotate="auto" ${motion}/>
-        <g transform="scale(${boost ? 1.35 : 1})">
-          <path fill="${base}" d="M-49-12-16-9-25-18 7-8 23-3 7 6-19 13-10 6-42 4Z"/>
-          <path fill="${boost ? pink : accent}" d="M-46-9-9-5-15-12 19-3 1 4-12 8-7 3-35 2Z"/>
-          <path fill="${paper}" d="M-49-3-5-3-9-8 16-3 2 0-19 3-12 0Z"/>
-          <use href="#flash" fill="${paper}" transform="translate(3 -3) scale(.38 .55)"/>
-          <path fill="${paper}" d="M-20 14-34 16-10 10ZM-7-16-52-20-25-20Z"/>
-          <circle r="2.7" cx="-26" cy="-13" fill="${accent}"/>
-          <circle r="2" cx="-44" cy="10" fill="${paper}"/>
-          <circle r="3.4" cx="-13" cy="18" fill="${boost ? mint : pink}"/>
-          <circle r="1.8" cx="-37" cy="21" fill="${ink}"/>
-        </g>
+      <animate attributeName="opacity" ${timing} values="0;0;1;1;0;0"
+        keyTimes="${times(0, a, a + (b-a)*.13, b - (b-a)*.17, b, 1)}"/>
+      <g>${travel}${light(rose ? 'rose' : 'aqua', hover ? 210 : 181, hover ? .88 : .68)}</g>
+      <g clip-path="url(#${id}-cut)">
+        <g>${travel}${light('gloss', hover ? 134 : 114, hover ? .98 : .86)}</g>
       </g>
     </g>`
   }
-  return `<g class="flow">${pass(false)}${pass(true)}</g>`
+  return `<g>
+    <defs>
+      <path id="${id}-paint" d="${contour}"/>
+      <clipPath id="${id}-edge"><use href="#${id}-paint"/></clipPath>
+      <clipPath id="${id}-cut"><path d="${cut}"/></clipPath>
+    </defs>
+    <use href="#${id}-paint" fill="${rose ? pink : mint}"/>
+    <g clip-path="url(#${id}-edge)">
+      <path d="${shadow}" fill="${rose ? '#cf3d78' : '#16868e'}"/>
+      <path d="${cut}" fill="${paper}" opacity=".23"/>
+      <g class="flow">${pass(false)}${pass(true)}</g>
+    </g>
+    <use href="#${id}-paint" fill="none" stroke="${ink}" stroke-linejoin="round" stroke-width="${rose ? 5 : 6}"/>
+  </g>`
 }
 
 function orbit() {
   return `<g>
     <path d="M64 337C-28 86 496 27 742 209C587 69 287 52 116 179 68 217 55 271 64 337Z" fill="${ink}"/>
-    <path d="M122 363C-17 232 208 81 577 72L563 43 706 79 574 144 595 107C319 92 18 213 122 363Z" stroke="${ink}" stroke-linejoin="round" stroke-width="6" fill="${mint}"/>
-    <path d="M87 309C82 189 313 89 598 91L578 61 679 79 589 123 601 104C322 99 90 205 87 309" fill="#198b94"/>
-    <path d="M105 230C157 153 367 82 562 78L457 91C354 98 181 151 105 230" fill="${paper}"/>
-    ${paintFlow('M122 363C0 223 264 86 586 90L678 81',1.1)}
-    <path d="M106 435C50 398 212 272 442 181S770 114 734 231L711 207 698 313 788 216 747 232C839 41 464 116 209 284 137 332 41 416 106 435Z" fill="${pink}" stroke="${ink}" stroke-width="5"/>
-    <path d="M708 290 743 244 722 249 754 182Q749 164 733 154C762 201 726 240 725 241L716 230Z" fill="#cf3d78"/>
-    ${paintFlow('M123 387C224 245 704 24 741 175Q750 206 721 254',2.13,true)}
+    ${ribbon('crest',
+      'M122 363C-17 232 208 81 577 72L563 43 706 79 574 144 595 107C319 92 18 213 122 363Z',
+      'M87 309C82 189 313 89 598 91L578 61 679 79 589 123 601 104C322 99 90 205 87 309',
+      'M89 266C132 147 378 83 571 78L497 86C353 98 157 160 89 266ZM289 135Q373 106 471 102Q354 115 289 135M583 57 657 75 595 67Z',
+      'M100 336C11 217 253 80 574 89L710 79', .01, .36, .01)}
+    ${ribbon('turn',
+      'M106 435C50 398 212 272 442 181S770 114 734 231L711 207 698 313 788 216 747 232C839 41 464 116 209 284 137 332 41 416 106 435Z',
+      'M708 290 743 244 722 249 754 182Q749 164 733 154C762 201 726 240 725 241L716 230Z',
+      'M524 143C669 80 799 102 742 220C789 95 649 98 524 143ZM717 237 708 289 711 225Z',
+      'M570 121C731 69 801 133 739 235L698 312', .31, .21, .12)}
   </g>`
 }
 
@@ -126,7 +136,7 @@ function lettering(logo) {
       <path d="${outline}" fill="${paper}" stroke="${paper}" stroke-width="69"/>
       ${tag}
       <clipPath id="ink-edge"><path d="${outline}" clip-rule="evenodd"/></clipPath>
-      <g clip-path="url(#ink-edge)" fill="#fff" opacity=".29">
+      <g clip-path="url(#ink-edge)" fill="#fff" opacity=".16">
         <path d="M0-10H119L-274 960H-414ZM169-10H205L-213 960H-246Z">
           <animateTransform attributeName="transform" type="translate" values="-270 0; -270 0; 2250 0; 2250 0"
             keyTimes="0;.09;.32;1" dur="5.4s" repeatCount="indefinite"/>
@@ -139,12 +149,12 @@ function lettering(logo) {
 
 function underline() {
   return `<g>
-    <path d="M680 293C700 433 116 543 87 329L55 361 49 236 157 318 121 315C154 459 601 405 680 293Z" fill="${mint}" stroke="${ink}" stroke-width="6"/>
-    <path d="M66 337 83 306 98 316C122 451 485 463 646 343 529 446 212 469 117 392 96 373 86 354 86 326Z" fill="#16868e"/>
-    <path d="M60 256 68 300 74 281 118 304Z" fill="${paper}"/>
-    ${paintFlow('M680 293C651 419 135 501 104 322L67 263',.94)}
+    ${ribbon('swoop',
+      'M680 293C700 433 116 543 87 329L55 361 49 236 157 318 121 315C154 459 601 405 680 293Z',
+      'M66 337 83 306 98 316C122 451 485 463 646 343 529 446 212 469 117 392 96 373 86 354 86 326Z',
+      'M664 332C553 425 194 470 119 361C226 457 551 416 664 332ZM479 404Q384 432 260 423Q369 439 479 404ZM60 256 68 300 74 281 118 304Z',
+      'M686 290C643 417 158 492 104 322L54 244', .48, .39, .24)}
     <path d="M77 377C229 552 651 429 674 343 632 423 238 542 77 377Z" fill="${ink}"/>
-    <path d="M80 337Q138 480 473 410C307 461 107 443 80 337Z" fill="${paper}"/>
     <path d="M167 474Q274 502 469 445 323 499 167 474M483 404 576 382 532 403Z" fill="${pink}"/>
   </g>`
 }
@@ -159,11 +169,9 @@ export function network(icon, logo, t) {
     ${lettering(logo)}
     ${underline()}
     <g class="sparks" fill="${ink}">
-      <use href="#flash" x="47" y="173"/><use href="#flash" x="536" y="465"/>
-      <use href="#flash" x="756" y="321"/><use href="#flash" x="476" y="94" fill="${paper}"/>
-      <use href="#flash" x="175" y="343" fill="${paper}"/><use href="#flash" x="651" y="180" fill="${paper}"/>
-      <use href="#cross" x="754" y="95"/><use href="#cross" x="119" y="483"/>
-      <use href="#cross" x="355" y="44" fill="${pink}"/>
+      ${[[47,173,1], [536,465,.91], [756,321,.82], [175,343,.52,paper], [651,180,.58,paper],
+          [754,95,.95], [119,483,.84], [355,44,1,pink]].map(([x,y,s,c],i) =>
+          `<g transform="translate(${x} ${y}) scale(${s})"><use href="#${i < 5 ? 'flash' : 'cross'}" fill="${c ?? 'inherit'}"/></g>`).join('')}
     </g>
     <g class="mist" aria-hidden="true" pointer-events="none"></g>
   </svg>

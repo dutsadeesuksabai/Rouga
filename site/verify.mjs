@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
+import { runInNewContext } from 'node:vm'
 import { languages } from './localize.mjs'
 
 const origin = 'https://rouga.app'
@@ -44,6 +45,9 @@ for (const route of [...routes, '/404.html']) {
   const robotsTag = meta.find(tag => tag.name === 'robots')?.content ?? ''
   const elements = tags(html, '[a-z][a-z0-9-]*')
   documents.set(file, { elements, ids: new Set(elements.map(tag => tag.id).filter(Boolean)) })
+  const autoLocales = tags(html, 'html')[0]['data-locales']
+  assert.equal(autoLocales, paths.includes(route) ? Object.keys(languages).join(' ') : undefined,
+    `Only unprefixed articles should select a language on ${route}`)
   if (route === '/404.html') {
     assert.match(robotsTag, /noindex/i)
     continue
@@ -75,6 +79,33 @@ for (const route of [...routes, '/404.html']) {
   if (!prefix) assert.ok(index.includes(origin + markdown), `Missing ${markdown} in llms.txt`)
   assert.ok(read(prefix + '/llms-full.txt').includes(read(markdown).trim()), `Missing ${markdown} in llms-full.txt`)
 }
+
+// Run the deployed bootstrap against a first visit and a returning reader.
+const bootstrap = read('/theme.js')
+const article = '/api/?ref=test#import-rouga'
+function visit(preferred, saved, language) {
+  const dataset = { locales: tags(read('/api/index.html'), 'html')[0]['data-locales'] }
+  const location = new URL(article, origin)
+  let destination = article
+  location.replace = path => { destination = path }
+  const localStorage = {
+    getItem: key => key === 'rouga.home' ? saved : null,
+    setItem(key, value) { if (key === 'rouga.home') saved = value },
+  }
+  runInNewContext(bootstrap, {
+    location, localStorage, navigator: { languages: preferred, language },
+    document: { documentElement: { dataset }, querySelectorAll: () => [], addEventListener() {} },
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+  })
+  return [destination, saved]
+}
+assert.deepEqual(visit(['fi-FI', 'th-TH', 'en']), ['/th' + article, '/th/'])
+assert.deepEqual(visit(['fi-FI']), [article, '/'])
+assert.deepEqual(visit(['en-GB', 'ja-JP']), [article, '/'])
+assert.deepEqual(visit(['ja-JP'], '/'), [article, '/'])
+assert.deepEqual(visit(['ja-JP'], '/es/'), ['/es' + article, '/es/'])
+assert.deepEqual(visit(['zh-Hans'], '/stale/'), ['/zh-cn' + article, '/zh-cn/'])
+assert.deepEqual(visit([], null, 'pt-PT'), ['/pt-br' + article, '/pt-br/'])
 
 const englishSearch = JSON.parse(read('/search.json'))
 for (const { prefix } of locales) {

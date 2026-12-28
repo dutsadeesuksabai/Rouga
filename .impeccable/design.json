@@ -230,7 +230,7 @@
       },
       {
         "name": "stamp",
-        "value": "stamp .64s cubic-bezier(.25,.7,.15,1)",
+        "value": "stamp 1.2s cubic-bezier(.25,.7,.15,1)",
         "purpose": "Emphasize the wordmark as paint accelerates on hover."
       },
       {

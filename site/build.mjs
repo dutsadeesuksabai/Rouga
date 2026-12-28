@@ -175,8 +175,9 @@ function renderEdition(book) {
       </nav></aside></main>`
   }
   function documentShell(page, body, meta) {
+    const locales = page && !prefix ? ` data-locales="${Object.keys(languages).join(' ')}"` : ''
     return `<!doctype html>
-  <html lang="${lang}">
+  <html lang="${lang}"${locales}>
   <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

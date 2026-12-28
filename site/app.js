@@ -18,6 +18,7 @@ document.addEventListener('keydown', event => {
   picker.querySelector('summary').focus()
 })
 for (const link of all('.languages a')) {
+  link.search = location.search
   const keepSection = () => { link.hash = location.hash }
   keepSection()
   window.addEventListener('hashchange', keepSection)
@@ -74,7 +75,7 @@ if (network) {
   const inks = ['#ff79a5', '#55daca', '#fffdf3']
   const burst = all('.flow .turbo')
   function boost() {
-    if (svg.animationsPaused()) return
+    if (svg.animationsPaused() || network.classList.contains('boost')) return
     for (const layer of burst) layer.beginElement()
     network.classList.add('boost')
   }
@@ -86,14 +87,14 @@ if (network) {
   let lastSpray = -Infinity
   let sprayIndex = 0
   function spray(event) {
-    if (svg.animationsPaused() || event.timeStamp - lastSpray < 40) return
+    if (svg.animationsPaused() || event.timeStamp - lastSpray < 65) return
     if (event.pointerType === 'touch' && event.type !== 'pointerdown') return
     lastSpray = event.timeStamp
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse())
     const fleck = document.createElementNS(svg.namespaceURI, 'use')
     fleck.setAttribute('href', '#flecks')
     fleck.setAttribute('fill', inks[sprayIndex++ % inks.length])
-    fleck.setAttribute('transform', `translate(${point.x} ${point.y}) rotate(${sprayIndex * 37}) scale(.56)`)
+    fleck.setAttribute('transform', `translate(${point.x} ${point.y}) rotate(${sprayIndex * 37}) scale(.4)`)
     fleck.addEventListener('animationend', () => fleck.remove(), { once: true })
     if (mist.childElementCount >= 16) mist.firstChild.remove()
     mist.append(fleck)
@@ -117,6 +118,7 @@ if (network) {
   replay.addEventListener('click', () => {
     if (svg.animationsPaused()) return
     svg.setCurrentTime(0)
+    network.classList.remove('boost')
     boost()
     for (const animation of svg.getAnimations({ subtree: true })) animation.currentTime = 0
     network.classList.remove('replaying')
