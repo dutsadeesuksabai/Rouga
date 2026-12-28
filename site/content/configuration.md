@@ -28,7 +28,7 @@ The format is `ROUGA_<NAME>__<FIELD>`. Use **two underscores** before the field.
 These two entries show different ways to configure a PostgreSQL database. Pick one for your app. Using both names creates two independent pools on first use.
 
 ```dotenv
-ROUGA_CRM__URL="postgresql://reader@db.example.com:5432/customers"
+ROUGA_CRM__URL="postgresql://db.example.com:5432/customers?user=reader"
 ROUGA_CRM__MAX_CONCURRENCY=2
 ROUGA_CRM__OPTIONS='{"max":4,"ssl":true}'
 
