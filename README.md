@@ -6,6 +6,8 @@
 [![CI status](https://github.com/dutsadeesuksabai/Rouga/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dutsadeesuksabai/Rouga/actions/workflows/ci.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-16766f)](https://github.com/dutsadeesuksabai/Rouga/blob/main/LICENSE)
 
+[Quickstart](https://rouga.pages.dev/) · [Database drivers](https://rouga.pages.dev/drivers/) · [API reference](https://rouga.pages.dev/api/) · [Benchmarks](https://rouga.pages.dev/benchmarks/)
+
 Your orders live in SQL Server, customer profiles in PostgreSQL, and balances in MySQL. Fetch all three for one customer in parallel.
 
 ```js

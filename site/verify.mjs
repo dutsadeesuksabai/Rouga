@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, relative, sep } from 'node:path'
+
+const origin = 'https://rouga.app'
+const root = import.meta.dirname
+const dist = root + '/dist'
+const read = path => readFileSync(dist + path, 'utf8')
+const files = new Set(readdirSync(dist, { recursive: true, withFileTypes: true })
+  .filter(item => item.isFile())
+  .map(item => '/' + relative(dist, join(item.parentPath, item.name)).split(sep).join('/')))
+const routes = readdirSync(root + '/content')
+  .filter(name => name.endsWith('.md'))
+  .map(name => name === 'quickstart.md' ? '/' : '/' + name.slice(0, -3) + '/')
+
+const sitemap = read('/sitemap.xml')
+const locations = [...sitemap.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map(match => match[1])
+assert.deepEqual(locations.sort(), routes.map(route => origin + route).sort(), 'Unexpected sitemap URLs')
+const robots = read('/robots.txt')
+assert.match(robots, /^User-agent:\s*\*\s*$/im)
+assert.match(robots, /^Sitemap:\s*https:\/\/rouga\.app\/sitemap\.xml\s*$/im)
+assert.doesNotMatch(robots, /^Disallow:\s*\/\s*$/im)
+const index = read('/llms.txt')
+const full = read('/llms-full.txt')
+assert.ok(full.includes('npx rouga@latest demo'), 'Full documentation lacks the demo')
+
+// The generated markup uses quoted attributes. Parse tags independently of attribute order.
+function tags(html, name) {
+  return [...html.matchAll(new RegExp('<' + name + '\\b[^>]*>', 'gi'))].map(([tag]) =>
+    Object.fromEntries([...tag.matchAll(/\s([\w-]+)=(["'])(.*?)\2/g)].map(([, key, , value]) => [key, value])))
+}
+
+const titles = new Set()
+const documents = new Map()
+for (const route of [...routes, '/404.html']) {
+  const file = route.endsWith('/') ? route + 'index.html' : route
+  const html = read(file)
+  const meta = tags(html, 'meta')
+  const robotsTag = meta.find(tag => tag.name === 'robots')?.content ?? ''
+  const elements = tags(html, '[a-z][a-z0-9-]*')
+  documents.set(file, { elements, ids: new Set(elements.map(tag => tag.id).filter(Boolean)) })
+  if (route === '/404.html') {
+    assert.match(robotsTag, /noindex/i)
+    continue
+  }
+  const title = html.match(/<title>([^<]+)<\/title>/i)?.[1].trim()
+  assert.ok(title && !titles.has(title), `Missing or duplicate title on ${route}`)
+  titles.add(title)
+  assert.ok(meta.some(tag => tag.name === 'description' && tag.content?.trim()), `Missing description on ${route}`)
+  assert.doesNotMatch(robotsTag, /noindex/i)
+  const canonical = tags(html, 'link').filter(tag => tag.rel === 'canonical').map(tag => tag.href)
+  assert.deepEqual(canonical, [origin + route], `Bad canonical on ${route}`)
+  const blocks = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+  assert.ok(blocks.length, `Missing JSON-LD on ${route}`)
+  for (const [, source] of blocks) JSON.parse(source)
+  const markdown = '/' + (route === '/' ? 'quickstart' : route.slice(1, -1)) + '.md'
+  assert.ok(index.includes(origin + markdown), `Missing ${markdown} in llms.txt`)
+  assert.ok(full.includes(read(markdown).trim()), `Missing ${markdown} in llms-full.txt`)
+}
+
+for (const [file, { elements }] of documents) {
+  for (const tag of elements) {
+    const socialImage = tag.property === 'og:image' || tag.name === 'twitter:image'
+    for (const ref of [tag.href, tag.src, socialImage && tag.content].filter(Boolean)) {
+      const url = new URL(ref, origin + file)
+      if (url.origin !== origin) continue
+      const path = decodeURIComponent(url.pathname)
+      const target = path.endsWith('/') ? path + 'index.html' : path
+      assert.ok(files.has(target), `Missing file for ${ref} in ${file}`)
+      if (url.hash && documents.has(target)) {
+        const id = decodeURIComponent(url.hash.slice(1))
+        assert.ok(documents.get(target).ids.has(id), `Missing fragment for ${ref} in ${file}`)
+      }
+    }
+  }
+}
+console.log(`Verified ${routes.length} docs pages, metadata, crawl files and local links.`)

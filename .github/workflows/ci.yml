@@ -27,6 +27,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Build the English documentation and check links
+        if: matrix.node == '24'
+        run: |
+          npm ci --prefix site --ignore-scripts --no-audit --no-fund
+          npm run build --prefix site
       - name: Install the tarball and check ESM, CommonJS and the CLI
         if: matrix.node == '24'
         run: node scripts/check-package.mjs
