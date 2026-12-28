@@ -1,8 +1,9 @@
-import rouga, { createRouga, type Adapter, type ConnectionConfig, type Rouga, type Transaction } from 'rouga'
+import rouga, { createRouga, type Adapter, type ConnectionConfig, type QueueOptions, type Rouga, type Transaction } from 'rouga'
 import type { DatabaseSync } from 'node:sqlite'
 
+const queue: QueueOptions = { maxConcurrency: 4, maxQueue: 10, queueTimeoutMs: 300 }
 const db: Rouga = createRouga({
-  maxConcurrency: 4,
+  ...queue,
   connections: { test: { driver: 'sqlite', database: ':memory:', maxConcurrency: 2 } satisfies ConnectionConfig },
 })
 const pinned: Promise<number> = db('test').transaction(async (tx: Transaction) => {
@@ -13,6 +14,8 @@ const pinned: Promise<number> = db('test').transaction(async (tx: Transaction) =
 })
 // @ts-expect-error A JavaScript limit must be a number.
 createRouga({ maxConcurrency: '2' })
+// @ts-expect-error Queue timeouts use milliseconds as a number.
+createRouga({ connections: { db: { queueTimeoutMs: '1s' } } })
 const client: DatabaseSync = await db<DatabaseSync>('test').connect
 const native: Promise<DatabaseSync> = db<DatabaseSync>('test').withClient(async sqlite => sqlite)
 const open: Promise<boolean> = db<DatabaseSync>('test').withClient(sqlite => sqlite.isOpen)

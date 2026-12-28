@@ -16,6 +16,7 @@ declare namespace entry {
   type ConnectionConfig = Types.ConnectionConfig
   type DriverLoader = Types.DriverLoader
   type Params = Types.Params
+  type QueueOptions = Types.QueueOptions
   type Rouga = Types.Rouga
   type RougaError = Types.RougaError
   type RougaErrorCode = Types.RougaErrorCode

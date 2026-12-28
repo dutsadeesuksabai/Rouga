@@ -25,7 +25,7 @@ const engines = [
   },
 ]
 
-function registry() {
+function labConnections() {
   const file = process.argv[2] ?? fileURLToPath(new URL('./env.rouga', import.meta.url))
   const config = loadConfig(file, {})
   const connections = {}
@@ -33,13 +33,13 @@ function registry() {
     const entry = config[name]
     if (entry?.driver !== name.toLowerCase() || entry.host !== '127.0.0.1' || !entry.port ||
         entry.database !== database || entry.username !== username || !entry.password || entry.url ||
-        entry.maxConcurrency !== undefined) {
+        entry.maxConcurrency !== undefined || entry.maxQueue !== undefined || entry.queueTimeoutMs !== undefined) {
       throw new Error('Expected the isolated bench/setup.mjs configuration.')
     }
     // Ignore arbitrary native options that could override the isolated endpoint.
     connections[name] = { ...entry, options }
   }
-  return createRouga({ connections, maxConcurrency: 2 })
+  return connections
 }
 
 // Settle sibling operations before dropping their tables, even on failure.
@@ -147,9 +147,46 @@ async function verifyRollback({ handle, insert, payload, duplicate }) {
   assert.deepEqual(rows.map(row => [row.id, row.payload]), [0, 1, 2, 3].map(id => [id, payload]))
 }
 
+async function exerciseBoundedQueues(connections) {
+  const db = createRouga({ connections, maxConcurrency: 1, maxQueue: 1, queueTimeoutMs: 80 })
+  const ready = Promise.withResolvers()
+  const release = Promise.withResolvers()
+  let entered = 0
+  const active = engines.map(({ name, insert }) => db(name).transaction(async tx => {
+    await insert(tx, 6)
+    if (++entered === engines.length) ready.resolve()
+    await release.promise
+    await insert(tx, 7)
+  }))
+  // Unblock cleanup if a regression leaves queued work waiting indefinitely.
+  const guard = setTimeout(release.resolve, 30000)
+  try {
+    await Promise.race([ready.promise, Promise.all(active)])
+    await parallel(engines.flatMap(({ name, insert }) => [
+      assert.rejects(insert(db(name), 8), { code: 'ERR_ROUGA_QUEUE_TIMEOUT' }),
+      assert.rejects(insert(db(name), 9), { code: 'ERR_ROUGA_QUEUE_FULL' }),
+    ]))
+    release.resolve()
+    await parallel(active)
+    await parallel(engines.map(({ name, insert }) => insert(db(name), 10)))
+  } finally {
+    clearTimeout(guard)
+    release.resolve()
+    await Promise.allSettled(active)
+    await db.closeAll()
+  }
+
+  // Read from the original pools after drain. Neither rejected write may run late.
+  await parallel(engines.map(async ({ handle, payload }) => {
+    const rows = await handle.sql(`SELECT id, payload FROM ${table} WHERE id >= 6 ORDER BY id`)
+    assert.deepEqual(rows.map(row => [row.id, row.payload]), [6, 7, 10].map(id => [id, payload]))
+  }))
+}
+
 let phase = 'local configuration'
 try {
-  const db = registry()
+  const connections = labConnections()
+  const db = createRouga({ connections, maxConcurrency: 2 })
   try {
     for (const engine of engines) engine.handle = db(engine.name)
     phase = 'scratch table setup'
@@ -158,6 +195,8 @@ try {
     await exerciseLimits(db)
     phase = 'callback and SQL rollback'
     await parallel(engines.map(verifyRollback))
+    phase = 'queue overflow, timeout and recovery'
+    await exerciseBoundedQueues(connections)
     phase = 'cleanup'
   } finally {
     try {
@@ -166,7 +205,8 @@ try {
       await db.closeAll()
     }
   }
-  console.log('Passed on all three engines. Six simultaneous sessions, nine commits, six rollbacks and nine queued jobs.')
+  console.log('Passed on all three engines. Six simultaneous sessions, twelve commits and six rollbacks.')
+  console.log('Nine queued jobs drained. Three timed out and three were rejected at capacity. No late writes.')
 } catch (error) {
   // Driver messages, connection objects and assertion diffs can contain credentials.
   const code = /^[A-Z0-9_]{2,40}$/.test(error?.code) ? ` (${error.code})` : ''

@@ -78,6 +78,8 @@ import { createRouga } from 'rouga'
 
 const db = createRouga({
   maxConcurrency: 4,
+  maxQueue: 20,
+  queueTimeoutMs: 500,
   connections: {
     CRM: { driver: 'pg', url: process.env.CRM_URL, maxConcurrency: 2 },
     REPORTS: { driver: 'mysql', url: process.env.REPORTS_URL },
@@ -87,4 +89,16 @@ const db = createRouga({
 
 For file configuration, add `ROUGA_CRM__MAX_CONCURRENCY=2` to `env.rouga`. The default is unlimited except for the built-in SQLite adapter, which runs one operation at a time.
 
-Each `.sql()`, entire `.transaction()` or `.withClient()` callback takes one slot. Extra work waits in arrival order. The queue has no size limit or timeout. Raw `.connect` access bypasses the queue and shutdown tracking. Configure physical pool sizes separately.
+Each `.sql()`, entire `.transaction()` or `.withClient()` callback takes one slot. Extra work waits in arrival order. Raw `.connect` access bypasses the queue and shutdown tracking. Configure physical pool sizes separately.
+
+## Bound the queue
+
+In Rouga 0.3.1, `maxQueue` and `queueTimeoutMs` are optional. By default the queue has no size limit or timeout. Configure them per registry or override them per name.
+
+With the settings above, each name can have 20 waiting jobs. The next job fails with `ERR_ROUGA_QUEUE_FULL`. After 500 ms in the queue, a waiting job fails with `ERR_ROUGA_QUEUE_TIMEOUT`. Neither rejected job reaches the driver. Running queries and transactions continue.
+
+```dotenv
+ROUGA_CRM__MAX_CONCURRENCY=2
+ROUGA_CRM__MAX_QUEUE=20
+ROUGA_CRM__QUEUE_TIMEOUT_MS=500
+```

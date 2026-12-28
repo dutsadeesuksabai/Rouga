@@ -104,20 +104,22 @@ configuration.16 Zugangsdaten für den Treiber. Verwende {1} als Feld für den A
 configuration.17 Ein Datenbankname, ein SQLite-Pfad oder ein Oracle-Dienstname.
 configuration.18 Ein JSON-Objekt mit treiberspezifischen Einstellungen wie Poolgrenzen und TLS-Optionen.
 configuration.19 Eine positive ganze Zahl, die die {1}Anzahl gleichzeitiger Vorgänge{2} für diesen Namen begrenzt.
-configuration.20 Priorität der Einstellungen steuern
-configuration.21 Die Standard-Registry liest die optionale Datei {1} und überschreibt passende Felder mit Werten aus {2}. Sie speichert diesen Stand bei der ersten Suche oder beim ersten Aufruf von {3}. Rouga lässt die Prozessumgebung unverändert.
-configuration.22 Ein Umgebungswert ersetzt das gesamte Feld aus der Datei. Überschreibst du {1} mit {2}, entfällt auch die bisherige Einstellung {3}. Gib beim Ersetzen alle benötigten Einstellungen an.
-configuration.23 Wenn du mehrere Quellen kombinierst, ersetzt ein Eintrag in {1} die gesamte zugehörige Verbindung einschließlich ihrer Zugangsdaten.
-configuration.24 Vermeide widersprüchliche Hosts oder Zugangsdaten in URL, Feldern und Optionen. Jeder Treiber behandelt Überschneidungen anders.
-configuration.25 Konfigurationsquelle wählen
-configuration.26 Importiere {1} aus {2}, um eine separate Registry zu erstellen.
-configuration.27 Registry
-configuration.28 Quelle
-configuration.29 Standarddatei und Prozessumgebung
-configuration.30 Nur Prozessumgebung
-configuration.31 Nur eine eigene, zwingend erforderliche Datei
-configuration.32 Nur explizite Einträge
-configuration.33 Im Code kann {1} Werte wie einen Zertifikatspuffer enthalten. Verwende für TLS die Einstellungen und vertrauenswürdigen Zertifizierungsstellen, die dein Anbieter vorgibt. Paketnamen findest du in der {2}Treiberreferenz{3}, Hinweise zum Wechsel der Zugangsdaten in der {4}Anleitung zu Verbindungspools{5}.
+configuration.20 Maximale Anzahl der Vorgänge in der Warteschlange. Setze den Wert auf {1}, um neue Vorgänge abzulehnen, sobald alle Plätze belegt sind.
+configuration.21 Maximale Wartezeit auf einen freien Platz in Millisekunden. Zulässig sind Werte von {1} bis {2}.
+configuration.22 Priorität der Einstellungen steuern
+configuration.23 Die Standard-Registry liest die optionale Datei {1} und überschreibt passende Felder mit Werten aus {2}. Sie speichert diesen Stand bei der ersten Suche oder beim ersten Aufruf von {3}. Rouga lässt die Prozessumgebung unverändert.
+configuration.24 Ein Umgebungswert ersetzt das gesamte Feld aus der Datei. Überschreibst du {1} mit {2}, entfällt auch die bisherige Einstellung {3}. Gib beim Ersetzen alle benötigten Einstellungen an.
+configuration.25 Wenn du mehrere Quellen kombinierst, ersetzt ein Eintrag in {1} die gesamte zugehörige Verbindung einschließlich ihrer Zugangsdaten.
+configuration.26 Vermeide widersprüchliche Hosts oder Zugangsdaten in URL, Feldern und Optionen. Jeder Treiber behandelt Überschneidungen anders.
+configuration.27 Konfigurationsquelle wählen
+configuration.28 Importiere {1} aus {2}, um eine separate Registry zu erstellen.
+configuration.29 Registry
+configuration.30 Quelle
+configuration.31 Standarddatei und Prozessumgebung
+configuration.32 Nur Prozessumgebung
+configuration.33 Nur eine eigene, zwingend erforderliche Datei
+configuration.34 Nur explizite Einträge
+configuration.35 Im Code kann {1} Werte wie einen Zertifikatspuffer enthalten. Verwende für TLS die Einstellungen und vertrauenswürdigen Zertifizierungsstellen, die dein Anbieter vorgibt. Paketnamen findest du in der {2}Treiberreferenz{3}, Hinweise zum Wechsel der Zugangsdaten in der {4}Anleitung zu Verbindungspools{5}.
 pooling.title Verbindungspools
 pooling.desc Nutze Treiberpools für mehrere Node.js-Anfragen, begrenze die Verbindungszahl, führe eine Transaktion auf einem Client aus und schließe Verbindungen beim Herunterfahren.
 pooling.1 Verwende dieselbe Rouga-Registry für alle Anfragen in einem Node.js-Prozess. Jeder Verbindungsname erhält bei der ersten Verwendung einen eigenen Treiberpool oder Client. Zwei Namen für denselben Server können zwei Pools öffnen.
@@ -141,7 +143,10 @@ pooling.18 Beim Schließen eines Pools bleibt der {1}Konfigurationsstand{2} der 
 pooling.19 Gleichzeitige Vorgänge begrenzen
 pooling.20 Lege {1} einmal pro Registry fest. Jeder Name hat eine eigene Warteschlange. In diesem Beispiel kann CRM zwei Vorgänge gleichzeitig ausführen und REPORTS vier.
 pooling.21 Bei der Konfiguration per Datei trägst du {1} in {2} ein. Standardmäßig gibt es keine Begrenzung. Eine Ausnahme ist der integrierte SQLite-Adapter, der immer nur einen Vorgang ausführt.
-pooling.22 Jeder Aufruf von {1} belegt einen Platz. Bei {2} und {3} bleibt der Platz für die gesamte Dauer des Callbacks belegt. Rouga bearbeitet weitere Vorgänge in der Reihenfolge ihres Eingangs. Die Warteschlange hat weder eine Größenbegrenzung noch ein Zeitlimit. Direkte Zugriffe über {4} umgehen die Warteschlange. Beim Herunterfahren wartet Rouga nicht auf diese Zugriffe. Lege die Anzahl der physischen Verbindungen pro Pool separat fest.
+pooling.22 Jeder Aufruf von {1} belegt einen Platz. Bei {2} und {3} bleibt der Platz für die gesamte Dauer des Callbacks belegt. Rouga bearbeitet weitere Vorgänge in der Reihenfolge ihres Eingangs. Direkte Zugriffe über {4} umgehen die Warteschlange. Beim Herunterfahren wartet Rouga nicht auf diese Zugriffe. Lege die Anzahl der physischen Verbindungen pro Pool separat fest.
+pooling.23 Warteschlange begrenzen
+pooling.24 In Rouga 0.3.1 sind {1} und {2} optional. Standardmäßig sind weder die Länge der Warteschlange noch die Wartezeit begrenzt. Lege die Werte pro Registry fest und überschreibe sie bei Bedarf für einzelne Verbindungsnamen.
+pooling.25 Mit diesen Einstellungen können pro Name bis zu 20 Vorgänge warten. Ist die Warteschlange voll, schlägt der nächste Vorgang mit {1} fehl. Nach 500 ms in der Warteschlange schlägt ein wartender Vorgang mit {2} fehl. In beiden Fällen erreicht der Vorgang den Treiber nicht. Laufende Abfragen und Transaktionen werden fortgesetzt.
 drivers.title Unterstützte Treiber
 drivers.desc Finde für jeden der 15 Datenbankadapter von Rouga das npm-Paket, den Adapternamen, die SQL-Parameter und die Angaben zur Unterstützung nativer Clients.
 drivers.1 Rouga unterstützt 15 Datenbankadapter in Node.js. Elf nehmen SQL über {1} entgegen. Die übrigen vier stellen ihr natives SDK über {2} bereit. Installiere nur die Pakete, die deine Anwendung nutzt.
@@ -245,7 +250,7 @@ api.7 Ein zwischengespeichertes Verbindungsobjekt. Die Suche ermittelt den Treib
 api.8 Ein Array normalisierter Namen. Die Konfiguration wird gelesen, ohne Clients zu öffnen.
 api.9 Eine unabhängige Registry mit eigener Konfiguration und eigenen Verbindungsobjekten.
 api.10 Versucht, alle aktuellen Verbindungsobjekte zu schließen. Schlägt ein Schließvorgang fehl, wird das Promise mit einem {1} abgelehnt.
-api.11 {1} akzeptiert {2}, {3}, {4}, {5} und {6}. Jeder Eintrag in {7} kann eine URL als Zeichenkette oder ein Objekt vom Typ {8} sein. Prüfe die {9}Priorität der Einstellungen{10}, bevor du mehrere Quellen kombinierst.
+api.11 {1} akzeptiert {2}, {3}, {4}, {5}, {6}, {7} und {8}. Jeder Eintrag in {9} kann eine URL als Zeichenkette oder ein Objekt vom Typ {10} sein. Prüfe die {11}Priorität der Einstellungen{12}, bevor du mehrere Quellen kombinierst.
 api.12 Verbindungsobjekt
 api.13 sql(text, params?)
 api.14 Übergib eine nicht leere SQL-Zeichenfolge und nutze das Parameterformat des Treibers. Binde Benutzereingaben separat. Die Anwendung muss die Namen von Verbindungen, Tabellen und Spalten vorgeben.
@@ -256,7 +261,7 @@ api.18 {1}MySQL{2}
 api.19 {1}SQL Server{2}
 api.20 Diese Leseabfragen liefern Arrays von Ergebniszeilen. Die Ergebnisse von Schreibvorgängen hängen vom Treiber ab. In der {1}Adapterliste{2} findest du Clients, die nur nativen Zugriff unterstützen.
 api.21 transaction(work)
-api.22 Rouga 0.3.0 unterstützt Transaktionen mit PostgreSQL, Neon, MySQL, MariaDB, SQL Server und SQLite. Jeder Callback verwendet genau eine Verbindung zu einer Datenbank. Führe jede Anweisung mit {1} aus. Die Parametersyntax des Treibers bleibt unverändert.
+api.22 Rouga 0.3.1 unterstützt Transaktionen mit PostgreSQL, Neon, MySQL, MariaDB, SQL Server und SQLite. Jeder Callback verwendet genau eine Verbindung zu einer Datenbank. Führe jede Anweisung mit {1} aus. Die Parametersyntax des Treibers bleibt unverändert.
 api.23 Rouga führt die Anweisungen der Reihe nach aus und gibt das Ergebnis des Callbacks nach dem Commit zurück. Löse eine Ausnahme aus, um die Transaktion zurückzurollen. Eine fehlgeschlagene Anweisung löst auch dann einen Rollback aus, wenn du den Fehler abfängst. Sobald der Callback endet, ist die Transaktion nicht mehr gültig.
 api.24 Verwende Tabellen, die Transaktionen unterstützen, etwa InnoDB-Tabellen. Vermeide die manuelle Transaktionssteuerung und Anweisungen mit implizitem Commit. Prüfe nach einem fehlgeschlagenen Commit, ob die Änderungen übernommen wurden, bevor du es erneut versuchst.
 api.25 withClient(work)
@@ -322,13 +327,15 @@ troubleshooting.12 Installiere das optionale Treiberpaket in deiner Anwendung un
 troubleshooting.13 Nutze für Positionsparameter ein Array und für benannte Parameter ein Objekt. Siehe {1}Parameterbeispiele{2}.
 troubleshooting.14 Prüfe, ob das SQL leer ist, Nullzeichen enthält oder ein SQLite-Aufruf mehrere Anweisungen umfasst. Verwende bei rein nativen Adaptern {1}.
 troubleshooting.15 Prüfe, ob der Treiber Transaktionen unterstützt und ob der Server die Transaktion zurückgerollt hat. Verwende im Callback die übergebene Transaktion oder den übergebenen Client. Ein erneuter Aufruf über dasselbe Verbindungsobjekt oder die Verwendung einer abgelaufenen Transaktion führt zu einem Fehler.
-troubleshooting.16 Warum fehlt meine Konfiguration?
-troubleshooting.17 Die Standarddatei ist {1} im Arbeitsverzeichnis. Bei Deployments nur mit Umgebungsvariablen darf sie fehlen. Ein eigener Dateipfad muss lesbar sein. Prüfe die beiden Unterstriche vor dem Feldnamen und nutze {2} für die Anmeldung.
-troubleshooting.18 Wenn du an {2} nur {1} übergibst, verwendet die Registry ausschließlich diese Einträge. Eine bestehende Registry behält die beim ersten Zugriff geladenen Einstellungen bei. Siehe {3}Konfigurationsquellen{4}.
-troubleshooting.19 Warum funktioniert connect, aber die Abfrage schlägt fehl?
-troubleshooting.20 Der Treiber kann einen Pool mit Verbindungsaufbau bei Bedarf schon vor der ersten Netzwerkanfrage zurückgeben. Teste die Verbindung in derselben Laufzeitumgebung wie deinen Dienst. Prüfe Host, Port, Zugangsdaten, Datenbankberechtigungen und die Vertrauenskette der Zertifikate. Falls die Umgebung {1} überschreibt, muss der neue Wert alle erforderlichen TLS-Einstellungen enthalten.
-troubleshooting.21 Wenn {1} erscheint, entferne die Klammern hinter der Promise-Eigenschaft von Rouga.
-troubleshooting.22 Warum läuft der Prozess noch?
-troubleshooting.23 Suche nach offenen Abfragen, ausgeliehenen Clients und weiteren Registrys. Gib alle ausgeliehenen Verbindungen frei und warte dann bei jeder Registry auf {1}. Ein {2} beim Herunterfahren enthält die einzelnen Fehler in {3}. Siehe {4}Verbindungspools und Herunterfahren{5}.
-troubleshooting.24 Reproduzierbares Problem melden
-troubleshooting.25 {1}Erstelle einen Einrichtungsbericht{2} mit den Versionen von Node.js, Rouga und dem Treiber, einem Minimalbeispiel und dem beobachteten Fehlercode. Ersetze Hostnamen, Zugangsdaten, Verbindungs-URLs und private Daten durch Platzhalter.
+troubleshooting.16 Alle Plätze sind belegt und die Warteschlange ist voll. Reduziere die Anzahl eingehender Anfragen oder prüfe den Wert von {1}.
+troubleshooting.17 Die Wartezeit ist abgelaufen, bevor der Vorgang starten konnte. Prüfe, welche Vorgänge lange dauern und ob der Wert von {1} angemessen ist.
+troubleshooting.18 Warum fehlt meine Konfiguration?
+troubleshooting.19 Die Standarddatei ist {1} im Arbeitsverzeichnis. Bei Deployments nur mit Umgebungsvariablen darf sie fehlen. Ein eigener Dateipfad muss lesbar sein. Prüfe die beiden Unterstriche vor dem Feldnamen und nutze {2} für die Anmeldung.
+troubleshooting.20 Wenn du an {2} nur {1} übergibst, verwendet die Registry ausschließlich diese Einträge. Eine bestehende Registry behält die beim ersten Zugriff geladenen Einstellungen bei. Siehe {3}Konfigurationsquellen{4}.
+troubleshooting.21 Warum funktioniert connect, aber die Abfrage schlägt fehl?
+troubleshooting.22 Der Treiber kann einen Pool mit Verbindungsaufbau bei Bedarf schon vor der ersten Netzwerkanfrage zurückgeben. Teste die Verbindung in derselben Laufzeitumgebung wie deinen Dienst. Prüfe Host, Port, Zugangsdaten, Datenbankberechtigungen und die Vertrauenskette der Zertifikate. Falls die Umgebung {1} überschreibt, muss der neue Wert alle erforderlichen TLS-Einstellungen enthalten.
+troubleshooting.23 Wenn {1} erscheint, entferne die Klammern hinter der Promise-Eigenschaft von Rouga.
+troubleshooting.24 Warum läuft der Prozess noch?
+troubleshooting.25 Suche nach offenen Abfragen, ausgeliehenen Clients und weiteren Registrys. Gib alle ausgeliehenen Verbindungen frei und warte dann bei jeder Registry auf {1}. Ein {2} beim Herunterfahren enthält die einzelnen Fehler in {3}. Siehe {4}Verbindungspools und Herunterfahren{5}.
+troubleshooting.26 Reproduzierbares Problem melden
+troubleshooting.27 {1}Erstelle einen Einrichtungsbericht{2} mit den Versionen von Node.js, Rouga und dem Treiber, einem Minimalbeispiel und dem beobachteten Fehlercode. Ersetze Hostnamen, Zugangsdaten, Verbindungs-URLs und private Daten durch Platzhalter.

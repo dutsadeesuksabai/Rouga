@@ -17,7 +17,7 @@ For CommonJS use `const rouga = require('rouga')`. The default ESM import, the n
 | `createRouga(options?)` | An independent registry with its own configuration and handles. |
 | `await rouga.closeAll()` | Attempts to close every current handle. Rejects with an `AggregateError` if any close fails. |
 
-`createRouga` accepts `file`, `env`, `connections`, `adapters` and `maxConcurrency`. Each entry in `connections` can be a URL string or a `ConnectionConfig` object. See [configuration precedence](../configuration/) before mixing sources.
+`createRouga` accepts `file`, `env`, `connections`, `adapters`, `maxConcurrency`, `maxQueue` and `queueTimeoutMs`. Each entry in `connections` can be a URL string or a `ConnectionConfig` object. See [configuration precedence](../configuration/) before mixing sources.
 
 ## Connection handle
 
@@ -51,7 +51,7 @@ These reads return arrays of rows. Write results vary by driver. Check the [adap
 
 ### transaction(work)
 
-Rouga 0.3.0 supports transactions on PostgreSQL, Neon, MySQL, MariaDB, SQL Server and SQLite. Each callback uses one connection to one database. Use `tx.sql()` for every statement. The driver keeps its usual parameter syntax.
+Rouga 0.3.1 supports transactions on PostgreSQL, Neon, MySQL, MariaDB, SQL Server and SQLite. Each callback uses one connection to one database. Use `tx.sql()` for every statement. The driver keeps its usual parameter syntax.
 
 ```js
 import { createRouga } from 'rouga'

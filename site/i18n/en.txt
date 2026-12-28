@@ -104,20 +104,22 @@ configuration.16 Driver credentials. Use {1} for the login field.
 configuration.17 A database name, SQLite path or Oracle service name.
 configuration.18 A JSON object containing driver-specific settings such as pool limits and TLS options.
 configuration.19 A positive integer that limits {1}concurrent work{2} for this name.
-configuration.20 Control configuration precedence
-configuration.21 The default registry reads the optional {1} file and applies matching {2} fields on top. It takes this snapshot on the first lookup or call to {3}. Rouga leaves the process environment unchanged.
-configuration.22 An environment field replaces the entire file field. If you override {1} with {2}, the previous {3} setting disappears too. Include all required settings in the replacement.
-configuration.23 An entry in {1} replaces the entire matching connection when combined with other sources. This also replaces its credentials.
-configuration.24 Avoid specifying competing hosts or credentials in a URL, fields and options. Each driver handles overlaps differently.
-configuration.25 Select a configuration source
-configuration.26 Import {1} from {2} to build a separate registry.
-configuration.27 Registry
-configuration.28 Reads from
-configuration.29 Default file plus process environment
-configuration.30 Process environment only
-configuration.31 A required custom file only
-configuration.32 Explicit entries only
-configuration.33 Programmatic {1} can carry values such as a certificate buffer. For TLS, use the settings and trusted certificate authorities required by your provider. See the {2}driver reference{3} for package names and the {4}pooling guide{5} for rotating credentials.
+configuration.20 Maximum number of waiting jobs. Set it to {1} to reject new work when all slots are busy.
+configuration.21 Maximum wait for a slot in milliseconds, from {1} to {2}.
+configuration.22 Control configuration precedence
+configuration.23 The default registry reads the optional {1} file and applies matching {2} fields on top. It takes this snapshot on the first lookup or call to {3}. Rouga leaves the process environment unchanged.
+configuration.24 An environment field replaces the entire file field. If you override {1} with {2}, the previous {3} setting disappears too. Include all required settings in the replacement.
+configuration.25 An entry in {1} replaces the entire matching connection when combined with other sources. This also replaces its credentials.
+configuration.26 Avoid specifying competing hosts or credentials in a URL, fields and options. Each driver handles overlaps differently.
+configuration.27 Select a configuration source
+configuration.28 Import {1} from {2} to build a separate registry.
+configuration.29 Registry
+configuration.30 Reads from
+configuration.31 Default file plus process environment
+configuration.32 Process environment only
+configuration.33 A required custom file only
+configuration.34 Explicit entries only
+configuration.35 Programmatic {1} can carry values such as a certificate buffer. For TLS, use the settings and trusted certificate authorities required by your provider. See the {2}driver reference{3} for package names and the {4}pooling guide{5} for rotating credentials.
 pooling.title Connection pools
 pooling.desc Reuse driver pools across Node.js requests, set a connection budget, run a transaction on one client and close connections on shutdown.
 pooling.1 Reuse one Rouga registry across requests in a Node.js process. Each connection name gets its own driver pool or client on first use. Two names pointing at the same server can open two pools.
@@ -141,7 +143,10 @@ pooling.18 Closing a pool preserves the registry's {1}configuration snapshot{2}.
 pooling.19 Limit concurrent work
 pooling.20 Set {1} once per registry. Each name has its own queue. In this example, CRM can run two operations at once and REPORTS can run four.
 pooling.21 For file configuration, add {1} to {2}. The default is unlimited except for the built-in SQLite adapter, which runs one operation at a time.
-pooling.22 Each {1}, entire {2} or {3} callback takes one slot. Extra work waits in arrival order. The queue has no size limit or timeout. Raw {4} access bypasses the queue and shutdown tracking. Configure physical pool sizes separately.
+pooling.22 Each {1}, entire {2} or {3} callback takes one slot. Extra work waits in arrival order. Raw {4} access bypasses the queue and shutdown tracking. Configure physical pool sizes separately.
+pooling.23 Bound the queue
+pooling.24 In Rouga 0.3.1, {1} and {2} are optional. By default the queue has no size limit or timeout. Configure them per registry or override them per name.
+pooling.25 With the settings above, each name can have 20 waiting jobs. The next job fails with {1}. After 500 ms in the queue, a waiting job fails with {2}. Neither rejected job reaches the driver. Running queries and transactions continue.
 drivers.title Supported drivers
 drivers.desc Find the npm package, adapter name, SQL parameters and native client support for each of Rouga’s 15 database adapters.
 drivers.1 Rouga supports 15 database adapters in Node.js. Eleven accept SQL through {1}. The other four expose their native SDK through {2}. Install only the packages your app uses.
@@ -245,7 +250,7 @@ api.7 A cached connection handle. Lookup resolves the driver and can throw synch
 api.8 An array of normalized names. This reads configuration without opening clients.
 api.9 An independent registry with its own configuration and handles.
 api.10 Attempts to close every current handle. Rejects with an {1} if any close fails.
-api.11 {1} accepts {2}, {3}, {4}, {5} and {6}. Each entry in {7} can be a URL string or a {8} object. See {9}configuration precedence{10} before mixing sources.
+api.11 {1} accepts {2}, {3}, {4}, {5}, {6}, {7} and {8}. Each entry in {9} can be a URL string or a {10} object. See {11}configuration precedence{12} before mixing sources.
 api.12 Connection handle
 api.13 sql(text, params?)
 api.14 Pass a nonempty SQL string and the driver's parameter format. Bind user values separately. Keep connection names, table names and column names under application control.
@@ -256,7 +261,7 @@ api.18 {1}MySQL{2}
 api.19 {1}SQL Server{2}
 api.20 These reads return arrays of rows. Write results vary by driver. Check the {1}adapter list{2} for clients that only support native access.
 api.21 transaction(work)
-api.22 Rouga 0.3.0 supports transactions on PostgreSQL, Neon, MySQL, MariaDB, SQL Server and SQLite. Each callback uses one connection to one database. Use {1} for every statement. The driver keeps its usual parameter syntax.
+api.22 Rouga 0.3.1 supports transactions on PostgreSQL, Neon, MySQL, MariaDB, SQL Server and SQLite. Each callback uses one connection to one database. Use {1} for every statement. The driver keeps its usual parameter syntax.
 api.23 Rouga runs statements in order and returns the callback result after commit. Throw to roll back. A failed statement also triggers rollback even if you catch the error. The transaction expires when the callback ends.
 api.24 Use transactional tables such as InnoDB. Avoid manual transaction control and statements that commit implicitly. If a commit fails, check the outcome before retrying.
 api.25 withClient(work)
@@ -322,13 +327,15 @@ troubleshooting.12 Install the optional driver package in your application and i
 troubleshooting.13 Use an array for positional parameters or an object for named ones. See {1}parameter examples{2}.
 troubleshooting.14 Check for empty SQL, null characters or multiple statements in a SQLite call. For a native-only adapter use {1}.
 troubleshooting.15 Check driver support and server rollbacks. Inside a callback, use the supplied transaction or client. Calling the same handle again or using an expired transaction fails.
-troubleshooting.16 Why is my configuration missing?
-troubleshooting.17 The default file is {1} in the working directory. A missing default file is allowed for environment-only deployments. A custom path must be readable. Check the two underscores before the field name and use {2} for login credentials.
-troubleshooting.18 If you passed {1} alone to {2}, the registry uses only those entries. An existing registry also keeps the settings it loaded on first use. See {3}configuration sources{4}.
-troubleshooting.19 Why does connect work but the query fail?
-troubleshooting.20 A lazy pool can return before the first network request. Test the connection from the same runtime as your service. Verify the host, port, credentials, database permissions and trusted certificate chain. Check that an environment override for {1} includes any required TLS settings.
-troubleshooting.21 If you see {1}, remove the parentheses from Rouga's promise property.
-troubleshooting.22 Why is the process still running?
-troubleshooting.23 Check for unfinished queries, checked-out clients and extra registries. Release any borrowed connections, then await {1} on each registry. An {2} from shutdown contains individual failures in {3}. See {4}pooling and shutdown{5}.
-troubleshooting.24 Report a reproducible problem
-troubleshooting.25 {1}Open a setup report{2} with the Node.js, Rouga and driver versions, a minimal example and the observed error code. Replace hostnames, credentials, connection URLs and private data with placeholders.
+troubleshooting.16 All slots and waiting places are taken. Reduce incoming work or review {1}.
+troubleshooting.17 The job expired before it started. Review slow operations and {1}.
+troubleshooting.18 Why is my configuration missing?
+troubleshooting.19 The default file is {1} in the working directory. A missing default file is allowed for environment-only deployments. A custom path must be readable. Check the two underscores before the field name and use {2} for login credentials.
+troubleshooting.20 If you passed {1} alone to {2}, the registry uses only those entries. An existing registry also keeps the settings it loaded on first use. See {3}configuration sources{4}.
+troubleshooting.21 Why does connect work but the query fail?
+troubleshooting.22 A lazy pool can return before the first network request. Test the connection from the same runtime as your service. Verify the host, port, credentials, database permissions and trusted certificate chain. Check that an environment override for {1} includes any required TLS settings.
+troubleshooting.23 If you see {1}, remove the parentheses from Rouga's promise property.
+troubleshooting.24 Why is the process still running?
+troubleshooting.25 Check for unfinished queries, checked-out clients and extra registries. Release any borrowed connections, then await {1} on each registry. An {2} from shutdown contains individual failures in {3}. See {4}pooling and shutdown{5}.
+troubleshooting.26 Report a reproducible problem
+troubleshooting.27 {1}Open a setup report{2} with the Node.js, Rouga and driver versions, a minimal example and the observed error code. Replace hostnames, credentials, connection URLs and private data with placeholders.

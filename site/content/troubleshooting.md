@@ -35,6 +35,8 @@ Inspect driver details privately. Raw errors, configuration objects and connecti
 | `ERR_ROUGA_PARAMS` | Use an array for positional parameters or an object for named ones. See [parameter examples](../api/). |
 | `ERR_ROUGA_SQL` | Check for empty SQL, null characters or multiple statements in a SQLite call. For a native-only adapter use `await rouga(name).connect`. |
 | `ERR_ROUGA_TRANSACTION` | Check driver support and server rollbacks. Inside a callback, use the supplied transaction or client. Calling the same handle again or using an expired transaction fails. |
+| `ERR_ROUGA_QUEUE_FULL` | All slots and waiting places are taken. Reduce incoming work or review `maxQueue`. |
+| `ERR_ROUGA_QUEUE_TIMEOUT` | The job expired before it started. Review slow operations and `queueTimeoutMs`. |
 
 ## Why is my configuration missing?
 

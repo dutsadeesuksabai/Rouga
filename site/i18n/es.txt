@@ -104,20 +104,22 @@ configuration.16 Credenciales del controlador. Usa {1} para el campo de nombre d
 configuration.17 Un nombre de base de datos, una ruta de SQLite o un nombre de servicio de Oracle.
 configuration.18 Un objeto JSON con ajustes específicos del controlador, como los límites del pool y las opciones de TLS.
 configuration.19 Un entero positivo que limita el {1}número de operaciones simultáneas{2} para este nombre.
-configuration.20 Controla la prioridad de la configuración
-configuration.21 El registro predeterminado lee el archivo opcional {1} y da prioridad a los campos correspondientes de {2}. Guarda esta instantánea al buscar la primera conexión o llamar por primera vez a {3}. Rouga no modifica el entorno del proceso.
-configuration.22 Un campo del entorno sustituye por completo al del archivo. Si sobrescribes {1} con {2}, también se pierde el ajuste {3} anterior. Incluye todos los ajustes necesarios en el nuevo valor.
-configuration.23 Al combinar varias fuentes, cada entrada de {1} sustituye por completo la conexión correspondiente, incluidas sus credenciales.
-configuration.24 Evita indicar hosts o credenciales en conflicto en la URL, los campos y las opciones. Cada controlador resuelve las coincidencias de forma distinta.
-configuration.25 Elige una fuente de configuración
-configuration.26 Importa {1} de {2} para crear un registro independiente.
-configuration.27 Registro
-configuration.28 Fuente de datos
-configuration.29 Archivo predeterminado y entorno del proceso
-configuration.30 Solo el entorno del proceso
-configuration.31 Solo un archivo personalizado obligatorio
-configuration.32 Solo las entradas explícitas
-configuration.33 Al definir {1} en el código puedes incluir valores como un búfer con un certificado. Para TLS, usa los ajustes y las autoridades de certificación de confianza que exige tu proveedor. Consulta la {2}referencia de controladores{3} para conocer los nombres de los paquetes y la {4}guía de pools{5} para rotar credenciales.
+configuration.20 Número máximo de operaciones en espera. Usa {1} para rechazar nuevas operaciones cuando todas las plazas estén ocupadas.
+configuration.21 Tiempo máximo de espera para obtener una plaza, en milisegundos, de {1} a {2}.
+configuration.22 Controla la prioridad de la configuración
+configuration.23 El registro predeterminado lee el archivo opcional {1} y da prioridad a los campos correspondientes de {2}. Guarda esta instantánea al buscar la primera conexión o llamar por primera vez a {3}. Rouga no modifica el entorno del proceso.
+configuration.24 Un campo del entorno sustituye por completo al del archivo. Si sobrescribes {1} con {2}, también se pierde el ajuste {3} anterior. Incluye todos los ajustes necesarios en el nuevo valor.
+configuration.25 Al combinar varias fuentes, cada entrada de {1} sustituye por completo la conexión correspondiente, incluidas sus credenciales.
+configuration.26 Evita indicar hosts o credenciales en conflicto en la URL, los campos y las opciones. Cada controlador resuelve las coincidencias de forma distinta.
+configuration.27 Elige una fuente de configuración
+configuration.28 Importa {1} de {2} para crear un registro independiente.
+configuration.29 Registro
+configuration.30 Fuente de datos
+configuration.31 Archivo predeterminado y entorno del proceso
+configuration.32 Solo el entorno del proceso
+configuration.33 Solo un archivo personalizado obligatorio
+configuration.34 Solo las entradas explícitas
+configuration.35 Al definir {1} en el código puedes incluir valores como un búfer con un certificado. Para TLS, usa los ajustes y las autoridades de certificación de confianza que exige tu proveedor. Consulta la {2}referencia de controladores{3} para conocer los nombres de los paquetes y la {4}guía de pools{5} para rotar credenciales.
 pooling.title Pools de conexiones
 pooling.desc Reutiliza los pools de los controladores entre solicitudes de Node.js, fija un límite de conexiones, ejecuta una transacción con un único cliente y cierra las conexiones al apagar el servicio.
 pooling.1 Reutiliza un mismo registro de Rouga entre las solicitudes de un proceso de Node.js. Al usar un nombre de conexión por primera vez, se crea un pool o cliente propio del controlador. Dos nombres que apuntan al mismo servidor pueden abrir dos pools.
@@ -141,7 +143,10 @@ pooling.18 Al cerrar un pool, el registro conserva la {1}instantánea de la conf
 pooling.19 Limita las operaciones simultáneas
 pooling.20 Configura {1} una vez por registro. Cada nombre tiene su propia cola. En este ejemplo, CRM puede ejecutar dos operaciones a la vez y REPORTS puede ejecutar cuatro.
 pooling.21 Si usas un archivo de configuración, añade {1} a {2}. Por defecto no hay límite, salvo en el adaptador integrado de SQLite, que ejecuta una sola operación a la vez.
-pooling.22 Cada llamada a {1} ocupa una plaza. En {2} y {3}, la plaza se mantiene ocupada mientras se ejecuta el callback. Las demás operaciones se atienden por orden de llegada. La cola no tiene límite de tamaño ni tiempo máximo de espera. El acceso directo mediante {4} omite la cola y Rouga no espera a que terminen esas operaciones durante el cierre. Configura por separado el número de conexiones físicas de cada pool.
+pooling.22 Cada llamada a {1} ocupa una plaza. En {2} y {3}, la plaza se mantiene ocupada mientras se ejecuta el callback. Las demás operaciones se atienden por orden de llegada. El acceso directo mediante {4} omite la cola y Rouga no espera a que terminen esas operaciones durante el cierre. Configura por separado el número de conexiones físicas de cada pool.
+pooling.23 Limita la cola
+pooling.24 En Rouga 0.3.1, {1} y {2} son opcionales. Por defecto, ni el tamaño de la cola ni el tiempo de espera tienen límite. Configura estos valores para cada registro y ajústalos por nombre de conexión si es necesario.
+pooling.25 Con la configuración anterior, cada nombre admite hasta 20 operaciones en espera. Si la cola está llena, la siguiente operación falla con el error {1}. Tras 500 ms en la cola, una operación en espera falla con el error {2}. En ambos casos, Rouga descarta la operación antes de enviarla al controlador. Las consultas y transacciones en curso continúan.
 drivers.title Controladores compatibles
 drivers.desc Consulta el paquete de npm, el nombre del adaptador, los parámetros SQL y la disponibilidad del cliente nativo para cada uno de los 15 adaptadores de bases de datos de Rouga.
 drivers.1 Rouga admite 15 adaptadores de bases de datos en Node.js. Once aceptan SQL mediante {1}. Los otros cuatro dan acceso a su SDK nativo mediante {2}. Instala solo los paquetes que use tu aplicación.
@@ -245,7 +250,7 @@ api.7 Una referencia de conexión en caché. La búsqueda determina el controlad
 api.8 Un array de nombres normalizados. Lee la configuración sin abrir clientes.
 api.9 Un registro independiente con su propia configuración y sus propias referencias.
 api.10 Intenta cerrar todas las referencias actuales. Si algún cierre falla, la promesa se rechaza con un {1}.
-api.11 {1} acepta {2}, {3}, {4}, {5} y {6}. Cada entrada de {7} puede ser una URL en forma de cadena o un objeto de tipo {8}. Consulta la {9}prioridad de la configuración{10} antes de combinar varias fuentes.
+api.11 {1} acepta {2}, {3}, {4}, {5}, {6}, {7} y {8}. Cada entrada de {9} puede ser una URL en forma de cadena o un objeto de tipo {10}. Consulta la {11}prioridad de la configuración{12} antes de combinar varias fuentes.
 api.12 Referencia de conexión
 api.13 sql(text, params?)
 api.14 Pasa una cadena SQL no vacía y usa el formato de parámetros del controlador. Vincula por separado los valores del usuario. Los nombres de conexiones, tablas y columnas deben estar bajo el control de la aplicación.
@@ -256,7 +261,7 @@ api.18 {1}MySQL{2}
 api.19 {1}SQL Server{2}
 api.20 Estas lecturas devuelven arrays de filas. Los resultados de las escrituras dependen del controlador. Consulta la {1}lista de adaptadores{2} para identificar los clientes que solo admiten acceso nativo.
 api.21 transaction(work)
-api.22 Rouga 0.3.0 admite transacciones en PostgreSQL, Neon, MySQL, MariaDB, SQL Server y SQLite. Cada callback usa una sola conexión a una única base de datos. Usa {1} para cada sentencia. La sintaxis de los parámetros sigue siendo la del controlador.
+api.22 Rouga 0.3.1 admite transacciones en PostgreSQL, Neon, MySQL, MariaDB, SQL Server y SQLite. Cada callback usa una sola conexión a una única base de datos. Usa {1} para cada sentencia. La sintaxis de los parámetros sigue siendo la del controlador.
 api.23 Rouga ejecuta las sentencias en orden y devuelve el resultado del callback tras confirmar la transacción. Lanza una excepción para revertirla. Si una sentencia falla, la transacción se revierte aunque captures el error. La transacción deja de ser válida cuando termina el callback.
 api.24 Usa tablas transaccionales, como las de InnoDB. Evita controlar la transacción manualmente y ejecutar sentencias que la confirmen de forma implícita. Si falla la confirmación, comprueba si los cambios se guardaron antes de volver a intentarlo.
 api.25 withClient(work)
@@ -322,13 +327,15 @@ troubleshooting.12 Instala el paquete opcional del controlador en tu aplicación
 troubleshooting.13 Usa un array para los parámetros posicionales o un objeto para los parámetros con nombre. Consulta los {1}ejemplos de parámetros{2}.
 troubleshooting.14 Comprueba si la sentencia SQL está vacía, contiene caracteres nulos o hay varias sentencias en una misma llamada a SQLite. Si el adaptador solo admite acceso nativo, usa {1}.
 troubleshooting.15 Comprueba si el controlador admite transacciones y si el servidor revirtió la transacción. Dentro del callback, usa la transacción o el cliente que recibiste. Volver a llamar a la misma referencia de conexión o usar una transacción caducada provoca un error.
-troubleshooting.16 ¿Por qué no aparece mi configuración?
-troubleshooting.17 El archivo predeterminado es {1} en el directorio de trabajo. Puede faltar en despliegues que solo usan variables de entorno. Si indicas una ruta personalizada, el archivo debe ser legible. Comprueba los dos guiones bajos antes del nombre del campo y usa {2} para el nombre de usuario.
-troubleshooting.18 Si solo pasaste {1} a {2}, el registro usa únicamente esas entradas. Un registro existente también conserva los ajustes que cargó en el primer uso. Consulta las {3}fuentes de configuración{4}.
-troubleshooting.19 ¿Por qué funciona connect pero falla la consulta?
-troubleshooting.20 Un pool que abre conexiones bajo demanda puede estar disponible antes de la primera solicitud de red. Prueba la conexión desde el mismo entorno de ejecución que el servicio. Comprueba el host, el puerto, las credenciales, los permisos de la base de datos y la cadena de certificados de confianza. Si sobrescribes {1} en el entorno, asegúrate de incluir todos los ajustes de TLS necesarios.
-troubleshooting.21 Si ves {1}, quita los paréntesis de la propiedad de Rouga que contiene la promesa.
-troubleshooting.22 ¿Por qué sigue activo el proceso?
-troubleshooting.23 Comprueba si quedan consultas pendientes, clientes reservados o registros adicionales. Libera las conexiones reservadas y espera a que termine {1} en cada registro. Si el cierre genera un {2}, encontrarás los fallos individuales en {3}. Consulta la guía de {4}pools y cierre de conexiones{5}.
-troubleshooting.24 Informa de un problema reproducible
-troubleshooting.25 {1}Abre un informe de configuración{2} con las versiones de Node.js, Rouga y el controlador, un ejemplo mínimo y el código de error observado. Sustituye los nombres de host, las credenciales, las URL de conexión y los datos privados por marcadores.
+troubleshooting.16 Todas las plazas están ocupadas y la cola está llena. Reduce el número de solicitudes entrantes o revisa el valor de {1}.
+troubleshooting.17 El tiempo de espera se agotó antes de que comenzara la operación. Revisa las operaciones lentas y el valor de {1}.
+troubleshooting.18 ¿Por qué no aparece mi configuración?
+troubleshooting.19 El archivo predeterminado es {1} en el directorio de trabajo. Puede faltar en despliegues que solo usan variables de entorno. Si indicas una ruta personalizada, el archivo debe ser legible. Comprueba los dos guiones bajos antes del nombre del campo y usa {2} para el nombre de usuario.
+troubleshooting.20 Si solo pasaste {1} a {2}, el registro usa únicamente esas entradas. Un registro existente también conserva los ajustes que cargó en el primer uso. Consulta las {3}fuentes de configuración{4}.
+troubleshooting.21 ¿Por qué funciona connect pero falla la consulta?
+troubleshooting.22 Un pool que abre conexiones bajo demanda puede estar disponible antes de la primera solicitud de red. Prueba la conexión desde el mismo entorno de ejecución que el servicio. Comprueba el host, el puerto, las credenciales, los permisos de la base de datos y la cadena de certificados de confianza. Si sobrescribes {1} en el entorno, asegúrate de incluir todos los ajustes de TLS necesarios.
+troubleshooting.23 Si ves {1}, quita los paréntesis de la propiedad de Rouga que contiene la promesa.
+troubleshooting.24 ¿Por qué sigue activo el proceso?
+troubleshooting.25 Comprueba si quedan consultas pendientes, clientes reservados o registros adicionales. Libera las conexiones reservadas y espera a que termine {1} en cada registro. Si el cierre genera un {2}, encontrarás los fallos individuales en {3}. Consulta la guía de {4}pools y cierre de conexiones{5}.
+troubleshooting.26 Informa de un problema reproducible
+troubleshooting.27 {1}Abre un informe de configuración{2} con las versiones de Node.js, Rouga y el controlador, un ejemplo mínimo y el código de error observado. Sustituye los nombres de host, las credenciales, las URL de conexión y los datos privados por marcadores.

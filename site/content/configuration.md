@@ -30,6 +30,8 @@ These two entries show different ways to configure a PostgreSQL database. Pick o
 ```dotenv
 ROUGA_CRM__URL="postgresql://db.example.com:5432/customers?user=reader"
 ROUGA_CRM__MAX_CONCURRENCY=2
+ROUGA_CRM__MAX_QUEUE=20
+ROUGA_CRM__QUEUE_TIMEOUT_MS=500
 ROUGA_CRM__OPTIONS='{"max":4,"ssl":true}'
 
 ROUGA_REPORTS__DRIVER=pg
@@ -51,6 +53,8 @@ Supply credentials in the deployment environment. For `REPORTS`, set `ROUGA_REPO
 | `DATABASE` | A database name, SQLite path or Oracle service name. |
 | `OPTIONS` | A JSON object containing driver-specific settings such as pool limits and TLS options. |
 | `MAX_CONCURRENCY` | A positive integer that limits [concurrent work](../pooling/#limit-concurrent-work) for this name. |
+| `MAX_QUEUE` | Maximum number of waiting jobs. Set it to `0` to reject new work when all slots are busy. |
+| `QUEUE_TIMEOUT_MS` | Maximum wait for a slot in milliseconds, from `1` to `2147483647`. |
 
 ## Control configuration precedence
 

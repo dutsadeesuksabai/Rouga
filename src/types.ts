@@ -1,5 +1,14 @@
+export interface QueueOptions {
+  /** Maximum simultaneous managed jobs per connection name. */
+  maxConcurrency?: number
+  /** Maximum number of waiting jobs per name. Set zero to reject immediately when busy. */
+  maxQueue?: number
+  /** Maximum wait for a Rouga slot, in milliseconds. Running queries are unaffected. */
+  queueTimeoutMs?: number
+}
+
 /** Driver-specific properties, e.g. pool size, TLS or an SDK credential provider, go in options. */
-export interface ConnectionConfig {
+export interface ConnectionConfig extends QueueOptions {
   driver?: string
   url?: string
   host?: string
@@ -7,8 +16,6 @@ export interface ConnectionConfig {
   username?: string
   password?: string
   database?: string
-  /** Maximum simultaneous managed operations for this name. Overrides the registry default. */
-  maxConcurrency?: number
   options?: Record<string, any>
 }
 
@@ -32,9 +39,7 @@ export type Adapter<Client = any> = (
   load: DriverLoader,
 ) => Session<Client> | Promise<Session<Client>>
 
-export interface RougaOptions {
-  /** Default per-name limit, independent of the driver's physical pool size. */
-  maxConcurrency?: number
+export interface RougaOptions extends QueueOptions {
   /** Read a different env.rouga file, or false to skip file access. */
   file?: string | false
   /** Overrides file keys. Defaults to process.env for file-based configuration. */
@@ -72,6 +77,8 @@ export type RougaErrorCode =
   | 'ERR_ROUGA_DRIVER'
   | 'ERR_ROUGA_DEPENDENCY'
   | 'ERR_ROUGA_PARAMS'
+  | 'ERR_ROUGA_QUEUE_FULL'
+  | 'ERR_ROUGA_QUEUE_TIMEOUT'
   | 'ERR_ROUGA_TRANSACTION'
   | 'ERR_ROUGA_SQL'
 

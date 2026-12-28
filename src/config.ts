@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { parseEnv } from 'node:util'
-import { RougaError, type ConnectionConfig } from './types.js'
+import { RougaError, type ConnectionConfig, type QueueOptions } from './types.js'
 
 const textFields = ['driver', 'url', 'host', 'username', 'password', 'database'] as const
-const fields = new Set<string>([...textFields, 'port', 'options', 'maxConcurrency'])
+const limitFields = ['maxConcurrency', 'maxQueue', 'queueTimeoutMs'] as const
+const fields = new Set<string>([...textFields, 'port', 'options', ...limitFields])
 const unsafeKeys = new Set(['__proto__', 'constructor', 'prototype'])
 type Env = Record<string, string | undefined>
 type RawConfig = Partial<Record<keyof ConnectionConfig, string>>
@@ -12,12 +13,21 @@ function invalid(message: string): never {
   throw new RougaError('ERR_ROUGA_CONFIG', message)
 }
 
-export function checkLimit(value: unknown): number {
-  if (value === undefined) return Infinity
-  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
-    invalid('Expected a positive integer for maxConcurrency.')
+export function readLimits(options: QueueOptions) {
+  const limits: QueueOptions = {}
+  for (const field of limitFields) {
+    if (!Object.hasOwn(options, field)) continue
+    const value = options[field]
+    if (value === undefined) continue
+    const min = field === 'maxQueue' ? 0 : 1
+    // Larger delays would be reset to 1 ms by Node's timers.
+    const max = field === 'queueTimeoutMs' ? 2_147_483_647 : Number.MAX_SAFE_INTEGER
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < min || value > max) {
+      invalid(`Expected an integer between ${min} and ${max} for ${field}.`)
+    }
+    limits[field] = value
   }
-  return value
+  return limits
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -40,10 +50,7 @@ export function normalizeConfig(config: ConnectionConfig | string): ConnectionCo
   if (!isRecord(raw) || Object.keys(raw).some((key) => !fields.has(key))) {
     invalid('Expected a database URL or a connection object. Put driver-specific settings in options.')
   }
-  const result: ConnectionConfig = {}
-  if (Object.hasOwn(raw, 'maxConcurrency') && raw.maxConcurrency !== undefined) {
-    result.maxConcurrency = checkLimit(raw.maxConcurrency)
-  }
+  const result: ConnectionConfig = readLimits(raw)
   for (const field of textFields) {
     if (!Object.hasOwn(raw, field) || raw[field] === undefined) continue
     const value = raw[field]
@@ -100,11 +107,12 @@ export function parseConfig(source: string, overrides: Env = {}): Record<string,
       if (!/^ROUGA_/i.test(key)) continue
       const value = env[key]
       if (value === undefined) continue
-      const match = /^ROUGA_([a-z0-9_]+)__([a-z]+|max_concurrency)$/i.exec(key)
+      const match = /^ROUGA_([a-z0-9_]+)__([a-z]+|max_concurrency|max_queue|queue_timeout_ms)$/i.exec(key)
       if (!match || typeof value !== 'string')
         invalid('Expected ROUGA_<NAME>__<FIELD> environment variables.')
       const name = normalizeName(match[1])
-      const field = /^max_?concurrency$/i.test(match[2]) ? 'maxConcurrency' : match[2].toLowerCase()
+      const lower = match[2].toLowerCase().replaceAll('_', '')
+      const field = limitFields.find(key => key.toLowerCase() === lower) ?? lower
       if (!fields.has(field)) invalid(`Unknown field for ${name}. Put driver-specific settings in __OPTIONS.`)
       const group = groups.get(name) ?? {}
       group[field as keyof ConnectionConfig] = value
@@ -113,11 +121,14 @@ export function parseConfig(source: string, overrides: Env = {}): Record<string,
   }
 
   const result: Record<string, ConnectionConfig> = {}
-  for (const [name, { port, options, maxConcurrency, ...config }] of groups) {
+  for (const [name, { port, options, maxConcurrency, maxQueue, queueTimeoutMs, ...config }] of groups) {
     const entry: ConnectionConfig = config
-    if (maxConcurrency !== undefined) {
-      if (!/^\d+$/.test(maxConcurrency.trim())) invalid(`Expected a numeric MAX_CONCURRENCY for ${name}.`)
-      entry.maxConcurrency = Number(maxConcurrency)
+    const limits = { maxConcurrency, maxQueue, queueTimeoutMs }
+    for (const key of limitFields) {
+      const value = limits[key]
+      if (value === undefined) continue
+      if (!/^\d+$/.test(value.trim())) invalid(`Expected a numeric ${key} for ${name}.`)
+      entry[key] = Number(value)
     }
     if (port !== undefined) {
       if (!/^\d+$/.test(port.trim())) invalid(`Expected a numeric port for ${name}.`)

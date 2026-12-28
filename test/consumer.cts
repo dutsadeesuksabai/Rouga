@@ -1,7 +1,8 @@
 import rouga = require('rouga')
 import { createRouga, type ConnectionConfig, type RougaError } from 'rouga'
 
-const config: ConnectionConfig = { driver: 'sqlite', database: ':memory:' }
+const queue: rouga.QueueOptions = { maxQueue: 0 }
+const config: ConnectionConfig = { driver: 'sqlite', database: ':memory:', ...queue }
 const db: rouga.Rouga = createRouga({ connections: { test: config } })
 const pinned: Promise<number> = db('test').transaction((tx: rouga.Transaction) => 42)
 // @ts-expect-error A callback must be provided.

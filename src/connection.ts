@@ -6,12 +6,17 @@ import {
   type Connection,
   type ConnectionConfig,
   type Params,
+  type QueueOptions,
   type Session,
   type Transaction,
 } from './types.js'
 
 interface Waiter {
   start: () => void
+  reject: (reason: unknown) => void
+  previous?: Waiter
+  timer?: NodeJS.Timeout
+  deadline?: number
   next?: Waiter
 }
 
@@ -19,9 +24,13 @@ export function createConnection(
   name: string,
   config: ConnectionConfig,
   adapters: Map<string, Adapter>,
-  limit: number,
+  defaults: QueueOptions,
 ): Connection {
   const { driver, adapter, clientOnly, canTransact } = resolveAdapter(config, adapters)
+  let limit = config.maxConcurrency ?? defaults.maxConcurrency ?? Infinity
+  const capacity = config.maxQueue ?? defaults.maxQueue ?? Infinity
+  const timeout = config.queueTimeoutMs ?? defaults.queueTimeoutMs
+  let queued = 0
   // A DatabaseSync session has only one physical connection. No unrelated
   // statement may join an open SQLite transaction through the same handle.
   if (driver === 'sqlite' && !adapters.has(driver)) limit = 1
@@ -41,6 +50,8 @@ export function createConnection(
       .then(
         (session) => (ready = session),
         (error) => {
+          // Waiting callers share a cold-open failure but never retry a write.
+          while (head) remove(head).reject(error)
           opening = undefined
           native = undefined
           throw error
@@ -69,35 +80,63 @@ export function createConnection(
     return (native ??= open().then((session) => session.client))
   }
 
-  // Count queued work immediately so close() cannot pass it. A released
-  // slot belongs to the oldest waiter, even if another call arrives first.
+  // The queue only exists when all slots are occupied. Removing a timed-out
+  // job from either end or the middle never walks the rest of the queue.
+  function remove(job: Waiter) {
+    if (job.previous) job.previous.next = job.next
+    else head = job.next
+    if (job.next) job.next.previous = job.previous
+    else tail = job.previous
+    if (job.timer) clearTimeout(job.timer)
+    queued--
+    return job
+  }
+
+  function expire(job: Waiter) {
+    remove(job).reject(new RougaError('ERR_ROUGA_QUEUE_TIMEOUT', `Timed out waiting for a slot on ${name}.`))
+  }
+
+  // Promise continuations may run before an overdue timer. Check again
+  // before rejecting a new job or handing a slot to a queued write.
+  function expireOverdue() {
+    while (head && head.deadline !== undefined && head.deadline <= performance.now()) expire(head)
+  }
+
   function enter() {
-    if (++active <= limit) return
-    return new Promise<void>(start => {
-      const waiter = { start }
-      if (tail) tail.next = waiter
-      else head = waiter
-      tail = waiter
+    if (active < limit) {
+      active++
+      return
+    }
+    if (queued >= capacity && head) expireOverdue()
+    if (queued >= capacity) {
+      throw new RougaError('ERR_ROUGA_QUEUE_FULL', `The queue for ${name} is full.`)
+    }
+    return new Promise<void>((start, reject) => {
+      const job: Waiter = { start, reject, previous: tail }
+      if (timeout !== undefined) {
+        job.deadline = performance.now() + timeout
+        job.timer = setTimeout(expire, timeout, job)
+      }
+      if (tail) tail.next = job
+      else head = job
+      tail = job
+      queued++
     })
   }
 
   function finished() {
-    if (head) {
-      const first = head
-      head = first.next
-      if (!head) tail = undefined
-      first.start()
-    }
-    if (--active === 0) drained?.()
+    if (head) expireOverdue()
+    if (head) remove(head).start()
+    else if (--active === 0) drained?.()
   }
 
   async function managed<Result>(run: (session: Session) => Result | PromiseLike<Result>): Promise<Result> {
     if (inside(handle)) throw reentry()
     while (closing) await closing
     const wait = enter()
+    if (wait) await wait
     try {
       const session = ready ?? (await open())
-      if (wait) await wait
       return await scoped(handle, () => run(session))
     } finally {
       finished()
@@ -125,9 +164,9 @@ export function createConnection(
     const values = bindings(text, params)
     while (closing) await closing
     const wait = enter()
+    if (wait) await wait
     try {
       const session = ready ?? (await open())
-      if (wait) await wait
       if (!session.sql) throw unsupported()
       return (await session.sql(text, values)) as Result
     } finally {
