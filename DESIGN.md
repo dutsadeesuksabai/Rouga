@@ -1,37 +1,42 @@
 ---
 name: Rouga Docs
-description: An illustrated English manual for Node.js developers connecting databases by name.
+description: A graffiti-inspired English guide to named database connections in Node.js.
 colors:
+  paper: "#f9f8f2"
+  ink: "#19182a"
+  text: "#323241"
+  muted: "#585967"
+  mint: "#55daca"
+  pink: "#ff79a5"
+  teal: "#12645f"
   indigo: "#393d7e"
-  ink: "#292c62"
-  text: "#444866"
-  muted: "#636886"
-  mint: "#8aebdb"
-  teal: "#096b69"
-  pink: "#f2aebb"
-  line: "#dedff0"
-  wash: "#f4f4fc"
-  code: "#24274e"
+  line: "#d4d2ca"
+  wash: "#eeede7"
+  code: "#201f31"
   code-text: "#f5f5fe"
 typography:
   display:
-    fontFamily: "Newsreader, Georgia, serif"
-    fontSize: "clamp(4rem, 6.4vw, 5.5rem)"
-    fontWeight: 490
-    lineHeight: 1.02
-    letterSpacing: "-.037em"
+    fontFamily: "Anton, Impact, sans-serif"
+    fontSize: "clamp(3.75rem, 6.65vw, 6rem)"
+    fontWeight: 400
+    lineHeight: 1.08
+    letterSpacing: "-.018em"
   title:
-    fontFamily: "Newsreader, Georgia, serif"
-    fontSize: "clamp(3rem, 4.5vw, 4rem)"
-    fontWeight: 480
-    lineHeight: 1.12
-    letterSpacing: "-.037em"
+    fontFamily: "Anton, Impact, sans-serif"
+    fontSize: "clamp(2.8rem, 4.2vw, 3.72rem)"
+    fontWeight: 400
+    lineHeight: 1.15
+  step:
+    fontFamily: "Anton, Impact, sans-serif"
+    fontSize: "clamp(1.9rem, 2.66vw, 2.37rem)"
+    fontWeight: 400
+    lineHeight: 1.15
   section:
-    fontFamily: "Newsreader, Georgia, serif"
-    fontSize: "clamp(2.05rem, 3.15vw, 2.72rem)"
-    fontWeight: 480
-    lineHeight: 1.12
-    letterSpacing: "-.037em"
+    fontFamily: "Public Sans, system-ui, sans-serif"
+    fontSize: "clamp(1.48rem, 2.05vw, 1.82rem)"
+    fontWeight: 820
+    lineHeight: 1.18
+    letterSpacing: "-.035em"
   body:
     fontFamily: "Public Sans, system-ui, sans-serif"
     fontSize: "17px"
@@ -42,44 +47,36 @@ typography:
     fontSize: ".85rem"
     fontWeight: 400
     lineHeight: 1.75
-  alias:
-    fontFamily: "JetBrains Mono, Consolas, monospace"
-    fontSize: "15px"
-    fontWeight: 700
-    letterSpacing: ".05em"
-  driver:
-    fontFamily: "Public Sans, system-ui, sans-serif"
-    fontSize: "20px"
-    fontWeight: 640
-    letterSpacing: "-.035em"
 rounded:
+  chapter: "2px"
   inline: "4px"
-  chapter: "6px"
-  search: "8px"
-  snippet: "10px"
+  demo: "5px"
+  snippet: "6px"
   dialog: "12px"
+  circle: "50%"
 spacing:
   mast: "84px"
   chapter: "7px 14px"
   snippet: "22px 54px 22px 22px"
+  command: "17px 54px 17px 22px"
 components:
   chapter-current:
-    backgroundColor: "{colors.wash}"
-    textColor: "{colors.indigo}"
+    backgroundColor: "#b3f1e5"
+    textColor: "{colors.ink}"
     rounded: "{rounded.chapter}"
     padding: "{spacing.chapter}"
   search:
-    backgroundColor: "#51558f"
-    textColor: "#f4f4ff"
-    rounded: "{rounded.search}"
+    backgroundColor: "#fffef866"
+    textColor: "{colors.text}"
+    rounded: "6px"
     padding: "9px 11px 9px 14px"
   search-hover:
-    backgroundColor: "#5b609d"
+    backgroundColor: "#b3f1e5"
   manager:
     textColor: "{colors.muted}"
     padding: "8px 1px 10px"
   manager-selected:
-    textColor: "{colors.indigo}"
+    textColor: "{colors.ink}"
   snippet:
     backgroundColor: "{colors.code}"
     textColor: "{colors.code-text}"
@@ -89,84 +86,91 @@ components:
   demo:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.code-text}"
-    rounded: "{rounded.snippet}"
-    padding: "17px 54px 17px 22px"
+    rounded: "{rounded.demo}"
+    padding: "{spacing.command}"
   install:
-    backgroundColor: "{colors.wash}"
+    backgroundColor: "#fffefa"
     textColor: "{colors.ink}"
     rounded: "{rounded.snippet}"
-    padding: "17px 54px 17px 22px"
-  database-label:
+    padding: "{spacing.command}"
+  motion-control:
+    backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
-    typography: "{typography.driver}"
+    rounded: "{rounded.circle}"
+    size: "36px"
+  motion-control-hover:
+    backgroundColor: "{colors.mint}"
+  step-heading:
+    textColor: "{colors.ink}"
+    typography: "{typography.step}"
 ---
 
 # Design System: Rouga Docs
 
 ## Overview
 
-**Daylight developer manual**
+**Screen-printed graffiti**
 
-The Rouga wordmark anchors an indigo masthead above a white reading surface. The Quickstart puts a working command beside a map that connects each example name to its database.
+The Quickstart pairs a copyable demo command with the Rouga wordmark. Paint flows around the lettering in three sweeping strokes. A crown, halftone dots, drips and a spray can complete the print.
 
-Each step pairs an explanation with the exact command or file a developer needs. Reference pages keep the article central and move navigation to the margins.
+Guides carry the same flecked paper and mint underline into a quieter layout. Readers can scan the headings and copy code without following the animation.
 
 **Key characteristics**
 
-- Serif headings and plain sans serif instructions
-- Copyable commands and named files
-- Three labeled paths to driver guides
+- Slanted uppercase titles on warm paper
+- Pink and mint marker strokes
+- Upright instructions and copyable examples
 
 ## Colors
 
 ### Primary
 
-Indigo marks navigation. Darker ink carries headings and the demo command. Teal identifies links on white, mint marks the prompt and copy feedback on dark backgrounds, and pink underlines the selected section.
+Near-black ink defines titles, rules and the demo block. Teal identifies links in prose. Indigo appears in the wordmark and footer links.
+
+**The Marker Rule.** Underline the active navigation tab in pink and the selected package manager in mint. Alternate pink and mint behind the step numbers.
 
 ### Neutral
 
-Use slate for prose, muted slate for notes and pale lavender for rules, table headers and inline code. Reserve the darkest blue for multiline examples.
-
-**The Route Rule.** Pair each colored path with both a connection name and a driver name so the map reads even when paused.
+Use charcoal for body text, muted gray for notes and a warm gray wash for inline code and table headers. Keep the paper grain faint.
 
 ## Typography
 
-Newsreader sets the Quickstart title, article titles and section headings. Article sections use a smaller range (1.78–2.22rem). Public Sans carries prose and controls. JetBrains Mono distinguishes commands, code and connection names. All three fonts load locally.
+Use Anton for page titles and numbered steps. Skew the Quickstart title by −10° and rotate it −3°. Other titles and step headings use a −7° skew. Set article subheadings and instructions in Public Sans and code in JetBrains Mono. All three fonts load locally.
 
 ## Layout
 
-Center the page at 88% width up to 1280px. Quickstart divides each row 46% to 54%, with 42–72px of vertical padding between rules. Articles place a flexible column of text (up to 73ch per paragraph) between a 202px chapter list and a 187px outline.
+Center the page at 88% width up to 1280px. Quickstart reserves 45% for instructions and 55% for artwork or examples. Separate steps with ink rules and 40–68px of vertical padding. On guides, a 202px chapter list and a 187px outline flank paragraphs up to 73ch wide.
 
-At 1240px the page widens to 92%. At 1080px the outline disappears and body text drops to 16px. At 940px a menu replaces the chapter list and header tabs. At 760px Quickstart stacks the command above the map and gives each step 36px of vertical padding.
+At 1240px the page widens to 92%. At 1080px the outline disappears and body type drops to 16px. At 940px a menu replaces header tabs and chapters. At 760px stack the demo above the artwork and give each step 36px of vertical padding.
 
 ## Elevation & Depth
 
-Thin rules divide the flat page. A lavender background and heavier type mark the current chapter. Dialogs dim the page behind them. The map uses stacked shapes, highlights and dotted ellipses to show depth.
+The wordmark has a pale sticker edge and an offset ink silhouette. Keep controls and examples flat. A mint stroke marks the lower edge of the demo command. The install command has a dark border. Search fills with mint on hover.
 
 ## Shapes
 
-Round the outside corners of code blocks and keep the seam against the filename straight. The map’s circular pause button sits below the last route.
+Keep uneven edges on painted marks and step numbers. Use modest rounding on code blocks and circular controls for the artwork.
 
 ## Components
 
-- **Navigation.** A sticky masthead keeps search within reach. Press `/` or `Ctrl/Cmd+K` to open search. Arrow keys move through results.
-- **Commands.** The demo uses dark ink. The install command uses a light background and updates when the reader selects npm, pnpm, yarn or bun. Copy shows a check on success and selects the code if clipboard access fails.
-- **Connection map.** ERP leads to SQL Server, CRM to PostgreSQL and BILLING to MySQL. Each link lifts its stack and underlines its label on hover or keyboard focus. Pulses follow the drawn paths. The map starts paused for reduced motion and pauses offscreen.
+- **Paint animation.** Highlights follow the arrows. Moving a pointer or tapping the art sprays a few flecks. Replay restarts the motion with a diagonal sweep. Pause disables Replay until Play resumes the flow. Reduced motion starts paused. The animation stops offscreen or in a hidden tab.
+- **Navigation.** The sticky header keeps search accessible. Press `/` or `Ctrl/Cmd+K` to search. A pale mint fill marks the current chapter.
+- **Installation.** Link each driver name in the installation text. Selecting npm, pnpm, yarn or bun updates the command. Copy shows a check on success and selects the code if clipboard access fails.
 
 ### Asset provenance
 
-`site/network.mjs` draws the original inline SVG in the static HTML and uses the supplied `assets/Rouga-R.svg` at its center. The masthead uses the supplied `assets/Rouga-Angular.svg` unchanged.
+`site/network.mjs` renders the original inline SVG illustration with the supplied `assets/Rouga-Angular.svg` wordmark and `assets/Rouga-R.svg` on the spray can. `site/paper.svg` supplies the repeating grain.
 
-`site/social.png` (1200 × 630) is the only raster image shipped. Playwright rendered this original composition locally in Chromium using Newsreader, JetBrains Mono, custom vector network paths and database illustrations, and the unchanged `assets/Rouga-Angular.svg`. No external imagery was used.
+`site/social.png` (1200 × 630) is the sole shipped raster image. The original composition was typeset and rendered in Chromium using Anton and JetBrains Mono, the SVG paint illustration, both supplied marks, flecked paper and a mint underline. No external imagery was used.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** keep a visible 3px focus outline on links and buttons.
-- **Do** keep the demo command above the map on narrow screens.
+- **Do** keep the complete illustration visible when motion stops.
+- **Do** keep a 3px focus outline on links and buttons.
 
 ### Don't:
 
-- **Don't** include the shell prompt in copied commands.
-- **Don't** rely on animation or color alone to identify a database.
+- **Don't** place driver labels or links inside the artwork.
+- **Don't** skew prose or include the shell prompt in copied commands.

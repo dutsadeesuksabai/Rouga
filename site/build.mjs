@@ -95,6 +95,7 @@ function quickstart(page) {
   const [intro, demo, install, config, query, next] = content.quickstart.trim().split(/\n(?=## )/)
   const parts = md => parser.lexer(md).filter(t => t.type !== 'space')
   const [command, output] = parts(demo).filter(t => t.type === 'code').map(t => block(t.text, t.lang))
+  const cliNote = parts(demo).find(t => t.type === 'paragraph' && t.text.includes('@latest'))
   const [title, before, installCmd, after] = parts(install).map(t => t.raw)
   const split = (md, file) => {
     const tokens = parts(md)
@@ -105,15 +106,19 @@ function quickstart(page) {
   }
   return `<main id="content" class="home wrap">
     <section class="intro">
-      <div class="hero"><h1>Quickstart</h1>${render(intro)}
+      <div class="hero"><h1>Quickstart<svg aria-hidden="true" viewBox="0 0 500 40" preserveAspectRatio="none">
+        <path fill="#55daca" d="M5 17Q147-2 477 5L454 10 495 9 482 13 498 15 389 16 443 18Q213 17 0 38L20 30 1 31 11 24 0 22Z"/>
+        <path d="M35 36Q297 10 457 19 278 15 35 36M143 34Q257 20 378 24Z" fill="#19182a"/>
+      </svg></h1>${render(intro)}
         <div id="try-the-demo">${command}</div>
         <small>Try two in-memory SQLite databases. No server required.</small>
         <details><summary>${icon('chevron-right')}Demo output &amp; requirements</summary>
+          ${render(cliNote.raw)}
           <p>Use Node.js 22.16 or newer on the 22.x line, or Node.js 24+. The demo ignores your app settings and discards its data on exit.</p>
           <p>The stock summary in the output should look like this.</p>
           ${output}<p>Some Node versions print an experimental SQLite warning.</p>
         </details>
-      </div>${network(icon)}
+      </div>${network(icon, read('../assets/Rouga-Angular.svg'))}
     </section>
     <section class="step install"><div>${render(title + '\n\n' + before)}
       <a class="browse" href="/drivers/">Explore all 15 adapters ${icon('arrow-right')}</a></div>
@@ -143,10 +148,10 @@ function documentShell(page, body, meta) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#393d7e">
+<meta name="theme-color" content="#f9f8f2">
 ${meta}
 <link rel="icon" type="image/svg+xml" href="/mark.svg">
-<link rel="preload" as="font" type="font/woff2" href="/newsreader.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/anton.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/public-sans.woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
@@ -172,12 +177,14 @@ write('404.html', documentShell(null, '<main class="missing wrap" id="content"><
   '<title>Page not found | Rouga</title><meta name="robots" content="noindex">'))
 write('search.json', JSON.stringify(search))
 for (const [file, data] of Object.entries(emitMetadata(content))) write(file, data)
-for (const font of ['public-sans', 'newsreader', 'jetbrains-mono']) {
+for (const font of ['public-sans', 'jetbrains-mono']) {
   const dir = `node_modules/@fontsource-variable/${font}`
   copy(`${dir}/files/${font}-latin-wght-normal.woff2`, `${font}.woff2`)
   copy(`${dir}/LICENSE`, `${font}-license.txt`)
 }
+copy('node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2', 'anton.woff2')
+copy('node_modules/@fontsource/anton/LICENSE', 'anton-license.txt')
 copy('node_modules/lucide-static/LICENSE', 'lucide-license.txt')
 copy('../assets/Rouga-Angular.svg', 'rouga.svg')
 copy('../assets/Rouga-R.svg', 'mark.svg')
-for (const file of ['app.js', 'style.css', 'social.png', '_headers']) copy(file)
+for (const file of ['app.js', 'style.css', 'paper.svg', 'social.png', '_headers']) copy(file)

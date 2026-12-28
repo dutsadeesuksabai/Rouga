@@ -6,11 +6,13 @@
     "build": "node build.mjs && node verify.mjs",
     "preview": "node preview.mjs"
   },
-  "engines": { "node": ">=22.16" },
+  "engines": {
+    "node": ">=22.16"
+  },
   "devDependencies": {
     "@fontsource-variable/jetbrains-mono": "6.0.1",
-    "@fontsource-variable/newsreader": "6.0.1",
     "@fontsource-variable/public-sans": "6.0.1",
+    "@fontsource/anton": "6.0.1",
     "highlight.js": "11.13.0",
     "lucide-static": "1.96.0",
     "marked": "18.4.4"

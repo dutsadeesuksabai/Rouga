@@ -44,18 +44,48 @@ const network = $('.network')
 if (network) {
   const svg = $('.map')
   const toggle = $('.motion')
+  const replay = $('.replay')
+  const mist = $('.mist')
+  const inks = ['#ff79a5', '#55daca', '#fffdf3']
+  let lastSpray = -Infinity
+  let sprayIndex = 0
+  function spray(event) {
+    if (svg.animationsPaused() || event.timeStamp - lastSpray < 40) return
+    if (event.pointerType === 'touch' && event.type !== 'pointerdown') return
+    lastSpray = event.timeStamp
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse())
+    const fleck = document.createElementNS(svg.namespaceURI, 'use')
+    fleck.setAttribute('href', '#flecks')
+    fleck.setAttribute('fill', inks[sprayIndex++ % inks.length])
+    fleck.setAttribute('transform', `translate(${point.x} ${point.y}) rotate(${sprayIndex * 37}) scale(.56)`)
+    fleck.addEventListener('animationend', () => fleck.remove(), { once: true })
+    if (mist.childElementCount >= 16) mist.firstChild.remove()
+    mist.append(fleck)
+  }
+  svg.addEventListener('pointermove', spray)
+  svg.addEventListener('pointerdown', spray)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let paused = reduced.matches
   let onScreen = true
   function sync() {
     const stop = paused || document.hidden || !onScreen
+    if (stop) mist.replaceChildren()
     if (stop) svg.pauseAnimations()
     else svg.unpauseAnimations()
     network.classList.toggle('paused', stop)
+    replay.disabled = paused
     toggle.title = paused ? 'Play animation' : 'Pause animation'
     toggle.setAttribute('aria-label', toggle.title)
     toggle.classList.toggle('stopped', paused)
   }
+  replay.addEventListener('click', () => {
+    if (svg.animationsPaused()) return
+    svg.setCurrentTime(0)
+    for (const animation of svg.getAnimations({ subtree: true })) animation.currentTime = 0
+    network.classList.remove('replaying')
+    void svg.getBoundingClientRect()
+    network.classList.add('replaying')
+  })
   toggle.addEventListener('click', () => { paused = !paused; sync() })
   reduced.addEventListener('change', () => { paused = reduced.matches; sync() })
   document.addEventListener('visibilitychange', sync)

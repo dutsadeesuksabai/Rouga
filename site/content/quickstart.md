@@ -8,6 +8,8 @@ Run this in a terminal with Node.js 22.16 or newer on the 22.x line, or Node.js 
 npx rouga@latest demo
 ```
 
+`@latest` selects the latest npm release. The `demo` command runs the example. Running `npx rouga@latest` on its own shows the CLI help.
+
 The demo looks up one product in two separate in-memory SQLite databases. It ignores your application settings and discards the data when it exits.
 
 ```text
@@ -22,7 +24,7 @@ You may see an experimental SQLite warning on some Node.js versions.
 
 ## Install Rouga
 
-Install only the drivers you need. For SQL Server, PostgreSQL and MySQL together, run this in your project.
+Install only the drivers you need. For [SQL Server](./sql-server/), [PostgreSQL](./postgresql/) and [MySQL](./mysql/) together, run this in your project.
 
 ```sh
 npm install rouga mssql pg mysql2
