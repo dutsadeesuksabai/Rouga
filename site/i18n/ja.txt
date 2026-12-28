@@ -1,3 +1,4 @@
+latest 最新版
 docs ドキュメント
 home Rouga ドキュメントのホーム
 nav ドキュメント

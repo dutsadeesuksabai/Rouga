@@ -1,3 +1,4 @@
+latest 最新版
 docs 文档
 home Rouga 文档首页
 nav 使用文档

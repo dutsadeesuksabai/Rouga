@@ -38,6 +38,8 @@ On the first visit to an unprefixed page, the site checks the browser’s prefer
 
 ## Publish
 
+Build from the release commit after publishing to npm. The header, structured data and `llms.txt` use the root `package.json` version at build time. Confirm that `npm view rouga dist-tags.latest` matches it before deploying. Visitors do not need to contact the npm registry.
+
 This project uses Direct Upload. Pushing a commit to GitHub runs checks. To update Cloudflare, sign in with a Pages account that has access to the `rouga` project, build from the commit you want to publish and upload the static output.
 
 ```sh

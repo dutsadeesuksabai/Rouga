@@ -1,3 +1,4 @@
+latest Aktuell
 docs Doku
 home Startseite der Rouga-Dokumentation
 nav Dokumentation

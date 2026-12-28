@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { Marked } from 'marked'
 import hljs from 'highlight.js'
-import { pages as master, head, emitMetadata } from './metadata.mjs'
+import { pages as master, head, emitMetadata, npm, version } from './metadata.mjs'
 import { catalog, edition, languages, readCatalog } from './localize.mjs'
 import { network } from './network.mjs'
 
@@ -25,7 +25,6 @@ const assets = Object.fromEntries(['theme.js', 'app.js', 'style.css', 'navigatio
   return [file, `/${file}?v=${revision}`]
 }))
 const github = 'https://github.com/dutsadeesuksabai/Rouga'
-const npm = 'https://www.npmjs.com/package/rouga'
 const masterContent = Object.fromEntries(master.map(p => [p.slug, read(`content/${p.slug}.md`)]))
 const esc = str => str.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const slugify = str => str.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-')
@@ -112,6 +111,9 @@ function renderEdition(book) {
     return `<header>
       <div class="bar wrap">
         <a class="brand" href="${prefix}/" aria-label="${t.home}"><img width="184" height="96" src="/rouga.svg" alt="Rouga"><span>${t.docs}</span></a>
+        <a class="release" href="${npm}" title="Rouga v${esc(version)} · npm">
+          ${t.latest} <strong>v${esc(version)}</strong>
+        </a>
         <nav class="tabs" aria-label="${t.nav}">
           ${tabs.map(([slug, title]) => `<a href="${bySlug[slug].path}"${slug === selected ? ' class="selected"' : ''}>${title}</a>`).join('')}
         </nav>

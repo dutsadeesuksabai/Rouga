@@ -82,9 +82,11 @@ html:lang(th) .hero h1 svg { top: 87% }
   html:not(:lang(en)) .bar .search { padding: 10px }
   html:lang(ja) .bar .brand span { display: none }
 }
-@media (max-width: 1240px) {
+@media (max-width: 1360px) {
   .bar .search :is(span,kbd) { display: none }
   .bar .search { padding: 10px }
+}
+@media (max-width: 1240px) {
   html:not(:lang(en)) .repo { display: none }
 }
 @media (max-width: 1110px) {
@@ -114,10 +116,11 @@ html:lang(th) .hero h1 svg { top: 87% }
 @media (max-width: 470px) {
   .bar.wrap { width: 94% }
   .bar .brand img { width: 74px }
-  .bar .brand span { font-size: 1rem }
-  html:not(:lang(en)) .brand span { display: none }
+  .bar .brand span { display: none }
 }
-@media (max-width: 355px) {
-  .bar .brand span, .languages summary span { display: none }
+@media (max-width: 370px) {
+  .languages summary span { display: none }
+  .bar .brand img { width: 64px }
+  .release strong { padding-inline: 5px }
   .bar { gap: 4px }
 }

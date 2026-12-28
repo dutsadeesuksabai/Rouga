@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import { languages } from './localize.mjs'
+import pkg from '../package.json' with { type: 'json' }
 
 const origin = 'https://rouga.app'
 const root = import.meta.dirname
@@ -25,6 +26,8 @@ assert.match(robots, /^User-agent:\s*\*\s*$/im)
 assert.match(robots, /^Sitemap:\s*https:\/\/rouga\.app\/sitemap\.xml\s*$/im)
 assert.doesNotMatch(robots, /^Disallow:\s*\/\s*$/im)
 const index = read('/llms.txt')
+const npm = 'https://www.npmjs.com/package/rouga'
+assert.ok(index.includes(`Rouga v${pkg.version}](${npm})`), 'Missing npm release in llms.txt')
 const full = read('/llms-full.txt')
 assert.match(full, /^npx rouga@latest$/m, 'Full documentation lacks the standalone demo command')
 assert.match(read('/index.html'), /<code>npx rouga@latest<\/code>/, 'Quickstart must copy the standalone command')
@@ -44,6 +47,10 @@ for (const route of [...routes, '/404.html']) {
   const meta = tags(html, 'meta')
   const robotsTag = meta.find(tag => tag.name === 'robots')?.content ?? ''
   const elements = tags(html, '[a-z][a-z0-9-]*')
+  const header = html.match(/<header>([\s\S]*?)<\/header>/)?.[1] ?? ''
+  const releases = tags(header, 'a').filter(a => a.class === 'release')
+  assert.deepEqual(releases.map(a => a.href), [npm], `Missing npm release link on ${route}`)
+  assert.ok(header.includes(`<strong>v${pkg.version}</strong>`), `Stale package version on ${route}`)
   documents.set(file, { elements, ids: new Set(elements.map(tag => tag.id).filter(Boolean)) })
   const autoLocales = tags(html, 'html')[0]['data-locales']
   assert.equal(autoLocales, paths.includes(route) ? Object.keys(languages).join(' ') : undefined,
@@ -61,7 +68,9 @@ for (const route of [...routes, '/404.html']) {
   assert.deepEqual(canonical, [origin + route], `Bad canonical on ${route}`)
   const blocks = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
   assert.ok(blocks.length, `Missing JSON-LD on ${route}`)
-  for (const [, source] of blocks) JSON.parse(source)
+  const graph = blocks.flatMap(([, source]) => JSON.parse(source)['@graph'])
+  assert.equal(graph.find(item => item['@type'] === 'SoftwareSourceCode')?.version, pkg.version,
+    `Stale package metadata on ${route}`)
   const { lang, prefix } = locales.find(l => l.prefix && route.startsWith(l.prefix + '/')) ?? locales[0]
   const path = route.slice(prefix.length)
   const tabs = tags(html.match(/<nav class="tabs"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '', 'a')

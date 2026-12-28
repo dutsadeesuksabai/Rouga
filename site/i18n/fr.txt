@@ -1,3 +1,4 @@
+latest Actuelle
 docs Docs
 home Accueil de la documentation Rouga
 nav Documentation

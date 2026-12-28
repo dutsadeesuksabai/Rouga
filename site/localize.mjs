@@ -1,6 +1,7 @@
 // Markdown remains the single source of truth for examples, links and heading IDs.
 // Translate prose only. Numbered slots protect code, URLs and emphasis in every language.
 export const labels = {
+  latest: 'Latest',
   docs: 'Docs', home: 'Rouga Docs home', nav: 'Documentation', guides: 'Guides', search: 'Search docs',
   menu: 'Open menu', closeMenu: 'Close menu', closeSearch: 'Close search', chapters: 'Chapters',
   start: 'Getting started', drivers: 'Drivers', reference: 'Reference', related: 'Related pages',

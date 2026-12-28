@@ -1,3 +1,4 @@
+latest Latest
 docs Docs
 home Rouga Docs home
 nav Documentation

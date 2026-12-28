@@ -1,5 +1,9 @@
+import pkg from '../package.json' with { type: 'json' }
+
 const origin = 'https://rouga.app'
 const repository = 'https://github.com/dutsadeesuksabai/Rouga'
+export const version = pkg.version
+export const npm = 'https://www.npmjs.com/package/rouga'
 
 function page(group, slug, title, description) {
   return { slug, title, description, group, path: slug === 'quickstart' ? '/' : `/${slug}/` }
@@ -36,12 +40,13 @@ const project = {
   '@type': 'SoftwareSourceCode',
   '@id': `${origin}/#rouga`,
   name: 'Rouga',
+  version,
   description: 'A Node.js library for querying multiple databases by name with reusable driver pools and native client access.',
   codeRepository: repository,
   programmingLanguage: 'TypeScript',
   runtimePlatform: 'Node.js',
   license: `${repository}/blob/main/LICENSE`,
-  sameAs: 'https://www.npmjs.com/package/rouga',
+  sameAs: npm,
 }
 const website = {
   '@type': 'WebSite',
@@ -138,7 +143,7 @@ ${editions.flatMap(({ pages }) => pages.map(({ path }) => `  <url><loc>${origin}
   index.push('', '## Documentation by language', '',
     ...editions.map(({ lang, prefix, t }) => `- [${t.about} (${lang})](${origin}${prefix}/llms-full.txt)`),
     '', '## Project', '', `- [HTML documentation](${origin}/)`,
-    `- [Source code](${repository})`, `- [npm package](${project.sameAs})`, '')
+    `- [Source code](${repository})`, `- [Latest npm release · Rouga v${version}](${npm})`, '')
   files['llms.txt'] = index.join('\n')
   return files
 }

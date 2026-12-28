@@ -1,3 +1,4 @@
+latest 최신 버전
 docs 문서
 home Rouga 문서 홈
 nav 문서

@@ -155,7 +155,7 @@ Keep uneven edges on painted marks and step numbers. Use modest rounding on code
 
 - **Paint animation.** A brush fills each arrow in turn. Mint and apricot paint break into droplets as the tip kicks forward. Keep the halftone shadows visible throughout. Hover or tap to stamp the wordmark and accelerate one pass. Replay reveals the illustration diagonally. Reduced motion starts paused, and Pause disables Replay. The animation stops offscreen or in a hidden tab.
 - **Reading preferences.** The header offers language and theme controls. The default theme follows the system. Dark mode uses dark indigo paper, cream type and the original mint and pink artwork.
-- **Navigation.** The sticky header keeps search accessible. Press `/` or `Ctrl/Cmd+K` to search. A pale mint fill marks the current chapter.
+- **Navigation.** The sticky header keeps search accessible. A mint brushstroke beside the wordmark highlights the latest version and links to npm. Press `/` or `Ctrl/Cmd+K` to search. A pale mint fill marks the current chapter.
 - **Installation.** Link each driver name in the installation text. Selecting npm, pnpm, yarn or bun updates the command. Copy shows a check on success and selects the code if clipboard access fails.
 
 ### Asset provenance
